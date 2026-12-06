@@ -79,6 +79,13 @@ html.no-select svg {
   pointer-events: auto;
 }
 
+/* While the saved language is restored on load (see layout.tsx), keep the
+   prerendered page out of sight so its Hebrew text never flashes. The body
+   and its cream background stay, so this reads as a blank page for a moment. */
+html.language-restoring body > * {
+  opacity: 0;
+}
+
 body {
   margin: 0;
   background: linear-gradient(180deg, var(--color-cream) 0%, var(--color-cream-soft) 100%);

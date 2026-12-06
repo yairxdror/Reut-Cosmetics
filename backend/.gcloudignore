@@ -1,0 +1,11 @@
+# What `gcloud run deploy --source backend` must not upload. When this file
+# exists gcloud reads it instead of .gitignore, so .gitignore is pulled in
+# explicitly below (node_modules, .env).
+.gcloudignore
+.git
+#!include:.gitignore
+
+# Local development data (JSON stores, uploaded images). Production keeps all
+# of this in Firestore/Storage, and the local files can hold real personal
+# data (health declarations) that must never be uploaded into a build.
+src/data/

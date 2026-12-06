@@ -1,7 +1,16 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { LANGUAGE_COOKIE_NAME, type Language } from "@/lib/language";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { LANGUAGE_COOKIE_NAME, LANGUAGE_RESTORING_CLASS, readSavedLanguage, type Language } from "@/lib/language";
 import { API_BASE_URL, fetchSiteContent, type LegalPage } from "@/lib/api";
 import type { EditableImageKey, EditableTextKey } from "@/lib/editableContent";
 
@@ -912,6 +921,19 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | undefined>(undefined);
 
+// The current language is kept outside React: in the language cookie (so it
+// survives reloads), plus this in-memory copy so switching still works when
+// cookies are blocked.
+let chosenLanguage: Language | null = null;
+const languageListeners = new Set<() => void>();
+
+function subscribeToLanguage(listener: () => void) {
+  languageListeners.add(listener);
+  return () => {
+    languageListeners.delete(listener);
+  };
+}
+
 export function LanguageProvider({
   children,
   initialLanguage = "he",
@@ -919,10 +941,18 @@ export function LanguageProvider({
   children: ReactNode;
   initialLanguage?: Language;
 }) {
-  // The server reads the customer's saved choice from a cookie and renders
-  // <html> with it directly (see layout.tsx), so this starts correct on the
-  // very first paint — no post-hydration language switch/flash.
-  const [language, setLanguageState] = useState<Language>(initialLanguage);
+  // Hydration renders initialLanguage — the language the HTML was built in —
+  // and React then re-renders with the saved choice if that differs. Under
+  // `next dev` the server already reads the cookie, so the two match. The
+  // static export (the live site) is always prerendered in Hebrew, so this
+  // is how an English choice survives a reload; the inline script in
+  // layout.tsx hides the page until then, so the Hebrew never flashes.
+  const getLanguage = useCallback(
+    () => chosenLanguage ?? readSavedLanguage() ?? initialLanguage,
+    [initialLanguage]
+  );
+  const getRenderedLanguage = useCallback(() => initialLanguage, [initialLanguage]);
+  const language = useSyncExternalStore(subscribeToLanguage, getLanguage, getRenderedLanguage);
   const [textOverrides, setTextOverrides] = useState<TextOverrides>({});
   const [imageOverrides, setImageOverrides] = useState<ImageOverrides>({});
   const [pageLastUpdated, setPageLastUpdated] = useState<Partial<Record<LegalPage, string>>>({});
@@ -932,6 +962,8 @@ export function LanguageProvider({
     root.classList.add("no-transitions");
     root.lang = language;
     root.dir = language === "he" ? "rtl" : "ltr";
+    // The page is now in the saved language — stop hiding it.
+    if (language === readSavedLanguage()) root.classList.remove(LANGUAGE_RESTORING_CLASS);
 
     const raf = requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -957,8 +989,9 @@ export function LanguageProvider({
   }, []);
 
   const setLanguage = useCallback((next: Language) => {
-    setLanguageState(next);
+    chosenLanguage = next;
     document.cookie = `${LANGUAGE_COOKIE_NAME}=${next}; path=/; max-age=${LANGUAGE_COOKIE_MAX_AGE}; SameSite=Lax`;
+    languageListeners.forEach((listener) => listener());
   }, []);
 
   const applyTextOverride = useCallback((key: EditableTextKey, he: string, en: string) => {

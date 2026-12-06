@@ -2,6 +2,7 @@
   "hosting": [
     {
       "target": "main",
+      "predeploy": ["node frontend/scripts/build-firebase.mjs"],
       "public": "frontend/out",
       "ignore": [
         "firebase.json",
