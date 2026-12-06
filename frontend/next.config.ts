@@ -16,6 +16,17 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: isStaticExport,
   },
+  // Development only. By default `next dev` keeps just 5 compiled pages and
+  // drops any page idle for 60s, recompiling it on the next visit. In the
+  // Docker dev container (webpack + polling over Docker Desktop's Windows
+  // file share) such a recompile can take up to a minute, and the browser's
+  // main JS bundle request waits on it — the page then sits there without
+  // ever becoming interactive. The site has ~10 routes; keep them all
+  // compiled for the whole session instead.
+  onDemandEntries: {
+    maxInactiveAge: 8 * 60 * 60 * 1000,
+    pagesBufferLength: 30,
+  },
   env: {
     // Exposed to the browser so the service worker (a plain static file,
     // registered by absolute URL) can be found under the GitHub Pages

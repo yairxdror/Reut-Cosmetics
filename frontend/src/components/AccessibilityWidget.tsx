@@ -37,6 +37,15 @@ interface Bounds {
   rightMargin: number;
 }
 
+// Everything the button and panel are positioned against, read from the DOM.
+interface Layout {
+  bounds: Bounds;
+  buttonWidth: number;
+  buttonHeight: number;
+  viewportWidth: number;
+  viewportHeight: number;
+}
+
 // Direction-independent: which of the three rail segments the button sits
 // on, and how far along it (0 to 1). Storing it this way — rather than raw
 // pixels — means it stays sensible when RTL/LTR swap which side has the
@@ -88,14 +97,55 @@ function applyPrefs(prefs: A11yPrefs) {
   root.classList.toggle("a11y-grayscale", prefs.grayscale);
 }
 
-// Reads the --safe-area-inset-bottom custom property (set from
-// env(safe-area-inset-bottom) in globals.css) so the drag bounds below can
-// keep the button clear of the home indicator on notched iPhones, the same
+// Reads a --safe-area-inset-* custom property (set from env(safe-area-
+// inset-*) in globals.css) so the drag bounds below can keep the button
+// clear of the home indicator and a landscape notch on iPhones, the same
 // way the CSS fallback position already does.
-function getSafeAreaInsetBottom(): number {
+function getSafeAreaInset(side: "bottom" | "left" | "right"): number {
   if (typeof document === "undefined") return 0;
-  const value = getComputedStyle(document.documentElement).getPropertyValue("--safe-area-inset-bottom");
+  const value = getComputedStyle(document.documentElement).getPropertyValue(`--safe-area-inset-${side}`);
   return Number.parseFloat(value) || 0;
+}
+
+function readStoredPrefs(): A11yPrefs {
+  if (typeof window === "undefined") return DEFAULT_PREFS;
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored ? { ...DEFAULT_PREFS, ...JSON.parse(stored) } : DEFAULT_PREFS;
+  } catch {
+    // ignore malformed stored value
+    return DEFAULT_PREFS;
+  }
+}
+
+// Reads the DOM, so call it only from effects and event handlers, never
+// while rendering.
+function measureLayout(button: HTMLElement | null): Layout {
+  const buttonWidth = button?.offsetWidth ?? 48;
+  const buttonHeight = button?.offsetHeight ?? 48;
+  const navHeight = document.querySelector<HTMLElement>(".nav-bar")?.offsetHeight ?? 0;
+  const bottomMargin = EDGE_MARGIN + getSafeAreaInset("bottom");
+  const isRtl = document.documentElement.dir === "rtl";
+  const minX = (isRtl ? SCROLLBAR_CLEARANCE : EDGE_MARGIN) + getSafeAreaInset("left");
+  const rightMargin = (isRtl ? EDGE_MARGIN : SCROLLBAR_CLEARANCE) + getSafeAreaInset("right");
+  // The full-screen scroller's height, not innerHeight: as a Home Screen web
+  // app iOS reports innerHeight one status-bar height short of the real
+  // screen (see the display-mode: standalone rule in globals.css), which
+  // would park the button that far above the bottom corner.
+  const viewportHeight = document.querySelector<HTMLElement>(".page-scroll")?.clientHeight || window.innerHeight;
+  return {
+    bounds: {
+      minX,
+      maxX: Math.max(minX, window.innerWidth - buttonWidth - rightMargin),
+      maxY: Math.max(bottomMargin, viewportHeight - buttonHeight - bottomMargin),
+      minY: navHeight + EDGE_MARGIN,
+      rightMargin,
+    },
+    buttonWidth,
+    buttonHeight,
+    viewportWidth: window.innerWidth,
+    viewportHeight,
+  };
 }
 
 function railToPixel(rail: RailPosition, bounds: Bounds): Position {
@@ -137,58 +187,33 @@ function pixelToRail(x: number, y: number, bounds: Bounds): RailPosition {
 export default function AccessibilityWidget() {
   const { language, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
-  const [prefs, setPrefs] = useState<A11yPrefs>(DEFAULT_PREFS);
-  const [rail, setRail] = useState<RailPosition | null>(null);
-  const [, forceRecompute] = useState(0);
+  // Read straight from storage on the client. Safe for hydration because
+  // prefs only show up inside the panel, which is closed on the first render.
+  const [prefs, setPrefs] = useState<A11yPrefs>(readStoredPrefs);
+  // Position is never persisted — every page load starts at the default
+  // corner, regardless of where it was dragged to before.
+  const [rail, setRail] = useState<RailPosition>(DEFAULT_RAIL);
+  // Null until first measured after mount; until then the button sits at its
+  // CSS fallback position (also what the server renders).
+  const [layout, setLayout] = useState<Layout | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(
     null
   );
 
-  function getBounds(): Bounds {
-    const el = buttonRef.current;
-    const width = el?.offsetWidth ?? 48;
-    const height = el?.offsetHeight ?? 48;
-    const navHeight = document.querySelector<HTMLElement>(".nav-bar")?.offsetHeight ?? 0;
-    const bottomMargin = EDGE_MARGIN + getSafeAreaInsetBottom();
-    const isRtl = document.documentElement.dir === "rtl";
-    const minX = isRtl ? SCROLLBAR_CLEARANCE : EDGE_MARGIN;
-    const rightMargin = isRtl ? EDGE_MARGIN : SCROLLBAR_CLEARANCE;
-    return {
-      minX,
-      maxX: Math.max(minX, window.innerWidth - width - rightMargin),
-      maxY: Math.max(bottomMargin, window.innerHeight - height - bottomMargin),
-      minY: navHeight + EDGE_MARGIN,
-      rightMargin,
-    };
-  }
-
-  // Recomputed on every render from `rail` + the current bounds, so it's
-  // automatically correct after a resize or a direction change — no stale
-  // pixel values left over from a different layout.
-  const position = rail ? railToPixel(rail, getBounds()) : null;
+  // Recomputed on every render from `rail` + the last measured layout, which
+  // is re-measured after a resize, a direction change or a font-size change —
+  // so no stale pixel values are left over from a different layout.
+  const position = layout ? railToPixel(rail, layout.bounds) : null;
 
   useEffect(() => {
-    const storedPrefs = localStorage.getItem(STORAGE_KEY);
-    if (storedPrefs) {
-      try {
-        const parsed = { ...DEFAULT_PREFS, ...JSON.parse(storedPrefs) };
-        setPrefs(parsed);
-        applyPrefs(parsed);
-      } catch {
-        // ignore malformed stored value
-      }
-    }
-
-    // Position is never persisted — every page load starts at the default
-    // corner, regardless of where it was dragged to before.
-    setRail(DEFAULT_RAIL);
-  }, []);
+    applyPrefs(prefs);
+  }, [prefs]);
 
   useEffect(() => {
     function handleResize() {
-      forceRecompute((n) => n + 1);
+      setLayout(measureLayout(buttonRef.current));
     }
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -215,18 +240,19 @@ export default function AccessibilityWidget() {
   }, [isOpen]);
 
   useEffect(() => {
-    // Switching language flips text direction, which moves the scrollbar
-    // (and its clearance margin) to the other side. LanguageContext
+    // Measures on mount, and again whenever something it depends on changes:
+    // switching language flips text direction, which moves the scrollbar
+    // (and its clearance margin) to the other side, and the font-size prefs
+    // resize both the button (sized in rem) and the nav bar. LanguageContext
     // updates `dir` in its own effect on this same `language` change; since
     // this component sits deeper in the tree, its effects run first, so wait
     // a frame to make sure `dir` has actually been applied before re-reading it.
-    const raf = requestAnimationFrame(() => forceRecompute((n) => n + 1));
+    const raf = requestAnimationFrame(() => setLayout(measureLayout(buttonRef.current)));
     return () => cancelAnimationFrame(raf);
-  }, [language]);
+  }, [language, prefs]);
 
   function update(next: A11yPrefs) {
     setPrefs(next);
-    applyPrefs(next);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   }
 
@@ -255,7 +281,7 @@ export default function AccessibilityWidget() {
     prefs.underlineLinks === DEFAULT_PREFS.underlineLinks &&
     prefs.readableFont === DEFAULT_PREFS.readableFont &&
     prefs.grayscale === DEFAULT_PREFS.grayscale;
-  const isDefaultPosition = rail === null || (rail.rail === DEFAULT_RAIL.rail && rail.fraction === DEFAULT_RAIL.fraction);
+  const isDefaultPosition = rail.rail === DEFAULT_RAIL.rail && rail.fraction === DEFAULT_RAIL.fraction;
 
   function handlePointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
     const el = buttonRef.current;
@@ -280,7 +306,9 @@ export default function AccessibilityWidget() {
     if (!drag.moved) setIsOpen(false);
     drag.moved = true;
 
-    setRail(pixelToRail(drag.originX + dx, drag.originY + dy, getBounds()));
+    const fresh = measureLayout(buttonRef.current);
+    setLayout(fresh);
+    setRail(pixelToRail(drag.originX + dx, drag.originY + dy, fresh.bounds));
   }
 
   function handlePointerUp(event: ReactPointerEvent<HTMLButtonElement>) {
@@ -300,16 +328,15 @@ export default function AccessibilityWidget() {
   }
 
   function getPanelStyle(): CSSProperties | undefined {
-    if (!position) return undefined;
-    const { minX, minY, rightMargin } = getBounds();
-    const buttonWidth = buttonRef.current?.offsetWidth ?? 48;
-    const buttonHeight = buttonRef.current?.offsetHeight ?? 48;
+    if (!position || !layout) return undefined;
+    const { minX, minY, rightMargin } = layout.bounds;
+    const { buttonWidth, buttonHeight, viewportWidth, viewportHeight } = layout;
     // Centered over the button horizontally (not just left-aligned with it),
     // so it stays visually attached to the button even when the button sits
     // right at an edge and the wider panel has to shift to stay on-screen.
     const buttonCenterX = position.x + buttonWidth / 2;
     const idealLeft = buttonCenterX - PANEL_WIDTH / 2;
-    const maxLeft = Math.max(minX, window.innerWidth - PANEL_WIDTH - rightMargin);
+    const maxLeft = Math.max(minX, viewportWidth - PANEL_WIDTH - rightMargin);
     const left = Math.min(Math.max(idealLeft, minX), maxLeft);
 
     // Prefer opening above the button; if there isn't roughly enough room
@@ -322,7 +349,7 @@ export default function AccessibilityWidget() {
       left,
       insetInlineStart: "auto",
       top: openAbove ? "auto" : position.y + buttonHeight + PANEL_GAP,
-      bottom: openAbove ? window.innerHeight - position.y + PANEL_GAP : "auto",
+      bottom: openAbove ? viewportHeight - position.y + PANEL_GAP : "auto",
     };
   }
 

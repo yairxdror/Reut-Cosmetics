@@ -27,8 +27,16 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
   const { isAdmin, isEditMode, toggleEditMode } = useAdmin();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  // Close the menu whenever the route changes. Done while rendering (React's
+  // "adjust state when a prop changes" pattern) instead of in an effect, so
+  // the new page never renders a frame with the menu still open.
+  const [menuPathname, setMenuPathname] = useState(pathname);
+  if (pathname !== menuPathname) {
+    setMenuPathname(pathname);
     setIsMenuOpen(false);
+  }
+
+  useEffect(() => {
     scrollContainerRef.current?.scrollTo(0, 0);
   }, [pathname]);
 
@@ -105,7 +113,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
       </header>
       <Sidebar isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
       <div className="page-scroll" ref={scrollContainerRef}>
-        <main style={{ padding: "4.5rem 1.5rem 3rem" }}>
+        <main className="page-main">
           {children}
         </main>
       </div>

@@ -49,7 +49,8 @@ export interface HealthDeclarationsPage {
 
 export async function fetchHealthDeclarations(
   token: string,
-  options: { search?: string; offset?: number; limit?: number } = {}
+  options: { search?: string; offset?: number; limit?: number } = {},
+  signal?: AbortSignal
 ): Promise<HealthDeclarationsPage> {
   const params = new URLSearchParams();
   if (options.search) params.set("search", options.search);
@@ -59,6 +60,7 @@ export async function fetchHealthDeclarations(
 
   const res = await fetch(`${API_BASE_URL}/api/health-declarations${query ? `?${query}` : ""}`, {
     headers: { Authorization: `Bearer ${token}` },
+    signal,
   });
   if (res.status === 401 || res.status === 403) {
     throw new UnauthorizedError("Not authorized");

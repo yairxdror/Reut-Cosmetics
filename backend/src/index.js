@@ -38,6 +38,15 @@ app.use("/api/faq", faqRouter);
 
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
+  // Client mistakes rejected by middleware before any route runs — chiefly
+  // express.json() on a malformed body (400) or an oversized one (413) —
+  // carry their own 4xx status and are flagged safe to expose. They're the
+  // caller's error, not a server failure: answer with that status and keep
+  // them out of the error log.
+  if (error.expose && error.status >= 400 && error.status < 500) {
+    const message = error.type === "entity.parse.failed" ? "Invalid JSON body" : error.message;
+    return res.status(error.status).json({ error: message });
+  }
   console.error("Unhandled API error:", error);
   res.status(500).json({ error: "Internal server error" });
 });

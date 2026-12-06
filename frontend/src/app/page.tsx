@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import heroProduct from "@/assets/images/hero-product.jpg";
+import heroProduct from "@/assets/images/hero-product.webp";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAdmin } from "@/context/AdminContext";
 import { WHATSAPP_URL } from "@/lib/contact";
@@ -78,7 +78,13 @@ export default function Home() {
       const anchorRect = anchor.getBoundingClientRect();
       const navRect = navBar.getBoundingClientRect();
       const anchorDocumentCenter = anchorRect.top + scrollContainer.scrollTop + anchorRect.height / 2;
-      const dockTop = navRect.top + navRect.height / 2;
+      // Dock on the nav controls' center line, not the bar's own center: on
+      // notched phones the bar extends up under the status bar, so its box
+      // center sits too high — under the clock/battery, where iOS swallows
+      // taps.
+      const sideRect = navBar.querySelector<HTMLElement>(".nav-bar-side")?.getBoundingClientRect();
+      const dockTop =
+        sideRect && sideRect.height > 0 ? sideRect.top + sideRect.height / 2 : navRect.top + navRect.height / 2;
       dockScrollTop = Math.max(anchorDocumentCenter - dockTop, 1);
 
       cta.style.setProperty("--wa-dock-top", `${dockTop}px`);
@@ -86,6 +92,8 @@ export default function Home() {
 
       const suffixEl = cta.querySelector<HTMLElement>(".hero-whatsapp-cta-label-suffix");
       if (suffixEl) cta.style.setProperty("--wa-suffix-width", `${suffixEl.scrollWidth}px`);
+      const coreEl = cta.querySelector<HTMLElement>(".hero-whatsapp-cta-label-core");
+      if (coreEl) cta.style.setProperty("--wa-core-width", `${coreEl.scrollWidth}px`);
       update();
     }
 

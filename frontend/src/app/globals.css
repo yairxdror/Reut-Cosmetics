@@ -22,7 +22,10 @@
      the device has a notch/home-indicator to clear — 0px everywhere else.
      Exposed as a plain custom property so JS (the draggable accessibility
      button) can read it too, not just CSS. */
+  --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  --safe-area-inset-right: env(safe-area-inset-right, 0px);
   --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-inset-left: env(safe-area-inset-left, 0px);
 
   color-scheme: light;
   font-family: "Segoe UI", "Heebo", "Arial", sans-serif;
@@ -277,12 +280,16 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 3.5rem;
+  /* viewport-fit=cover (see layout.tsx) lets content draw under the status
+     bar/notch/Dynamic Island — on iPhones (most visibly as a Home Screen
+     web app) the bar's top edge sits right under the clock and battery.
+     The bar grows by that inset so the part below it keeps the full
+     3.5rem every other phone gets; its controls center in that part
+     only (see .nav-bar-lang/.nav-bar-side), never under the status bar,
+     where iOS swallows taps. */
+  min-height: calc(3.5rem + var(--safe-area-inset-top));
   padding: 1rem 6rem;
-  /* viewport-fit=cover (see layout.tsx) lets content draw under the notch/
-     Dynamic Island — without this the fixed bar would sit partly behind it
-     on notched iPhones, in portrait or landscape. */
-  padding-top: calc(1rem + env(safe-area-inset-top));
+  padding-top: calc(1rem + var(--safe-area-inset-top));
   padding-left: calc(6rem + env(safe-area-inset-left));
   padding-right: calc(6rem + env(safe-area-inset-right));
   background: var(--glass-bg);
@@ -313,10 +320,22 @@ a {
   overscroll-behavior-y: contain;
 }
 
+/* The page's own content area. Top: clears the fixed nav bar, which is
+   3.5rem plus the status-bar inset on notched phones. Sides: a landscape
+   iPhone's notch/rounded corners. Bottom: the home indicator, so the last
+   lines of a page can always be scrolled into the clear. All insets are 0
+   on devices that have none, leaving 4.5rem/1.5rem/3rem as before. */
+.page-main {
+  padding: calc(4.5rem + var(--safe-area-inset-top)) calc(1.5rem + var(--safe-area-inset-right))
+    calc(3rem + var(--safe-area-inset-bottom)) calc(1.5rem + var(--safe-area-inset-left));
+}
+
+/* Vertical center of the nav bar's area below the status bar: the bar is
+   (inset + content) tall, so that center sits half an inset below 50%. */
 .nav-bar-lang {
   position: absolute;
-  left: 1.5rem;
-  top: 50%;
+  left: calc(1.5rem + var(--safe-area-inset-left));
+  top: calc(50% + var(--safe-area-inset-top) / 2);
   transform: translateY(-50%);
   display: flex;
   align-items: center;
@@ -325,7 +344,7 @@ a {
 
 @media (min-width: 861px) {
   .nav-bar-lang {
-    left: 3rem;
+    left: calc(3rem + var(--safe-area-inset-left));
   }
 }
 
@@ -404,8 +423,8 @@ a {
 
 .nav-bar-side {
   position: absolute;
-  right: 1.5rem;
-  top: 50%;
+  right: calc(1.5rem + var(--safe-area-inset-right));
+  top: calc(50% + var(--safe-area-inset-top) / 2);
   transform: translateY(-50%);
   display: flex;
   align-items: center;
@@ -437,7 +456,44 @@ a {
   }
 
   .nav-bar-lang {
-    left: 0.75rem;
+    left: calc(0.75rem + var(--safe-area-inset-left));
+  }
+}
+
+@media (max-width: 340px) {
+  /* The narrowest phones (iPhone SE 1st gen, Galaxy Fold folded): tighten
+     the wordmark and the button cluster so the logo, up to three buttons
+     and the docked WhatsApp icon all fit side by side without touching. */
+  .nav-bar .nav-bar-side {
+    gap: 0.4rem;
+  }
+
+  .nav-bar .hamburger-btn {
+    width: 2.5rem;
+  }
+
+  /* .nav-bar-prefixed so these win over the base rules, one of which
+     (.nav-bar-logo-frame) is declared further down the file. */
+  .nav-bar .nav-bar-logo-frame {
+    width: 38px;
+    height: 38px;
+  }
+
+  .nav-bar .nav-bar-brand {
+    font-size: 1.35rem;
+  }
+
+  .nav-bar .nav-bar-brand-sub {
+    font-size: 0.55rem;
+  }
+}
+
+@media (max-width: 300px) {
+  /* Galaxy Fold folded: a signed-in admin's extra edit-mode button leaves no
+     room for the home button too — drop it there; the logo beside it already
+     goes home. */
+  .nav-bar-side:has(> [aria-pressed]) .home-button {
+    display: none;
   }
 }
 
@@ -611,7 +667,7 @@ a {
 
 .hero-whatsapp-cta.is-docked {
   position: fixed;
-  top: var(--wa-dock-top, 2.75rem);
+  top: var(--wa-dock-top, calc(1.75rem + var(--safe-area-inset-top)));
   left: var(--wa-dock-left, 50%);
   transform: translate3d(-50%, -50%, 0);
   z-index: 150;
@@ -665,6 +721,54 @@ a {
 
   .hero-whatsapp-cta-label-suffix {
     --wa-suffix-collapse: 1;
+  }
+}
+
+@media (max-width: 374px) {
+  /* Narrower still (Android 360, iPhone SE 1st gen, Fold folded), even
+     "Chat with us" runs into the logo once docked — collapse the label
+     away entirely, leaving a round icon-only WhatsApp button. Same
+     gradual, scroll-tracked collapse as the suffix above; the text stays
+     in the DOM, so the link keeps its accessible name. */
+  .hero-whatsapp-cta {
+    --wa-icon-end: 18px;
+    --wa-pad-block-end: 0.6rem;
+    --wa-pad-inline-end-size: 0.6rem;
+    --wa-gap-end: 0px;
+  }
+
+  .hero-whatsapp-cta-label {
+    gap: calc(0.3em * (1 - var(--wa-shrink, 0)));
+  }
+
+  .hero-whatsapp-cta-label-core {
+    display: inline-block;
+    overflow: hidden;
+    opacity: calc(1 - var(--wa-shrink, 0));
+    max-width: calc(var(--wa-core-width, 200px) * (1 - var(--wa-shrink, 0)));
+  }
+}
+
+@media (min-width: 375px) and (max-width: 389px) {
+  /* English's "Chat with us" is wider than the Hebrew label: it still runs
+     into the logo up to 389px (iPhone SE 2/3, mini), so English gets the
+     same icon-only dock as the rule above across this range too. */
+  html[lang="en"] .hero-whatsapp-cta {
+    --wa-icon-end: 18px;
+    --wa-pad-block-end: 0.6rem;
+    --wa-pad-inline-end-size: 0.6rem;
+    --wa-gap-end: 0px;
+  }
+
+  html[lang="en"] .hero-whatsapp-cta-label {
+    gap: calc(0.3em * (1 - var(--wa-shrink, 0)));
+  }
+
+  html[lang="en"] .hero-whatsapp-cta-label-core {
+    display: inline-block;
+    overflow: hidden;
+    opacity: calc(1 - var(--wa-shrink, 0));
+    max-width: calc(var(--wa-core-width, 200px) * (1 - var(--wa-shrink, 0)));
   }
 }
 
@@ -916,8 +1020,9 @@ html[dir="ltr"] .hero-image-placeholder-full {
      the right, regardless of language direction — keep this fallback,
      shown for the instant before that position applies, on the same side.
      The custom scrollbar sits at the inline-end edge (right in LTR), so
-     LTR needs a wider margin here to clear it — see the override below. */
-  right: 12px;
+     LTR needs a wider margin here to clear it — see the override below.
+     Plus the right safe-area inset: a landscape iPhone's notch side. */
+  right: calc(12px + var(--safe-area-inset-right));
   z-index: 250;
   width: 3rem;
   height: 3rem;
@@ -945,14 +1050,14 @@ html[dir="ltr"] .hero-image-placeholder-full {
 
 html[dir="ltr"] .a11y-toggle,
 html[dir="ltr"] .a11y-panel {
-  right: 28px;
+  right: calc(28px + var(--safe-area-inset-right));
 }
 
 .a11y-panel {
   position: fixed;
-  bottom: 5rem;
+  bottom: calc(5rem + var(--safe-area-inset-bottom));
   /* Physical (not logical) side — see .a11y-toggle for why. */
-  right: 12px;
+  right: calc(12px + var(--safe-area-inset-right));
   z-index: 250;
   width: min(280px, calc(100vw - 3rem));
   background: var(--color-cream);
@@ -1151,12 +1256,24 @@ html.a11y-grayscale {
   display: flex;
   flex-direction: column;
   padding: 1.25rem;
-  padding-top: calc(1.25rem + env(safe-area-inset-top));
-  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  padding-top: calc(1.25rem + var(--safe-area-inset-top));
+  padding-bottom: calc(1.25rem + var(--safe-area-inset-bottom));
+  /* Slides in from the right edge — a landscape iPhone's notch side. */
+  padding-right: calc(1.25rem + var(--safe-area-inset-right));
 }
 
 .sidebar-panel-open {
   transform: translateX(0);
+}
+
+/* While the side menu is open, the accessibility button (and its panel)
+   drop under the menu's dimmed overlay with the rest of the page — on short
+   screens, such as a phone in landscape, the button would otherwise float
+   over the menu's bottom links and block them. Tapping it then just closes
+   the menu, like tapping anywhere else on the overlay. */
+.sidebar-panel-open ~ .a11y-toggle,
+.sidebar-panel-open ~ .a11y-panel {
+  z-index: 195;
 }
 
 .sidebar-header {
@@ -2690,8 +2807,10 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
      would otherwise land this section's heading right underneath it,
      mostly hidden. This offsets the landing spot by exactly the nav
      bar's own rendered height (56px), so the title lands flush against
-     it with no extra breathing room beyond the section's own top padding. */
-  scroll-margin-top: 3rem;
+     it with no extra breathing room beyond the section's own top padding.
+     The nav bar grows by the status-bar inset on notched phones — so does
+     this offset. */
+  scroll-margin-top: calc(3rem + var(--safe-area-inset-top));
   max-width: 1250px;
   margin: 0 auto;
   padding: 0.5rem 1.5rem 4rem;
@@ -3063,6 +3182,10 @@ html[dir="rtl"] .reviews-grid-scroll {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
+  /* Keep the dialog (and its close button) out from under the status bar,
+     home indicator and a landscape notch. */
+  padding: max(1.5rem, var(--safe-area-inset-top)) max(1.5rem, var(--safe-area-inset-right))
+    max(1.5rem, var(--safe-area-inset-bottom)) max(1.5rem, var(--safe-area-inset-left));
   z-index: 300;
   animation: review-overlay-in 0.25s ease;
 }
@@ -3075,6 +3198,8 @@ html[dir="rtl"] .reviews-grid-scroll {
 .review-modal-panel {
   width: min(460px, 100%);
   max-height: 90vh;
+  /* Never taller than the overlay's safe-area-padded box (see above). */
+  max-height: min(90vh, 100%);
   overflow-y: auto;
   background: rgba(250, 248, 242, 0.97);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -3968,4 +4093,26 @@ html[dir="rtl"] .legal-contact-line {
   color: var(--color-red);
   font-size: 0.8rem;
   font-weight: 600;
+}
+
+/* ---------- Home Screen web app (standalone) ---------- */
+
+/* Opened from the Home Screen with viewport-fit=cover + a black-translucent
+   status bar, iOS draws the page from the very top of the screen (under the
+   status bar) but sizes dvh/svh — and innerHeight — to the area *below* the
+   status bar. A 100dvh scroller then stops one status-bar height short of
+   the bottom, leaving a blank strip there (WebKit bugs 254868 and 301994;
+   fixed in iOS 26.2, back in 26.5 and still open in iOS 27). vh is the unit
+   that spans the whole physical screen there, and with no browser toolbars
+   in standalone mode it doesn't have the Safari-toolbar problem that dvh
+   solves in the regular browser. Android standalone: vh == dvh anyway. */
+@media (display-mode: standalone) {
+  body {
+    min-height: 100vh;
+  }
+
+  .page-scroll,
+  .sidebar-panel {
+    height: 100vh;
+  }
 }

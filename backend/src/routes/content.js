@@ -294,7 +294,6 @@ const ALLOWED_TEXT_KEYS = [
 const ALLOWED_IMAGE_KEYS = [
   "heroProduct",
   "logo",
-  "servicesCardImage",
   "service1Image",
   "service2Image",
   "service3Image",

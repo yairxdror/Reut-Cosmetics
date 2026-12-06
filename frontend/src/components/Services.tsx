@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import eyebrowShaping from "@/assets/images/Eyebrow-shaping.png";
+import serviceCard1 from "@/assets/images/service-card-1.webp";
+import serviceCard2 from "@/assets/images/service-card-2.webp";
+import serviceCard3 from "@/assets/images/service-card-3.webp";
+import serviceCard4 from "@/assets/images/service-card-4.webp";
 import goldenFaceLineArt from "@/assets/images/golden-face-line-art.png";
 import luxuryMakeupBrush from "@/assets/images/luxury-makeup-brush.png";
 import magicPathImage from "@/assets/images/magic-path.png";
@@ -64,11 +67,15 @@ function GoldenFaceOutline() {
   );
 }
 
+// Each card's default image is the photo the admin last uploaded for it,
+// copied into the code so the page shows it from the first paint instead of
+// swapping it in once /api/content loads. A newer admin upload still takes
+// over via imageKey.
 const SERVICES = [
-  { badgeIcon: GraduationCapIcon, titleKey: "service3Title" as const, descKey: "service3Desc" as const, imageKey: "service3Image" as const },
-  { badgeIcon: FeatherIcon, titleKey: "service1Title" as const, descKey: "service1Desc" as const, imageKey: "service1Image" as const },
-  { badgeIcon: LipstickIcon, titleKey: "service2Title" as const, descKey: "service2Desc" as const, imageKey: "service2Image" as const },
-  { badgeIcon: LeafIcon, titleKey: "service4Title" as const, descKey: "service4Desc" as const, imageKey: "service4Image" as const },
+  { badgeIcon: GraduationCapIcon, titleKey: "service3Title" as const, descKey: "service3Desc" as const, imageKey: "service3Image" as const, image: serviceCard3 },
+  { badgeIcon: FeatherIcon, titleKey: "service1Title" as const, descKey: "service1Desc" as const, imageKey: "service1Image" as const, image: serviceCard1 },
+  { badgeIcon: LipstickIcon, titleKey: "service2Title" as const, descKey: "service2Desc" as const, imageKey: "service2Image" as const, image: serviceCard2 },
+  { badgeIcon: LeafIcon, titleKey: "service4Title" as const, descKey: "service4Desc" as const, imageKey: "service4Image" as const, image: serviceCard4 },
 ];
 
 export default function Services() {
@@ -213,7 +220,7 @@ export default function Services() {
         </span>
       </h2>
       <div className="services-grid">
-        {SERVICES.map(({ badgeIcon: BadgeIcon, titleKey, descKey, imageKey }) => {
+        {SERVICES.map(({ badgeIcon: BadgeIcon, titleKey, descKey, imageKey, image }) => {
           const isPermanentMakeup = titleKey === "service1Title";
           const isBridalMakeup = titleKey === "service2Title";
           const isCourses = titleKey === "service3Title";
@@ -252,8 +259,7 @@ export default function Services() {
               <div className="service-image">
                 <EditableImage
                   imageKey={imageKey}
-                  fallbackImageKey="servicesCardImage"
-                  fallbackSrc={eyebrowShaping}
+                  fallbackSrc={image}
                   alt={t(titleKey)}
                   sizes="(max-width: 860px) 85vw, 420px"
                   className="service-image-photo"

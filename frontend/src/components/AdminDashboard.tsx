@@ -52,55 +52,86 @@ export default function AdminDashboard() {
   const [searchInput, setSearchInput] = useState("");
   const [committedSearch, setCommittedSearch] = useState("");
   const [hasMore, setHasMore] = useState(false);
-  const isFirstSearchRun = useRef(true);
+  const inFlightRef = useRef<AbortController | null>(null);
 
-  const loadPage = useCallback(
-    (search: string, offset: number, append: boolean) => {
-      if (!isAdminLoggedIn()) {
-        router.replace("/login");
-        return;
-      }
-      const token = getAdminToken();
-      if (!token) {
-        router.replace("/login");
-        return;
-      }
+  // Returns the stored admin token, or sends the user to the login page and
+  // returns null when there isn't a valid one.
+  const getTokenOrRedirect = useCallback(() => {
+    const token = isAdminLoggedIn() ? getAdminToken() : null;
+    if (!token) router.replace("/login");
+    return token;
+  }, [router]);
 
-      setLoadState(append ? "loadingMore" : "loading");
-      fetchHealthDeclarations(token, { search, offset, limit: PAGE_SIZE })
+  // Fetches one page and applies the result. Starting a fetch cancels the one
+  // before it, so a slow response to an older request (say, the search "a"
+  // arriving after "ab") can never overwrite the newer results. Every state
+  // update happens in the promise callbacks, so it's safe to start straight
+  // from an effect. Returns the request's controller so a caller can cancel it.
+  const fetchPage = useCallback(
+    (token: string, search: string, offset: number, append: boolean) => {
+      inFlightRef.current?.abort();
+      const controller = new AbortController();
+      inFlightRef.current = controller;
+      fetchHealthDeclarations(token, { search, offset, limit: PAGE_SIZE }, controller.signal)
         .then((page) => {
+          if (controller.signal.aborted) return;
           setSubmissions((prev) => (append ? [...prev, ...page.items] : page.items));
           setHasMore(page.hasMore);
           setLoadState("loaded");
           setHasLoadedOnce(true);
         })
         .catch((err) => {
+          if (controller.signal.aborted) return;
           if (err instanceof UnauthorizedError) {
             router.replace("/login");
           } else {
             setLoadState("error");
           }
         });
+      return controller;
     },
     [router]
   );
 
-  useEffect(() => {
-    loadPage("", 0, false);
-  }, [loadPage]);
+  const loadPage = useCallback(
+    (search: string, offset: number, append: boolean) => {
+      const token = getTokenOrRedirect();
+      if (!token) return;
+      setLoadState(append ? "loadingMore" : "loading");
+      fetchPage(token, search, offset, append);
+    },
+    [getTokenOrRedirect, fetchPage]
+  );
 
+  // The initial load doesn't set "loading": the starting "checking" state
+  // already renders the same full-page spinner. It starts one tick late so
+  // that React's development-only mount → unmount → mount check cancels the
+  // first attempt before it's ever sent (not just after), leaving exactly one
+  // request; the cleanup also cancels an in-flight load on a real unmount.
   useEffect(() => {
-    if (isFirstSearchRun.current) {
-      isFirstSearchRun.current = false;
-      return;
-    }
+    let controller: AbortController | null = null;
     const handle = setTimeout(() => {
-      const term = searchInput.trim();
+      const token = getTokenOrRedirect();
+      if (token) controller = fetchPage(token, "", 0, false);
+    }, 0);
+    return () => {
+      clearTimeout(handle);
+      controller?.abort();
+    };
+  }, [getTokenOrRedirect, fetchPage]);
+
+  // Only fetches once the trimmed input differs from the search already
+  // loaded. That skips the first run (the initial load above covers it),
+  // whitespace-only edits, and typing then deleting back within the debounce.
+  useEffect(() => {
+    const term = searchInput.trim();
+    if (term === committedSearch) return;
+    const handle = setTimeout(() => {
       setCommittedSearch(term);
       loadPage(term, 0, false);
     }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(handle);
-  }, [searchInput, loadPage]);
+  }, [searchInput, committedSearch, loadPage]);
 
   function handleLoadMore() {
     loadPage(committedSearch, submissions.length, true);
