@@ -28,7 +28,7 @@ export default function Editable({
   interceptAncestorClick?: boolean;
 }) {
   const { isAdmin, isEditMode } = useAdmin();
-  const { t, getTextPair, applyTextOverride, applyPageLastUpdated } = useLanguage();
+  const { t, loadTextPair, applyTextOverride, applyPageLastUpdated } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [he, setHe] = useState("");
   const [en, setEn] = useState("");
@@ -42,12 +42,21 @@ export default function Editable({
     return <>{children}</>;
   }
 
-  function openEditor() {
-    const current = getTextPair(contentKey);
-    setHe(current.he);
-    setEn(current.en);
-    setError("");
+  async function openEditor() {
     setStatus("idle");
+    try {
+      const current = await loadTextPair(contentKey);
+      setHe(current.he);
+      setEn(current.en);
+      setError("");
+    } catch {
+      // The English text couldn't be downloaded (offline). Open with empty
+      // fields and an error rather than show only one language: the save
+      // button stays disabled until both fields are filled.
+      setHe("");
+      setEn("");
+      setError(t("editGenericError"));
+    }
     setIsOpen(true);
   }
 
@@ -96,7 +105,7 @@ export default function Editable({
   function handleTriggerActivate(event: { preventDefault(): void; stopPropagation(): void }) {
     event.preventDefault();
     event.stopPropagation();
-    openEditor();
+    void openEditor();
   }
 
   return (

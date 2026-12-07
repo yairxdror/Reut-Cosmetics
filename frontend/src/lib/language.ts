@@ -2,6 +2,10 @@ export type Language = "he" | "en";
 
 export const LANGUAGE_COOKIE_NAME = "language";
 
+// Every page is rendered in Hebrew, on the server and in the static export.
+// A saved English choice is applied in the browser (see LanguageContext).
+export const PRERENDERED_LANGUAGE: Language = "he";
+
 // Set on <html> while a saved language that differs from the prerendered one
 // is being restored (see layout.tsx); globals.css hides the page meanwhile.
 export const LANGUAGE_RESTORING_CLASS = "language-restoring";

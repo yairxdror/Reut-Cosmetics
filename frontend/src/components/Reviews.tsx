@@ -17,6 +17,7 @@ import {
 import { clearAdminToken, getAdminToken } from "@/lib/adminAuth";
 import { saveEditToken, getEditToken } from "@/lib/reviewEditTokens";
 import { containsProfanity } from "@/lib/profanityFilter";
+import { useIsNear } from "@/lib/nearViewport";
 import { PencilIcon, QuoteIcon, StarIcon } from "@/components/icons";
 import Editable from "@/components/Editable";
 import TieredTitle from "@/components/TieredTitle";
@@ -85,6 +86,10 @@ export default function Reviews() {
   const [editingReview, setEditingReview] = useState<Review | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const gridRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  // Fetched only as the visitor scrolls near the section, so a visit that
+  // stays near the top never calls the server for them.
+  const isNear = useIsNear(sectionRef);
 
   useEffect(() => {
     const interval = setInterval(() => setNow(Date.now()), 15000);
@@ -103,6 +108,7 @@ export default function Reviews() {
   }, [reviews, now]);
 
   useEffect(() => {
+    if (!isNear) return;
     let cancelled = false;
     fetchReviews()
       .then((data) => {
@@ -117,7 +123,7 @@ export default function Reviews() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isNear]);
 
   useLayoutEffect(() => {
     const grid = gridRef.current;
@@ -294,7 +300,7 @@ export default function Reviews() {
   }
 
   return (
-    <section className="reviews-section">
+    <section className="reviews-section" ref={sectionRef}>
       <div className="reviews-header-row">
         <TieredTitle contentKey="reviewsTitle" className="reviews-title" />
         <button type="button" className="btn btn-black" onClick={openCreateModal}>

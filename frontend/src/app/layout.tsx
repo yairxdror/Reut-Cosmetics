@@ -1,17 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { cookies } from "next/headers";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { AdminProvider } from "@/context/AdminContext";
 import { HealthDeclarationDraftProvider } from "@/context/HealthDeclarationDraftContext";
-import { LANGUAGE_COOKIE_NAME, LANGUAGE_RESTORING_CLASS, type Language } from "@/lib/language";
+import { LANGUAGE_COOKIE_NAME, LANGUAGE_RESTORING_CLASS, PRERENDERED_LANGUAGE } from "@/lib/language";
 import SiteChrome from "@/components/SiteChrome";
 
-const gveretLevin = localFont({
-  src: "../assets/fonts/GveretLevin-Regular.ttf",
-  variable: "--font-gveret-levin",
+// The "Reut" wordmark in the top bar and the footer (Latin only; no Hebrew
+// glyphs). Used unmodified: its license reserves the name "Gabriela" for the
+// original, so a subset would need renaming.
+const gabriela = localFont({
+  src: "../assets/fonts/Gabriela-Regular.ttf",
+  variable: "--font-gabriela",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
 export const metadata: Metadata = {
@@ -47,14 +50,12 @@ export const viewport: Viewport = {
   themeColor: "#faf8f2",
 };
 
-// The GitHub Pages and Firebase builds are static exports (no server), which
-// can't call cookies() at all — dynamic APIs make a route fail to prerender.
-// Only read the saved-language cookie here on server-backed runs (next dev);
-// a static export is prerendered in Hebrew and LanguageProvider switches to
-// the saved language after hydration.
-const isStaticExport =
-  process.env.GITHUB_PAGES === "true" || process.env.FIREBASE_HOSTING === "true";
-
+// Pages are always rendered in Hebrew (PRERENDERED_LANGUAGE): the live site
+// is a static export with no server to read the language cookie, and next dev
+// does the same so it behaves like the live site. Only the Hebrew text ships
+// with the page; LanguageProvider downloads and applies a saved English
+// choice in the browser.
+//
 // Runs before the first paint. When the saved language differs from the one
 // the page was rendered in, hide the page until LanguageProvider has switched
 // it (it removes the class) — otherwise an English visitor would see the
@@ -67,18 +68,11 @@ const restoreLanguageScript = `(function(){try{var m=document.cookie.match(/(?:^
 // running the site locally still needs to select and copy text.
 const isProduction = process.env.NODE_ENV === "production";
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  let initialLanguage: Language = "he";
-  if (!isStaticExport) {
-    const cookieStore = await cookies();
-    const cookieLanguage = cookieStore.get(LANGUAGE_COOKIE_NAME)?.value;
-    initialLanguage = cookieLanguage === "en" ? "en" : "he";
-  }
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
-      lang={initialLanguage}
-      dir={initialLanguage === "he" ? "rtl" : "ltr"}
+      lang={PRERENDERED_LANGUAGE}
+      dir={PRERENDERED_LANGUAGE === "he" ? "rtl" : "ltr"}
       className={isProduction ? "no-select" : undefined}
       // restoreLanguageScript may add a class here before hydration.
       suppressHydrationWarning
@@ -86,8 +80,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <script dangerouslySetInnerHTML={{ __html: restoreLanguageScript }} />
       </head>
-      <body className={gveretLevin.variable}>
-        <LanguageProvider initialLanguage={initialLanguage}>
+      <body className={gabriela.variable}>
+        <LanguageProvider>
           <AdminProvider>
             <SiteChrome>
               <HealthDeclarationDraftProvider>{children}</HealthDeclarationDraftProvider>

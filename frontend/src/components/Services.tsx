@@ -1,20 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import serviceCard1 from "@/assets/images/service-card-1.webp";
 import serviceCard2 from "@/assets/images/service-card-2.webp";
 import serviceCard3 from "@/assets/images/service-card-3.webp";
 import serviceCard4 from "@/assets/images/service-card-4.webp";
-import goldenFaceLineArt from "@/assets/images/golden-face-line-art.png";
-import luxuryMakeupBrush from "@/assets/images/luxury-makeup-brush.png";
-import magicPathImage from "@/assets/images/magic-path.png";
+import goldenFaceLineArt from "@/assets/images/golden-face-line-art.webp";
+import luxuryMakeupBrush from "@/assets/images/luxury-makeup-brush.webp";
+import magicPathImage from "@/assets/images/magic-path.webp";
 import { useLanguage } from "@/context/LanguageContext";
 import { FeatherIcon, GraduationCapIcon, LeafIcon, LipstickIcon } from "@/components/icons";
 import Editable from "@/components/Editable";
 import EditableImage from "@/components/EditableImage";
 import EditPopover from "@/components/EditPopover";
+import QueuedImage from "@/components/QueuedImage";
 import type { EditableTextKey } from "@/lib/editableContent";
 
 // service3 (courses) links straight to /courses instead — only these three
@@ -28,14 +28,14 @@ const SERVICE_DETAIL_KEYS: Partial<Record<EditableTextKey, EditableTextKey>> = {
 function PermanentMakeupMagicTrail() {
   return (
     <div className="service-magic-trail" aria-hidden="true">
-      <Image
+      <QueuedImage
         className="service-magic-trail-desktop"
         src={magicPathImage}
         alt=""
         fill
         sizes="(max-width: 860px) 0px, 1100px"
       />
-      <Image
+      <QueuedImage
         className="service-magic-trail-mobile"
         src={magicPathImage}
         alt=""
@@ -49,14 +49,14 @@ function PermanentMakeupMagicTrail() {
 function GoldenFaceOutline() {
   return (
     <span className="service-golden-face" aria-hidden="true">
-      <Image
+      <QueuedImage
         className="service-golden-face-image"
         src={goldenFaceLineArt}
         alt=""
         fill
         sizes="(max-width: 860px) 150px, 285px"
       />
-      <Image
+      <QueuedImage
         className="service-golden-face-image service-golden-face-image-shimmer"
         src={goldenFaceLineArt}
         alt=""
@@ -253,7 +253,7 @@ export default function Services() {
               {isFacialWax && <GoldenFaceOutline />}
               {isBridalMakeup && (
                 <span className="service-bridal-brush" aria-hidden="true">
-                  <Image src={luxuryMakeupBrush} alt="" fill sizes="310px" />
+                  <QueuedImage src={luxuryMakeupBrush} alt="" fill sizes="310px" />
                 </span>
               )}
               <div className="service-image">

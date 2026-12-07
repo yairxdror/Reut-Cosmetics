@@ -1,40 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { WazeIcon } from "@/components/icons";
 import Editable from "@/components/Editable";
 import TieredTitle from "@/components/TieredTitle";
+import { useIsNear } from "@/lib/nearViewport";
 
 export default function Location() {
   const { t } = useLanguage();
   const address = t("locationAddress");
   const sectionRef = useRef<HTMLElement>(null);
-  const [loadMap, setLoadMap] = useState(false);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    if (typeof IntersectionObserver === "undefined") {
-      const frame = window.requestAnimationFrame(() => setLoadMap(true));
-      return () => window.cancelAnimationFrame(frame);
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      setLoadMap(true);
-      observer.disconnect();
-    }, {
-      // The page scrolls inside SiteChrome; a viewport root would clip away
-      // the preload margin at that scrolling ancestor.
-      root: section.closest(".page-scroll"),
-      rootMargin: "800px 0px",
-    });
-
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
+  // The map (a heavy Google embed) loads only as the visitor scrolls near it.
+  const loadMap = useIsNear(sectionRef);
 
   // Derived via useMemo (keyed on the resolved, possibly admin-edited
   // address) rather than a module-level const, so editing the address

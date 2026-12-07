@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useLanguage, type Language } from "@/context/LanguageContext";
+import { loadLanguage, useLanguage, type Language } from "@/context/LanguageContext";
 
 function GlobeIcon() {
   return (
@@ -78,7 +78,12 @@ export function LanguageButton() {
       <button
         type="button"
         className="btn-glass-thin btn-icon-only"
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={() => {
+          // Start downloading the other languages' text while the visitor
+          // picks, so choosing one switches the page right away.
+          if (!isOpen) LANGUAGE_OPTIONS.forEach((option) => loadLanguage(option.code).catch(() => {}));
+          setIsOpen((prev) => !prev);
+        }}
         aria-label="Choose language"
         aria-expanded={isOpen}
       >

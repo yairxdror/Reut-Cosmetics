@@ -9,7 +9,7 @@ import AccessibilityWidget from "./AccessibilityWidget";
 import ServiceWorkerRegistration from "./ServiceWorkerRegistration";
 import EditableImage from "@/components/EditableImage";
 import Editable from "@/components/Editable";
-import logo from "@/assets/images/logo.png";
+import logo from "@/assets/images/logo.webp";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAdmin } from "@/context/AdminContext";
 import { AdminIcon, PencilIcon } from "@/components/icons";
@@ -36,7 +36,13 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
     setIsMenuOpen(false);
   }
 
+  // Start each newly opened page at the top. Not on the first load: the page
+  // already starts there, and a visitor who began scrolling before the app
+  // finished loading (common on a slow connection) must not be sent back up.
+  const scrolledPathnameRef = useRef(pathname);
   useEffect(() => {
+    if (scrolledPathnameRef.current === pathname) return;
+    scrolledPathnameRef.current = pathname;
     scrollContainerRef.current?.scrollTo(0, 0);
   }, [pathname]);
 
@@ -77,7 +83,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
                 alt="Reut Yakobi"
                 sizes="44px"
                 style={{ objectFit: "contain" }}
-                priority
+                preload
               />
             </span>
           </button>
@@ -107,6 +113,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
               title={t("adminBadge")}
             >
               <AdminIcon size={22} />
+              <span className="nav-bar-admin-label">{t("adminBadge")}</span>
             </button>
           )}
         </div>

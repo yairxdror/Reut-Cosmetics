@@ -1,6 +1,6 @@
 "use client";
 
-import eyebrowShaping from "@/assets/images/Eyebrow-shaping.png";
+import eyebrowShaping from "@/assets/images/Eyebrow-shaping.webp";
 import { useLanguage } from "@/context/LanguageContext";
 import Editable from "@/components/Editable";
 import EditableImage from "@/components/EditableImage";
@@ -37,6 +37,9 @@ export default function PrivateCourses() {
                 alt={t(titleKey)}
                 sizes="(max-width: 700px) 235px, 370px"
                 className="pc-card-photo"
+                // The first card's photo is the largest thing on screen when
+                // the page opens, so it shouldn't wait behind lazy loading.
+                loading={index === 0 ? "eager" : undefined}
               />
             </div>
             <div className="pc-card-content">

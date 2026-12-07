@@ -199,7 +199,7 @@ export default function Home() {
               alt={`${t("heroTitleMain")} ${t("heroTitleLine2Prefix")} ${t("heroTitleHighlight")}`}
               sizes="(max-width: 860px) 100vw, 50vw"
               style={{ objectFit: "contain" }}
-              priority
+              preload
             />
           </div>
           <div className="hero-badge">

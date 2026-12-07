@@ -3,6 +3,7 @@
     {
       "target": "main",
       "predeploy": ["node frontend/scripts/build-firebase.mjs"],
+      "postdeploy": ["node backend/scripts/prune-deployments.mjs"],
       "public": "frontend/out",
       "ignore": [
         "firebase.json",

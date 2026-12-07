@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { Fragment, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import Editable from "@/components/Editable";
 import EditableImage from "@/components/EditableImage";
@@ -57,35 +57,10 @@ export default function BeforeAfter() {
   const { t, getImageUrl } = useLanguage();
   const [position, setPosition] = useState(DEFAULT_POSITION);
   const [activeSet, setActiveSet] = useState(0);
-  const [visitedSets, setVisitedSets] = useState([0]);
-  const [preloadImages, setPreloadImages] = useState(false);
   const requestedSetRef = useRef(0);
   const loadedImagesRef = useRef(new Set<string>());
   const containerRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    if (typeof IntersectionObserver === "undefined") {
-      const frame = window.requestAnimationFrame(() => setPreloadImages(true));
-      return () => window.cancelAnimationFrame(frame);
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      setPreloadImages(true);
-      observer.disconnect();
-    }, {
-      // Match SiteChrome's scrolling container so the preload margin applies.
-      root: container.closest(".page-scroll"),
-      rootMargin: "800px 0px",
-    });
-
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, []);
 
   function updateFromClientX(clientX: number) {
     const container = containerRef.current;
@@ -130,7 +105,6 @@ export default function BeforeAfter() {
 
   function selectSet(index: number) {
     requestedSetRef.current = index;
-    setVisitedSets((previous) => previous.includes(index) ? previous : [...previous, index]);
     showSetWhenReady(index);
   }
 
@@ -164,8 +138,10 @@ export default function BeforeAfter() {
       <TieredTitle contentKey="beforeAfterTitle" className="before-after-title" />
 
       <div className="before-after-slider" ref={containerRef}>
-        {/* Load all pairs near the viewport and keep them mounted for instant switching. */}
-        {(preloadImages ? SETS.map((_, index) => index) : visitedSets).map((index) => {
+        {/* Every pair stays mounted for instant switching; their photos load
+            through the page's image queue as the visitor nears the slider,
+            the pair on show first and the hidden pairs after it. */}
+        {SETS.map((_, index) => {
           const current = SETS[index];
           const key = pairKey(index);
           const visible = index === activeSet;
@@ -183,7 +159,6 @@ export default function BeforeAfter() {
                   alt={t("beforeAfterBeforeAlt")}
                   sizes="(max-width: 860px) 90vw, 640px"
                   className="before-after-image"
-                  loading={preloadImages || index !== 0 ? "eager" : "lazy"}
                   onLoad={() => handleImageLoad(index, key, "before")}
                 />
                 <span className="before-after-badge before-after-badge-before">
@@ -205,7 +180,6 @@ export default function BeforeAfter() {
                   alt={t("beforeAfterAfterAlt")}
                   sizes="(max-width: 860px) 90vw, 640px"
                   className="before-after-image"
-                  loading={preloadImages || index !== 0 ? "eager" : "lazy"}
                   onLoad={() => handleImageLoad(index, key, "after")}
                 />
                 <span className="before-after-badge before-after-badge-after">

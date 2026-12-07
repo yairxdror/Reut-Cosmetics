@@ -19,8 +19,11 @@ import {
 // user types rather than only flagging it after the fact.
 const NAME_INVALID_CHARS = /[^a-zA-Zא-ת\s'-]/g;
 
-// Digits only — an ID number is never anything else.
+// Digits only — an ID number is never anything else. Capped at 9 after the
+// separators are stripped, not with maxLength: maxLength would cut a pasted
+// "123 456 782" or "12345678-2" to 9 characters first and drop real digits.
 const ID_NUMBER_INVALID_CHARS = /\D/g;
+const ID_NUMBER_MAX_DIGITS = 9;
 
 // Digits plus the separators isValidIsraeliPhone already tolerates (spaces
 // and hyphens, e.g. "050-1234567") — everything else, letters included, is
@@ -227,12 +230,14 @@ export default function HealthDeclarationForm() {
             className="form-input"
             type="text"
             inputMode="numeric"
-            maxLength={9}
             required
             {...errorAttributes("idNumber")}
             value={form.idNumber}
             onChange={(e) =>
-              setForm((prev) => ({ ...prev, idNumber: e.target.value.replace(ID_NUMBER_INVALID_CHARS, "") }))
+              setForm((prev) => ({
+                ...prev,
+                idNumber: e.target.value.replace(ID_NUMBER_INVALID_CHARS, "").slice(0, ID_NUMBER_MAX_DIGITS),
+              }))
             }
           />
           {renderError("idNumber")}

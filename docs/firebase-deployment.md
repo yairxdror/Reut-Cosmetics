@@ -80,3 +80,22 @@ In production, the frontend uses same-origin `/api` calls, which Firebase Hostin
 6. Verify login, content editing, image replacement, reviews and health declarations on a preview domain before connecting the custom domain.
 
 Set a Cloud Run maximum instance limit and Firebase/Google Cloud budget controls before opening production traffic.
+
+## Automatic cleanup of old deploys
+
+Old deploy leftovers are deleted automatically. None of these rules touch Firestore or the app Storage bucket, so health declarations (and their seven-year retention) are not affected.
+
+- Cloud Run revisions: after every Hosting deploy, the `postdeploy` hook runs `backend/scripts/prune-deployments.mjs`. It keeps the three newest revisions, any revision that receives traffic, and any revision pinned by a site version Hosting still stores, then deletes the rest. Run it with `--dry-run` to see what it would delete.
+- Hosting site versions: the `reut-cosmetics-67df5` site keeps its 10 newest versions (`maxVersions`).
+- Container images: the `cloud-run-source-deploy` Artifact Registry repository has a cleanup policy that keeps the 5 newest images and deletes older ones after 7 days.
+- Uploaded deploy sources: the `run-sources-reut-cosmetics-67df5-me-west1` bucket deletes objects under `services/` after 3 days.
+
+The last three are settings in Google Cloud, set once with:
+
+```text
+gcloud storage buckets update gs://run-sources-reut-cosmetics-67df5-me-west1 --lifecycle-file=lifecycle.json
+gcloud artifacts repositories set-cleanup-policies cloud-run-source-deploy --location=me-west1 --policy=ar-policy.json --no-dry-run
+PATCH https://firebasehosting.googleapis.com/v1beta1/sites/reut-cosmetics-67df5/config?updateMask=maxVersions  {"maxVersions":"10"}
+```
+
+`lifecycle.json` is `{"lifecycle":{"rule":[{"action":{"type":"Delete"},"condition":{"age":3,"matchesPrefix":["services/"]}}]}}` and `ar-policy.json` is `[{"name":"keep-newest-5","action":{"type":"Keep"},"mostRecentVersions":{"keepCount":5}},{"name":"delete-older-than-7-days","action":{"type":"Delete"},"condition":{"tagState":"any","olderThan":"7d"}}]`.

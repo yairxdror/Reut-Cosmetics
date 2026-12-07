@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent, type CSSProperties } from "react";
-import Image, { type ImageProps, type StaticImageData } from "next/image";
+import type { ImageProps, StaticImageData } from "next/image";
 import { useAdmin } from "@/context/AdminContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { getAdminToken, clearAdminToken } from "@/lib/adminAuth";
@@ -9,6 +9,7 @@ import { uploadContentImage, UnauthorizedError } from "@/lib/api";
 import type { EditableImageKey } from "@/lib/editableContent";
 import { ImageIcon } from "@/components/icons";
 import EditPopover from "@/components/EditPopover";
+import QueuedImage from "@/components/QueuedImage";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_SIZE_BYTES = 15 * 1024 * 1024;
@@ -17,7 +18,8 @@ const MAX_SIZE_BYTES = 15 * 1024 * 1024;
 // wrapper the call site already uses for its `fill` image — it does not
 // add its own wrapper, so it drops into the existing hero/service/course
 // card markup unchanged. Call sites that don't already have such a wrapper
-// (the logo) need one added where this is used.
+// (the logo) need one added where this is used. Images load through the
+// page's image queue (see QueuedImage) unless marked `preload` or eager.
 export default function EditableImage({
   imageKey,
   fallbackSrc,
@@ -25,7 +27,7 @@ export default function EditableImage({
   sizes,
   className,
   style,
-  priority,
+  preload,
   loading,
   onLoad,
   editable = true,
@@ -36,7 +38,7 @@ export default function EditableImage({
   sizes?: string;
   className?: string;
   style?: CSSProperties;
-  priority?: boolean;
+  preload?: boolean;
   loading?: ImageProps["loading"];
   onLoad?: ImageProps["onLoad"];
   editable?: boolean;
@@ -104,7 +106,7 @@ export default function EditableImage({
 
   return (
     <>
-      <Image
+      <QueuedImage
         src={src}
         alt={alt}
         fill
@@ -112,7 +114,7 @@ export default function EditableImage({
         className={className}
         style={style}
         unoptimized={Boolean(overrideUrl)}
-        priority={priority}
+        preload={preload}
         loading={loading}
         onLoad={onLoad}
       />
