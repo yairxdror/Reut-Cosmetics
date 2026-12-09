@@ -8,6 +8,7 @@ import { fetchHealthDeclarations, UnauthorizedError, type HealthDeclarationSubmi
 import { QUESTIONS } from "@/components/HealthDeclarationForm";
 import Spinner from "@/components/Spinner";
 import Editable from "@/components/Editable";
+import VisitStats from "@/components/VisitStats";
 
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -36,6 +37,12 @@ function answerBadge(answer: unknown) {
   return { className: "admin-answer-missing", labelKey: "adminAnswerMissing" } as const;
 }
 
+// "050-123 4567" -> "0501234567", for a tap-to-call link.
+function telHref(phone: string) {
+  const digits = phone.replace(/[^\d+]/g, "");
+  return digits ? `tel:${digits}` : null;
+}
+
 function hasDeclarationIssue(submission: HealthDeclarationSubmission) {
   return (
     CONSENTS.some(({ field }) => submission[field] !== true) ||
@@ -45,6 +52,7 @@ function hasDeclarationIssue(submission: HealthDeclarationSubmission) {
 
 export default function AdminDashboard() {
   const { t, language } = useLanguage();
+  const locale = language === "he" ? "he-IL" : "en-US";
   const router = useRouter();
   const [submissions, setSubmissions] = useState<HealthDeclarationSubmission[]>([]);
   const [loadState, setLoadState] = useState<LoadState>("checking");
@@ -52,6 +60,8 @@ export default function AdminDashboard() {
   const [searchInput, setSearchInput] = useState("");
   const [committedSearch, setCommittedSearch] = useState("");
   const [hasMore, setHasMore] = useState(false);
+  // How many declarations match (all of them when not searching).
+  const [total, setTotal] = useState(0);
   const inFlightRef = useRef<AbortController | null>(null);
 
   // Returns the stored admin token, or sends the user to the login page and
@@ -77,6 +87,7 @@ export default function AdminDashboard() {
           if (controller.signal.aborted) return;
           setSubmissions((prev) => (append ? [...prev, ...page.items] : page.items));
           setHasMore(page.hasMore);
+          setTotal(page.total);
           setLoadState("loaded");
           setHasLoadedOnce(true);
         })
@@ -159,7 +170,12 @@ export default function AdminDashboard() {
         {t("adminDashboardTitle")}
       </h1>
 
-      <h2 className="form-section-title text-gold admin-section-title">{t("adminHealthDeclarationsTitle")}</h2>
+      <VisitStats />
+
+      <h2 className="form-section-title text-gold admin-section-title">
+        {t("adminHealthDeclarationsTitle")}
+        {total > 0 && <span className="admin-count">{total.toLocaleString(locale)}</span>}
+      </h2>
 
       <div className="admin-search-row">
         <div className="admin-search-wrap">
@@ -199,59 +215,71 @@ export default function AdminDashboard() {
 
       {loadState !== "loading" && loadState !== "error" && submissions.length > 0 && (
         <div className="admin-submission-list">
-          {submissions.map((submission) => (
-            <details className="admin-submission" key={submission.id}>
-              <summary className="admin-submission-summary">
-                <span className="admin-submission-name">
-                  {submission.fullName}
-                  {hasDeclarationIssue(submission) && (
-                    <span className="admin-consent-alert">{t("adminDeclarationIssue")}</span>
-                  )}
-                </span>
-                <span className="admin-submission-date">
-                  {new Date(submission.submittedAt).toLocaleDateString(language === "he" ? "he-IL" : "en-US")}
-                </span>
-              </summary>
-              <div className="admin-submission-body">
-                <p className="admin-submission-field">
-                  <strong>{t("hdIdNumberLabel")}:</strong> {submission.idNumber}
-                </p>
-                <p className="admin-submission-field">
-                  <strong>{t("hdPhoneLabel")}:</strong> {submission.phone}
-                </p>
-                <ul className="admin-answer-list">
-                  {QUESTIONS.map((question) => {
-                    const answer = submission.answers?.[question.id];
-                    const detail = submission.details?.[question.id];
-                    const badge = answerBadge(answer);
-                    return (
-                      <li className="admin-answer-item" key={question.id}>
-                        <span className="admin-answer-question">{t(question.textKey)}</span>
-                        <span className={`admin-answer-value ${badge.className}`}>{t(badge.labelKey)}</span>
-                        {answer === "yes" && detail && (
-                          <span className="admin-answer-detail">
-                            {t("adminDetailLabel")}: {detail}
-                          </span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-                <h3 className="admin-consents-title text-gold">{t("adminConsentsTitle")}</h3>
-                <ul className="admin-answer-list admin-consents-list">
-                  {CONSENTS.map(({ field, textKey }) => {
-                    const badge = consentBadge(submission[field]);
-                    return (
-                      <li className="admin-answer-item" key={field}>
-                        <span className="admin-answer-question">{t(textKey)}</span>
-                        <span className={`admin-answer-value ${badge.className}`}>{t(badge.labelKey)}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </details>
-          ))}
+          {submissions.map((submission) => {
+            const phoneLink = telHref(submission.phone);
+            return (
+              <details className="admin-submission" key={submission.id}>
+                <summary className="admin-submission-summary">
+                  <span className="admin-submission-name">
+                    {submission.fullName}
+                    {hasDeclarationIssue(submission) && (
+                      <span className="admin-consent-alert">{t("adminDeclarationIssue")}</span>
+                    )}
+                  </span>
+                  <span className="admin-submission-date">
+                    {new Date(submission.submittedAt).toLocaleDateString(locale)}
+                  </span>
+                  {/* Opens and closes the declaration; turns over when open. */}
+                  <svg className="admin-submission-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </summary>
+                <div className="admin-submission-body">
+                  <dl className="admin-submission-info">
+                    <div>
+                      <dt>{t("hdIdNumberLabel")}</dt>
+                      <dd>{submission.idNumber}</dd>
+                    </div>
+                    <div>
+                      <dt>{t("hdPhoneLabel")}</dt>
+                      <dd dir="ltr">{phoneLink ? <a href={phoneLink}>{submission.phone}</a> : submission.phone}</dd>
+                    </div>
+                  </dl>
+                  <h3 className="admin-body-title text-gold">{t("hdQuestionnaireTitle")}</h3>
+                  <ul className="admin-answer-list">
+                    {QUESTIONS.map((question) => {
+                      const answer = submission.answers?.[question.id];
+                      const detail = submission.details?.[question.id];
+                      const badge = answerBadge(answer);
+                      return (
+                        <li className="admin-answer-item" key={question.id}>
+                          <span className="admin-answer-question">{t(question.textKey)}</span>
+                          <span className={`admin-answer-value ${badge.className}`}>{t(badge.labelKey)}</span>
+                          {answer === "yes" && detail && (
+                            <span className="admin-answer-detail">
+                              {t("adminDetailLabel")}: {detail}
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <h3 className="admin-body-title admin-consents-title text-gold">{t("adminConsentsTitle")}</h3>
+                  <ul className="admin-answer-list admin-consents-list">
+                    {CONSENTS.map(({ field, textKey }) => {
+                      const badge = consentBadge(submission[field]);
+                      return (
+                        <li className="admin-answer-item" key={field}>
+                          <span className="admin-answer-question">{t(textKey)}</span>
+                          <span className={`admin-answer-value ${badge.className}`}>{t(badge.labelKey)}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </details>
+            );
+          })}
         </div>
       )}
 

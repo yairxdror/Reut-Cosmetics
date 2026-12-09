@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import Link from "next/link";
 import {
   AccessibilityIcon,
@@ -44,12 +51,20 @@ interface Layout {
   buttonHeight: number;
   viewportWidth: number;
   viewportHeight: number;
+  // The highest the panel may reach when it doesn't fit below the nav bar:
+  // just under the status bar/notch, covering the nav.
+  screenTop: number;
+}
+
+interface PanelSize {
+  width: number;
+  height: number;
 }
 
 // Direction-independent: which of the three rail segments the button sits
 // on, and how far along it (0 to 1). Storing it this way — rather than raw
 // pixels — means it stays sensible when RTL/LTR swap which side has the
-// scrollbar-clearance margin, when the window resizes, etc.
+// page's scrollbar, when the screen resizes or rotates, etc.
 interface RailPosition {
   rail: "bottom" | "left" | "right";
   fraction: number;
@@ -68,16 +83,11 @@ const DEFAULT_RAIL: RailPosition = { rail: "bottom", fraction: 1 };
 const STORAGE_KEY = "a11yPrefs";
 const EDGE_MARGIN = 12;
 const DRAG_THRESHOLD = 4;
-const PANEL_WIDTH = 280;
 const PANEL_GAP = 12;
-// Rough height of the panel's contents (title + 6 options + reset row +
-// link). Used only to decide whether it fits above the button — if not, it
-// opens below instead. Doesn't need to be exact: the panel also has its own
-// max-height/overflow safety net for when this estimate runs short.
-const PANEL_HEIGHT_ESTIMATE = 410;
-// The browser's native scrollbar sits at the page's inline-end edge (left in
-// RTL, right in LTR). Keep that side's rail clear of it with a wider margin.
-const SCROLLBAR_CLEARANCE = 28;
+// Only for the panel's very first render, before it has been measured. That
+// pass is never painted: the layout effect below measures the real size and
+// re-places it first.
+const UNMEASURED_PANEL: PanelSize = { width: 280, height: 0 };
 
 const FONT_CLASSES: Record<FontScale, string | null> = {
   normal: null,
@@ -101,7 +111,7 @@ function applyPrefs(prefs: A11yPrefs) {
 // inset-*) in globals.css) so the drag bounds below can keep the button
 // clear of the home indicator and a landscape notch on iPhones, the same
 // way the CSS fallback position already does.
-function getSafeAreaInset(side: "bottom" | "left" | "right"): number {
+function getSafeAreaInset(side: "top" | "bottom" | "left" | "right"): number {
   if (typeof document === "undefined") return 0;
   const value = getComputedStyle(document.documentElement).getPropertyValue(`--safe-area-inset-${side}`);
   return Number.parseFloat(value) || 0;
@@ -126,13 +136,20 @@ function measureLayout(button: HTMLElement | null): Layout {
   const navHeight = document.querySelector<HTMLElement>(".nav-bar")?.offsetHeight ?? 0;
   const bottomMargin = EDGE_MARGIN + getSafeAreaInset("bottom");
   const isRtl = document.documentElement.dir === "rtl";
-  const minX = (isRtl ? SCROLLBAR_CLEARANCE : EDGE_MARGIN) + getSafeAreaInset("left");
-  const rightMargin = (isRtl ? EDGE_MARGIN : SCROLLBAR_CLEARANCE) + getSafeAreaInset("right");
+  const scroller = document.querySelector<HTMLElement>(".page-scroll");
+  // The page scrolls inside .page-scroll, whose scrollbar sits at its
+  // inline-end edge (left in RTL, right in LTR) and covers that strip of the
+  // screen. Measured rather than assumed: a classic desktop scrollbar takes
+  // about 15px, an overlay one (phones, tablets, macOS by default) takes none
+  // — so on a phone both sides get the same margin.
+  const scrollbarWidth = scroller ? Math.max(0, scroller.offsetWidth - scroller.clientWidth) : 0;
+  const minX = EDGE_MARGIN + (isRtl ? scrollbarWidth : 0) + getSafeAreaInset("left");
+  const rightMargin = EDGE_MARGIN + (isRtl ? 0 : scrollbarWidth) + getSafeAreaInset("right");
   // The full-screen scroller's height, not innerHeight: as a Home Screen web
   // app iOS reports innerHeight one status-bar height short of the real
   // screen (see the display-mode: standalone rule in globals.css), which
   // would park the button that far above the bottom corner.
-  const viewportHeight = document.querySelector<HTMLElement>(".page-scroll")?.clientHeight || window.innerHeight;
+  const viewportHeight = scroller?.clientHeight || window.innerHeight;
   return {
     bounds: {
       minX,
@@ -145,6 +162,7 @@ function measureLayout(button: HTMLElement | null): Layout {
     buttonHeight,
     viewportWidth: window.innerWidth,
     viewportHeight,
+    screenTop: EDGE_MARGIN + getSafeAreaInset("top"),
   };
 }
 
@@ -184,6 +202,70 @@ function pixelToRail(x: number, y: number, bounds: Bounds): RailPosition {
   return options.reduce((closest, opt) => (dist(opt.point) < dist(closest.point) ? opt : closest)).rail;
 }
 
+interface PanelOption {
+  // Height available to the panel in this placement.
+  room: number;
+  // Where it goes when it is shown at the given height.
+  place: (height: number) => { left: number; top: number };
+}
+
+// Picks where the panel opens, from its real measured size, so it always
+// stays on screen: above the button, else below it, else beside it — first
+// keeping clear of the nav bar, then (on short screens such as a phone in
+// landscape) letting it cover the nav. If no placement fits it whole, it
+// takes the one with the most room and scrolls inside.
+function placePanel(position: Position, layout: Layout, panel: PanelSize): CSSProperties {
+  const { minX, minY, maxY, rightMargin } = layout.bounds;
+  const { buttonWidth, buttonHeight, viewportWidth, screenTop } = layout;
+  const buttonTop = position.y;
+  const buttonBottom = position.y + buttonHeight;
+  const lowest = maxY + buttonHeight;
+
+  // Above/below: centered on the button horizontally (not just aligned with
+  // its edge), so it stays visually attached to the button even when the
+  // button sits right at an edge and the wider panel has to shift to stay
+  // on screen.
+  const maxLeft = Math.max(minX, viewportWidth - rightMargin - panel.width);
+  const centeredLeft = Math.min(Math.max(position.x + buttonWidth / 2 - panel.width / 2, minX), maxLeft);
+  const above = (limit: number): PanelOption => ({
+    room: buttonTop - PANEL_GAP - limit,
+    place: (height) => ({ left: centeredLeft, top: buttonTop - PANEL_GAP - height }),
+  });
+  const below: PanelOption = {
+    room: lowest - buttonBottom - PANEL_GAP,
+    place: () => ({ left: centeredLeft, top: buttonBottom + PANEL_GAP }),
+  };
+
+  // Beside: on whichever side of the button has more room, vertically
+  // centered on it, but kept below the nav bar unless it's too tall for that.
+  const roomLeft = position.x - PANEL_GAP - minX;
+  const roomRight = viewportWidth - rightMargin - (position.x + buttonWidth + PANEL_GAP);
+  const sideLeft =
+    roomRight >= roomLeft ? position.x + buttonWidth + PANEL_GAP : position.x - PANEL_GAP - panel.width;
+  const besideFits = Math.max(roomLeft, roomRight) >= panel.width;
+  const beside = (limit: number): PanelOption => ({
+    room: lowest - limit,
+    place: (height) => {
+      const centeredTop = buttonTop + buttonHeight / 2 - height / 2;
+      return { left: sideLeft, top: Math.max(screenTop, Math.min(Math.max(centeredTop, minY), lowest - height)) };
+    },
+  });
+
+  const options = [
+    above(minY),
+    below,
+    ...(besideFits ? [beside(minY)] : []),
+    above(screenTop),
+    ...(besideFits ? [beside(screenTop)] : []),
+  ];
+  const chosen =
+    options.find((option) => option.room >= panel.height) ??
+    options.reduce((best, option) => (option.room > best.room ? option : best));
+  const room = Math.max(0, chosen.room);
+  const { left, top } = chosen.place(Math.min(panel.height, room));
+  return { left, top, right: "auto", bottom: "auto", maxHeight: room };
+}
+
 export default function AccessibilityWidget() {
   const { language, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
@@ -196,6 +278,8 @@ export default function AccessibilityWidget() {
   // Null until first measured after mount; until then the button sits at its
   // CSS fallback position (also what the server renders).
   const [layout, setLayout] = useState<Layout | null>(null);
+  // The open panel's real size, so it can be placed where it fits.
+  const [panelSize, setPanelSize] = useState<PanelSize | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(
@@ -212,12 +296,64 @@ export default function AccessibilityWidget() {
   }, [prefs]);
 
   useEffect(() => {
-    function handleResize() {
-      setLayout(measureLayout(buttonRef.current));
+    // Re-measure whenever the screen or what the rail is fitted to changes
+    // size: a resize or rotation, the scroller (iOS toolbars, its scrollbar
+    // appearing on a longer page) or the nav bar. Batched to one measurement
+    // per frame, outside the ResizeObserver callback itself.
+    let frame = 0;
+    function scheduleMeasure() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setLayout(measureLayout(buttonRef.current)));
     }
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    window.addEventListener("resize", scheduleMeasure);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleMeasure);
+    for (const selector of [".page-scroll", ".nav-bar"]) {
+      const element = document.querySelector(selector);
+      if (element) observer?.observe(element);
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", scheduleMeasure);
+      observer?.disconnect();
+    };
   }, []);
+
+  useLayoutEffect(() => {
+    // Measures the open panel before it is painted — again whenever the
+    // layout is re-measured (which also covers the font-size option changing
+    // its size while it's open), and whenever its contents change size
+    // without a re-measure, as a safety net (e.g. labels re-wrapping).
+    const panel = panelRef.current;
+    if (!isOpen || !panel) return;
+    function measurePanel() {
+      if (!panel) return;
+      // Its natural size: lift the max-height for the reading, so contents
+      // clipped by an earlier placement (and reflowed around an inner
+      // scrollbar) don't skew it.
+      const placedMaxHeight = panel.style.maxHeight;
+      panel.style.maxHeight = "none";
+      const width = panel.offsetWidth;
+      const height = panel.offsetHeight;
+      panel.style.maxHeight = placedMaxHeight;
+      setPanelSize((prev) => (prev?.width === width && prev.height === height ? prev : { width, height }));
+    }
+    measurePanel();
+    // The children, not the panel itself: its own box stops changing once a
+    // max-height clips it. Deferred a frame, outside the observer callback.
+    let frame = 0;
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(measurePanel);
+          });
+    for (const child of panel.children) observer?.observe(child);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  }, [isOpen, layout]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -322,35 +458,17 @@ export default function AccessibilityWidget() {
     dragRef.current = null;
   }
 
+  // Clears the CSS fallback's right/bottom with their physical names, never
+  // a logical one like inset-inline-start: in LTR that is the same property
+  // as left, and whichever of the two was written last would win.
   function getButtonStyle(): CSSProperties | undefined {
     if (!position) return undefined;
-    return { left: position.x, top: position.y, bottom: "auto", insetInlineStart: "auto" };
+    return { left: position.x, top: position.y, right: "auto", bottom: "auto" };
   }
 
   function getPanelStyle(): CSSProperties | undefined {
     if (!position || !layout) return undefined;
-    const { minX, minY, rightMargin } = layout.bounds;
-    const { buttonWidth, buttonHeight, viewportWidth, viewportHeight } = layout;
-    // Centered over the button horizontally (not just left-aligned with it),
-    // so it stays visually attached to the button even when the button sits
-    // right at an edge and the wider panel has to shift to stay on-screen.
-    const buttonCenterX = position.x + buttonWidth / 2;
-    const idealLeft = buttonCenterX - PANEL_WIDTH / 2;
-    const maxLeft = Math.max(minX, viewportWidth - PANEL_WIDTH - rightMargin);
-    const left = Math.min(Math.max(idealLeft, minX), maxLeft);
-
-    // Prefer opening above the button; if there isn't roughly enough room
-    // between the button and the top of the page (e.g. the button is
-    // parked near the nav bar), open below it instead.
-    const spaceAbove = position.y - minY;
-    const openAbove = spaceAbove >= PANEL_HEIGHT_ESTIMATE;
-
-    return {
-      left,
-      insetInlineStart: "auto",
-      top: openAbove ? "auto" : position.y + buttonHeight + PANEL_GAP,
-      bottom: openAbove ? viewportHeight - position.y + PANEL_GAP : "auto",
-    };
+    return placePanel(position, layout, panelSize ?? UNMEASURED_PANEL);
   }
 
   return (

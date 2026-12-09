@@ -106,6 +106,24 @@ export const en: Record<TranslationKey, string> = {
   adminNoSearchResults: "No health declarations match your search.",
   adminLoadMore: "Show More",
   adminLoadingMore: "Loading more...",
+  adminVisitsTitle: "Site visits",
+  adminVisitsRangeLabel: "Time range",
+  adminVisitsLast30: "30 days",
+  adminVisitsAllTime: "All time",
+  adminVisitsSince: "Since",
+  adminVisitsVisitors: "visitors",
+  adminVisitsVisitorsHeading: "Visitors",
+  adminVisitsPagesHeading: "Pages viewed",
+  adminVisitsChartTitle: "Visitors per day",
+  adminVisitsChartTitleWeek: "Visitors per week",
+  adminVisitsChartTitleMonth: "Visitors per month",
+  adminVisitsPageHome: "Home page",
+  adminVisitsTableView: "Show as a table",
+  adminVisitsDate: "Date",
+  adminVisitsWeek: "Week",
+  adminVisitsMonth: "Month",
+  adminVisitsWeekOf: "Week of",
+  adminVisitsError: "Error loading visit data. Try refreshing the page.",
 
   locationTitle: "Our Location",
   locationAddress: "Moshe Rachmilevitz 34, Jerusalem",
@@ -206,13 +224,13 @@ export const en: Record<TranslationKey, string> = {
   careHealing1: "Important to know:",
   careHealing2: "On the day of treatment, the brows look defined and precise.",
   careHealing3:
-    "Starting tomorrow, the brows may darken significantly. Do not be alarmed — this is a natural part of the healing and scab-forming process.",
+    "Starting tomorrow, the brows may darken significantly. Do not be alarmed, this is a natural part of the healing and scab-forming process.",
   careHealing4: "Flaking in the brow area may begin between the fifth and fourteenth day.",
   careHealing5:
     "After flaking, the color may appear very light and some of the pigment may seem to disappear. At this stage, the shape, symmetry, and shade are not yet the final result. The permanent makeup process includes two sessions, and the result settles after the follow-up treatment and the completion of healing.",
   careHealingImageAlt: "Stages of eyebrow healing by day",
   careContactIntro: "If you have any questions, I'm here for you. You can contact me by phone:",
-  carePhoneNumber: "050-9988848",
+  carePhoneNumber: "050-998-8848",
   careSignoff: "With love,",
   careSignoffName: "Reut Yakobi ♥",
 
@@ -232,7 +250,7 @@ export const en: Record<TranslationKey, string> = {
   ppDataItem3:
     'A "Contact Us" inquiry: name, phone number, and requested service area. Providing them is optional; without a name and phone number, a prepared WhatsApp message cannot be created. The information is not stored on the site servers and is sent to WhatsApp only after your action.',
   ppDataItem4:
-    "Information on your device: language preference is stored in a cookie for one year; accessibility preferences, a temporary review-edit token, and an administrator login token are stored in browser local storage as needed.",
+    "Information on your device: language preference is stored in a cookie for one year; accessibility preferences, a temporary review-edit token, and an administrator login token are stored in browser local storage as needed. A browser an administrator has signed in from also stores a flag that keeps its visits out of the site statistics.",
   ppDataItem5:
     "Administrator login: an email address and password are sent to the server solely for authentication. The password is not stored in the database as plain text; a time-limited login token is stored in the browser.",
   ppDataItem6:
@@ -254,13 +272,13 @@ export const en: Record<TranslationKey, string> = {
     "To operate and secure the site, we use Google/Firebase services, including Hosting, Cloud Run, Firestore, and Cloud Storage, which may process information for us as infrastructure providers. Contact inquiries are transferred to WhatsApp/Meta only after you choose to send them. An embedded Google Maps map loads on the home page, and a Waze link opens only when clicked. These providers may process information outside Israel according to their infrastructure and service settings. Information may also be disclosed to a competent authority where required by law. We do not sell personal information or disclose it to third parties for their advertising purposes.",
   ppRetentionTitle: "Retention and Deletion",
   ppRetentionText:
-    "Health declarations are retained for up to seven years from submission. Reviews are retained while displayed or needed to manage the service, unless removal is requested and no legal duty requires retention. Contact details are not stored on the site server, but a sent message is retained by WhatsApp according to its policy and account settings. Browser preferences and tokens remain until expiry, user deletion, or clearing site data. Technical logs are retained according to infrastructure-provider settings and only as long as needed for operation, security, and legal compliance.",
+    "Health declarations are retained for up to seven years from submission. Reviews are retained while displayed or needed to manage the service, unless removal is requested and no legal duty requires retention. Contact details are not stored on the site server, but a sent message is retained by WhatsApp according to its policy and account settings. Browser preferences and tokens remain until expiry, user deletion, or clearing site data. The anonymous visit-counting code is deleted within two days, and daily visit totals, which contain no identifying information, are kept for statistics. Technical logs are retained according to infrastructure-provider settings and only as long as needed for operation, security, and legal compliance.",
   ppSecurityTitle: "Data Security",
   ppSecurityText:
     "We take reasonable technical and organizational security measures to protect the information provided to us, including encrypting sensitive information and rate-limiting form submissions. That said, absolute security of information transmitted or stored digitally can never be fully guaranteed.",
   ppCookiesTitle: "Cookies",
   ppCookiesText:
-    "The site stores a language cookie for one year and uses browser local storage for accessibility preferences, a temporary review-edit token, and an administrator token. The Google Maps embed may use Google cookies or storage when the map loads. The site itself does not run advertising cookies or a marketing analytics system. Cookies and local storage can be deleted or blocked through browser settings, but some preferences or features may no longer persist.",
+    "The site stores a language cookie for one year and uses browser local storage for accessibility preferences, a temporary review-edit token, and an administrator token. The Google Maps embed may use Google cookies or storage when the map loads. The site itself does not run advertising cookies or a marketing analytics system. For general statistics, the site counts visits anonymously, without cookies and without storing anything on the device: each visit records only the date and the page viewed, and to count unique visitors the server derives a one-way code from the IP address and browser type that changes every day, cannot identify the visitor, and is deleted within two days. Cookies and local storage can be deleted or blocked through browser settings, but some preferences or features may no longer persist.",
   ppRightsTitle: "Your Rights",
   ppRightsText:
     "Subject to the Israeli Privacy Protection Law, you may inspect personal information held about you, personally or through a representative authorized in writing; if it is incorrect, incomplete, unclear, or outdated, you may request correction or deletion. You may also request removal of a review or information no longer needed. Deletion requests are assessed under applicable law, the collection purpose, and any retention duties, and are not an absolute right in every case. To protect your privacy, we may verify identity before disclosing or changing information.",

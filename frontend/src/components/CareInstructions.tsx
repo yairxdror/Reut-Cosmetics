@@ -101,13 +101,15 @@ export default function CareInstructions() {
       </section>
 
       <div className="care-timeline-image">
-        <EditableImage
-          imageKey="careTimelineImage"
-          fallbackSrc={healingTimeline}
-          alt={t("careHealingImageAlt")}
-          sizes="(max-width: 720px) 100vw, 720px"
-          style={{ objectFit: "contain" }}
-        />
+        <div className="care-timeline-image-picture">
+          <EditableImage
+            imageKey="careTimelineImage"
+            fallbackSrc={healingTimeline}
+            alt={t("careHealingImageAlt")}
+            sizes="(max-width: 720px) 100vw, 720px"
+            style={{ objectFit: "contain" }}
+          />
+        </div>
       </div>
 
       <section className="form-section care-contact">

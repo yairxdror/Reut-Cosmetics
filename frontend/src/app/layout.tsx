@@ -63,6 +63,12 @@ export const viewport: Viewport = {
 // if the app never gets that far (for example, a script failed to load).
 const restoreLanguageScript = `(function(){try{var m=document.cookie.match(/(?:^|; )${LANGUAGE_COOKIE_NAME}=(he|en)(?:;|$)/),r=document.documentElement;if(m&&m[1]!==r.lang){r.classList.add("${LANGUAGE_RESTORING_CLASS}");setTimeout(function(){r.classList.remove("${LANGUAGE_RESTORING_CLASS}")},4000)}}catch(e){}})();`;
 
+// The nav bar ends before the page's scrollbar (see .nav-bar in globals.css).
+// Measure this browser's scrollbar width before the first paint, so the bar
+// doesn't jump narrower once the app loads; SiteChrome then keeps it exact
+// (including 0 on a page too short to scroll). Overlay scrollbars measure 0.
+const scrollbarWidthScript = `(function(){try{var r=document.documentElement,d=document.createElement("div");d.style.cssText="position:absolute;top:-200px;width:100px;height:100px;overflow:scroll;visibility:hidden";r.appendChild(d);var w=d.offsetWidth-d.clientWidth;r.removeChild(d);if(w>0)r.style.setProperty("--page-scrollbar-width",w+"px")}catch(e){}})();`;
+
 // Text/image selection and copying is blocked site-wide (see globals.css'
 // .no-select rules), but only on real production builds — a developer
 // running the site locally still needs to select and copy text.
@@ -74,11 +80,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang={PRERENDERED_LANGUAGE}
       dir={PRERENDERED_LANGUAGE === "he" ? "rtl" : "ltr"}
       className={isProduction ? "no-select" : undefined}
-      // restoreLanguageScript may add a class here before hydration.
+      // restoreLanguageScript may add a class, and scrollbarWidthScript a
+      // style, here before hydration.
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: restoreLanguageScript }} />
+        <script dangerouslySetInnerHTML={{ __html: scrollbarWidthScript }} />
       </head>
       <body className={gabriela.variable}>
         <LanguageProvider>

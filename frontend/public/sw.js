@@ -6,10 +6,16 @@ self.addEventListener("install", () => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
-      .then(() => self.clients.claim())
+    (async () => {
+      // Navigation preload: the browser starts the page request while this
+      // worker is still starting up, instead of waiting for it. Without it,
+      // every visit after the first paid the worker's start-up time (most
+      // noticeable on phones) before the page even began to download.
+      if (self.registration.navigationPreload) await self.registration.navigationPreload.enable();
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)));
+      await self.clients.claim();
+    })()
   );
 });
 
@@ -22,12 +28,16 @@ self.addEventListener("fetch", (event) => {
   if (event.request.mode !== "navigate") return;
 
   event.respondWith(
-    fetch(event.request)
-      .then((response) => {
+    (async () => {
+      try {
+        const response = (await event.preloadResponse) || (await fetch(event.request));
         const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)));
         return response;
-      })
-      .catch(() => caches.match(event.request))
+      } catch {
+        // Offline: the last copy of this page, if there is one.
+        return (await caches.match(event.request)) || Response.error();
+      }
+    })()
   );
 });

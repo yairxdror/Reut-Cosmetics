@@ -8,9 +8,10 @@ import { LOOKAHEAD_PX, SCROLL_CONTAINER_SELECTOR } from "@/lib/nearViewport";
 // - then only images within LOOKAHEAD_PX of the visible area load, top to
 //   bottom, MAX_PARALLEL at a time, and more join as the visitor scrolls, so
 //   a visitor who stays near the top never downloads the bottom of the page;
+//   images the visitor has already scrolled past load too, after those;
 // - an image that is actually on screen starts at once, without waiting;
 // - an invisible image (visibility: hidden) loads only after the visible
-//   ones near it;
+//   ones ahead of it (see priority());
 // - an image that isn't displayed (a variant hidden by CSS) never loads.
 
 type Entry = {
@@ -99,13 +100,28 @@ function handleVisible(records: IntersectionObserverEntry[]) {
 }
 
 // Images at or below the top of the visible area come first, in page order;
-// then near images the visitor has already scrolled past; last, invisible
-// ones (the slider's other pairs), so they never hold up what's on show.
+// then invisible ones inside the visible area (the slider's other examples,
+// stacked under the one on show: one tap away while the slider is on
+// screen); then images the visitor has already scrolled past, nearest
+// first; last, other invisible ones, so they never hold up what's on show.
 function priority(entry: Entry) {
   const rect = entry.element.getBoundingClientRect();
+  const root = entry.observers.root;
+  const view = root ? root.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+  if (!isShown(entry.element)) {
+    const inView = rect.bottom > view.top && rect.top < view.bottom;
+    return (inView ? 0.5e9 : 2e9) + rect.top;
+  }
+  return rect.bottom > view.top ? rect.top : 1e9 + (view.top - rect.bottom);
+}
+
+// Already scrolled past: the image is above the visible area. Covers images
+// the visitor flicked past before the page was ready to notice (the queue
+// only starts watching once the page's scripts run), which would otherwise
+// wait, blank, until the visitor came back to them.
+function isPassed(entry: Entry) {
   const viewTop = entry.observers.root?.getBoundingClientRect().top ?? 0;
-  if (!isShown(entry.element)) return 2e9 + rect.top;
-  return rect.bottom > viewTop ? rect.top : 1e9 + (viewTop - rect.bottom);
+  return entry.element.getBoundingClientRect().bottom <= viewTop && isShown(entry.element);
 }
 
 function pump() {
@@ -114,8 +130,10 @@ function pump() {
     let next: Entry | undefined;
     let nextPriority = Infinity;
     for (const entry of waiting) {
-      // Not near yet, or not displayed (display: none here or on an ancestor).
-      if (!entry.isNear || entry.element.getClientRects().length === 0) continue;
+      // Not displayed (display: none here or on an ancestor).
+      if (entry.element.getClientRects().length === 0) continue;
+      // Not near the visible area, and not one the visitor already went by.
+      if (!entry.isNear && !isPassed(entry)) continue;
       const entryPriority = priority(entry);
       if (entryPriority < nextPriority) {
         next = entry;

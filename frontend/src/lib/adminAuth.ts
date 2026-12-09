@@ -1,3 +1,5 @@
+import { excludeThisBrowserFromVisitCount } from "@/lib/visits";
+
 const ADMIN_TOKEN_KEY = "adminToken";
 const ADMIN_AUTH_EVENT = "admin-auth-changed";
 
@@ -25,6 +27,8 @@ export function isAdminLoggedIn(): boolean {
 
 export function setAdminToken(token: string) {
   window.localStorage.setItem(ADMIN_TOKEN_KEY, token);
+  // From now on this browser's page views aren't counted as visitors.
+  excludeThisBrowserFromVisitCount();
   window.dispatchEvent(new Event(ADMIN_AUTH_EVENT));
 }
 

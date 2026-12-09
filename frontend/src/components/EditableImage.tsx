@@ -29,7 +29,10 @@ export default function EditableImage({
   style,
   preload,
   loading,
+  fetchPriority,
+  fallbackVariants,
   onLoad,
+  onError,
   editable = true,
 }: {
   imageKey: EditableImageKey;
@@ -40,7 +43,12 @@ export default function EditableImage({
   style?: CSSProperties;
   preload?: boolean;
   loading?: ImageProps["loading"];
+  fetchPriority?: ImageProps["fetchPriority"];
+  // Smaller copies of fallbackSrc for small screens (see QueuedImage). An
+  // admin's replacement image has none, so it is used at every size.
+  fallbackVariants?: StaticImageData[];
   onLoad?: ImageProps["onLoad"];
+  onError?: ImageProps["onError"];
   editable?: boolean;
 }) {
   const { isAdmin, isEditMode } = useAdmin();
@@ -116,7 +124,10 @@ export default function EditableImage({
         unoptimized={Boolean(overrideUrl)}
         preload={preload}
         loading={loading}
+        fetchPriority={fetchPriority}
+        srcSetVariants={overrideUrl ? undefined : fallbackVariants}
         onLoad={onLoad}
+        onError={onError}
       />
 
       {editable && isAdmin && isEditMode && (

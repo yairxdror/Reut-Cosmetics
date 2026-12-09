@@ -7,6 +7,7 @@ import HamburgerButton from "./HamburgerButton";
 import Sidebar from "./Sidebar";
 import AccessibilityWidget from "./AccessibilityWidget";
 import ServiceWorkerRegistration from "./ServiceWorkerRegistration";
+import VisitTracker from "./VisitTracker";
 import EditableImage from "@/components/EditableImage";
 import Editable from "@/components/Editable";
 import logo from "@/assets/images/logo.webp";
@@ -45,6 +46,32 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
     scrolledPathnameRef.current = pathname;
     scrollContainerRef.current?.scrollTo(0, 0);
   }, [pathname]);
+
+  // Keep --page-scrollbar-width (which ends the nav bar before the page's
+  // scrollbar, see .nav-bar) equal to the scrollbar actually shown: a classic
+  // desktop one is ~15px, an overlay one (phones, macOS) is 0, and a page too
+  // short to scroll has none. The scroller's size changes when it appears or
+  // goes. Written on the next frame: changing the nav's size right inside the
+  // observer callback would trip the nav's own observers into a "loop" error.
+  useEffect(() => {
+    const scroller = scrollContainerRef.current;
+    if (!scroller || typeof ResizeObserver === "undefined") return;
+    const root = document.documentElement;
+    let frame = 0;
+    function syncScrollbarWidth() {
+      if (!scroller) return;
+      root.style.setProperty("--page-scrollbar-width", `${scroller.offsetWidth - scroller.clientWidth}px`);
+    }
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(syncScrollbarWidth);
+    });
+    observer.observe(scroller);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     function blockImageContextMenu(event: MouseEvent) {
@@ -126,6 +153,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
       </div>
       <AccessibilityWidget />
       <ServiceWorkerRegistration />
+      <VisitTracker />
     </div>
   );
 }

@@ -2,6 +2,16 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import heroProduct from "@/assets/images/hero-product.webp";
+import heroProduct828 from "@/assets/images/sizes/hero-product-828.webp";
+import heroProduct1280 from "@/assets/images/sizes/hero-product-1280.webp";
+
+// The hero is the first thing a visitor waits for, so it downloads ahead of
+// the scripts, and in the smallest copy that is still sharp on the screen:
+// 828px or 1280px wide on phones, the full 1672px only on large screens.
+// Its displayed width: the full screen up to 569px, then 570px (the
+// 320px-tall box limits it) up to 860px, then about half the screen.
+const HERO_VARIANTS = [heroProduct828, heroProduct1280];
+const HERO_SIZES = "(max-width: 569px) 100vw, (max-width: 860px) 570px, 52vw";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAdmin } from "@/context/AdminContext";
 import { WHATSAPP_URL } from "@/lib/contact";
@@ -105,7 +115,15 @@ export default function Home() {
     scrollContainer.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", handleResize);
 
-    const resizeObserver = new ResizeObserver(handleResize);
+    // measure() writes the CTA's width variables, which can resize the
+    // observed CTA row in the same frame; measuring right inside the observer
+    // callback then makes the browser report a "ResizeObserver loop" error
+    // (Safari did, in English). Measuring on the next frame avoids the loop.
+    let resizeFrame = 0;
+    const resizeObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(handleResize);
+    });
     resizeObserver.observe(navBar);
     resizeObserver.observe(anchor);
 
@@ -113,6 +131,7 @@ export default function Home() {
       scrollContainer.removeEventListener("scroll", update);
       window.removeEventListener("resize", handleResize);
       resizeObserver.disconnect();
+      cancelAnimationFrame(resizeFrame);
       cta.classList.remove("is-docked");
       cta.style.removeProperty("--wa-shrink");
     };
@@ -197,9 +216,11 @@ export default function Home() {
               imageKey="heroProduct"
               fallbackSrc={heroProduct}
               alt={`${t("heroTitleMain")} ${t("heroTitleLine2Prefix")} ${t("heroTitleHighlight")}`}
-              sizes="(max-width: 860px) 100vw, 50vw"
+              fallbackVariants={HERO_VARIANTS}
+              sizes={HERO_SIZES}
               style={{ objectFit: "contain" }}
               preload
+              fetchPriority="high"
             />
           </div>
           <div className="hero-badge">

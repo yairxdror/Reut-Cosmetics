@@ -8,6 +8,7 @@ import authRouter from "./routes/auth.js";
 import reviewsRouter from "./routes/reviews.js";
 import contentRouter from "./routes/content.js";
 import faqRouter from "./routes/faq.js";
+import visitsRouter, { purgeOldVisitorCodes } from "./routes/visits.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -35,6 +36,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/reviews", reviewsRouter);
 app.use("/api/content", contentRouter);
 app.use("/api/faq", faqRouter);
+app.use("/api/visits", visitsRouter);
 
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
@@ -63,8 +65,22 @@ async function runHealthRetentionSweep() {
   }
 }
 
-void runHealthRetentionSweep();
-const healthRetentionTimer = setInterval(runHealthRetentionSweep, 24 * 60 * 60 * 1000);
-healthRetentionTimer.unref();
+// The anonymous visitor codes are only needed during their own day.
+async function runVisitorCodeSweep() {
+  try {
+    await purgeOldVisitorCodes();
+  } catch (error) {
+    console.error("Visitor code sweep failed:", error);
+  }
+}
+
+function runDailySweeps() {
+  void runHealthRetentionSweep();
+  void runVisitorCodeSweep();
+}
+
+runDailySweeps();
+const dailySweepTimer = setInterval(runDailySweeps, 24 * 60 * 60 * 1000);
+dailySweepTimer.unref();
 
 export default app;

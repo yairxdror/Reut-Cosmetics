@@ -283,6 +283,13 @@ a {
   top: 0;
   left: 0;
   right: 0;
+  /* End before the page's scrollbar (left in RTL, right in LTR) instead of
+     covering its top, so on a desktop it runs the full height of the window
+     as on any other site. The width is measured: set from the head script
+     in layout.tsx before the first paint, then kept exact by SiteChrome;
+     0 on phones' overlay scrollbars. Declared after left/right so it
+     overrides the matching one. */
+  inset-inline-end: var(--page-scrollbar-width, 0px);
   z-index: 100;
   display: flex;
   align-items: center;
@@ -1086,9 +1093,9 @@ html[dir="ltr"] .hero-image-placeholder-full {
   /* Physical (not logical) side: the JS-computed default always parks on
      the right, regardless of language direction — keep this fallback,
      shown for the instant before that position applies, on the same side.
-     The custom scrollbar sits at the inline-end edge (right in LTR), so
-     LTR needs a wider margin here to clear it — see the override below.
-     Plus the right safe-area inset: a landscape iPhone's notch side. */
+     The page's scrollbar sits at the inline-end edge (right in LTR); the JS
+     measures it, and the override below guesses it the same way for this
+     instant. Plus the right safe-area inset: a landscape iPhone's notch. */
   right: calc(12px + var(--safe-area-inset-right));
   z-index: 250;
   width: 3rem;
@@ -1115,9 +1122,14 @@ html[dir="ltr"] .hero-image-placeholder-full {
   transform: scale(1.06);
 }
 
-html[dir="ltr"] .a11y-toggle,
-html[dir="ltr"] .a11y-panel {
-  right: calc(28px + var(--safe-area-inset-right));
+/* A mouse-driven screen most likely has a classic scrollbar (about 15px)
+   taking the right edge in LTR; touch screens' overlay scrollbars take
+   none, so they keep the 12px above — the same margins the JS measures. */
+@media (hover: hover) and (pointer: fine) {
+  html[dir="ltr"] .a11y-toggle,
+  html[dir="ltr"] .a11y-panel {
+    right: calc(27px + var(--safe-area-inset-right));
+  }
 }
 
 .a11y-panel {
@@ -1135,10 +1147,11 @@ html[dir="ltr"] .a11y-panel {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  /* Opens upward from wherever the button is; if that's close to the top of
-     the screen, scroll internally instead of running off-screen. dvh (with
-     the vh fallback) so it matches the real visible viewport on iOS Safari
-     instead of the toolbars-collapsed one — see body/.page-scroll above. */
+  /* The JS places it where it fits (above, below or beside the button) and
+     sets a max-height for that spot, scrolling inside if nothing fits it
+     whole; this is only the safety net before that. dvh (with the vh
+     fallback) so it matches the real visible viewport on iOS Safari instead
+     of the toolbars-collapsed one — see body/.page-scroll above. */
   max-height: calc(100vh - 2rem);
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
@@ -2794,6 +2807,21 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   outline-offset: 3px;
 }
 
+/* Shown over the current photos while an example the visitor picked is
+   still downloading. */
+.before-after-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+}
+
 .before-after-thumbnails {
   display: flex;
   justify-content: center;
@@ -3924,17 +3952,23 @@ html[dir="rtl"] .legal-contact-line {
   direction: rtl;
 }
 
+/* The frame: the picture plus a little room above and below it (none at
+   the sides). The room is padding on the frame, around the picture's own
+   box below: a fill image covers its whole positioned box, padding
+   included, so padding on that box itself would be painted over. */
 .care-timeline-image {
-  position: relative;
-  /* Matches healing-timeline.webp's real intrinsic size, so the fill image
-     below sizes exactly like the plain <img width:100%; height:auto;> this
-     replaced, instead of needing a fixed height that would stop it being
-     responsive. */
-  aspect-ratio: 1672 / 941;
   border: 1px solid rgba(169, 127, 30, 0.35);
   border-radius: 1rem;
   overflow: hidden;
-  padding: 1.25rem 0;
+  padding-block: clamp(0.625rem, 2vw, 1rem);
+}
+
+.care-timeline-image-picture {
+  position: relative;
+  /* Matches healing-timeline.webp's real intrinsic size, so the fill image
+     sizes exactly like a plain <img width:100%; height:auto;>, instead of
+     needing a fixed height that would stop it being responsive. */
+  aspect-ratio: 1672 / 941;
 }
 
 .password-field-wrap {
@@ -3998,6 +4032,23 @@ html[dir="rtl"] .legal-contact-line {
   max-width: 720px;
   margin: 2rem auto 1rem;
   text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* How many declarations match, beside their heading. */
+.admin-count {
+  padding: 0.1rem 0.7rem;
+  border-radius: var(--radius-full);
+  background: rgba(169, 127, 30, 0.14);
+  color: var(--color-black);
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
 }
 
 .admin-search-row {
@@ -4067,13 +4118,14 @@ html[dir="rtl"] .legal-contact-line {
   padding: 0 1.25rem;
 }
 
+/* Name (and any alert) | date | arrow. The name wraps rather than pushing
+   the date onto its own line, so every row reads the same on a phone. */
 .admin-submission-summary {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  padding: 1.1rem 0;
+  gap: 0.75rem;
+  padding: 1rem 0;
   cursor: pointer;
   font-weight: 600;
   list-style: none;
@@ -4083,18 +4135,105 @@ html[dir="rtl"] .legal-contact-line {
   display: none;
 }
 
+.admin-submission-summary:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+.admin-submission-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+}
+
 .admin-submission-date {
   font-weight: 400;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
   opacity: 0.7;
 }
 
-.admin-submission-body {
-  padding: 0 0 1.25rem;
+.admin-submission-chevron {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+  transition: transform 0.2s ease, opacity 0.2s ease, color 0.2s ease;
 }
 
-.admin-submission-field {
-  margin: 0 0 0.5rem;
+.admin-submission-summary:hover .admin-submission-chevron {
+  opacity: 1;
+  color: var(--color-gold);
+}
+
+.admin-submission[open] .admin-submission-chevron {
+  transform: rotate(180deg);
+}
+
+html.a11y-reduce-motion .admin-submission-chevron {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-submission-chevron {
+    transition: none;
+  }
+}
+
+.admin-submission-body {
+  padding: 0.25rem 0 1.25rem;
+  border-top: 1px solid rgba(169, 127, 30, 0.2);
+}
+
+/* ID and phone, in a tinted box at the top of an open declaration. */
+.admin-submission-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: rgba(169, 127, 30, 0.07);
+}
+
+.admin-submission-info dt {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.admin-submission-info dd {
+  margin: 0.1rem 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  /* dir="ltr" (the phone) would otherwise start it on the left in Hebrew. */
+  text-align: start;
+}
+
+html[dir="rtl"] .admin-submission-info dd[dir="ltr"] {
+  text-align: end;
+}
+
+.admin-submission-info a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(169, 127, 30, 0.55);
+  text-underline-offset: 3px;
+}
+
+.admin-submission-info a:hover {
+  color: var(--color-gold);
+}
+
+/* "Health questionnaire" and "customer confirmations". */
+.admin-body-title {
+  margin: 1.25rem 0 0;
+  font-size: 1rem;
 }
 
 .admin-answer-list {
@@ -4106,11 +4245,12 @@ html[dir="rtl"] .legal-contact-line {
   gap: 0.6rem;
 }
 
+/* Question | answer on one row, also on a phone; any detail underneath. */
 .admin-answer-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.3rem 0.75rem;
   padding-bottom: 0.6rem;
   border-bottom: 1px solid rgba(169, 127, 30, 0.15);
 }
@@ -4120,15 +4260,12 @@ html[dir="rtl"] .legal-contact-line {
   padding-bottom: 0;
 }
 
-.admin-answer-question {
-  flex: 1 1 260px;
-}
-
 .admin-answer-value {
   border-radius: var(--radius-full);
   padding: 0.2rem 0.85rem;
   font-weight: 600;
   font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 .admin-answer-yes {
@@ -4147,16 +4284,15 @@ html[dir="rtl"] .legal-contact-line {
 }
 
 .admin-answer-detail {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
   font-size: 0.85rem;
   opacity: 0.75;
 }
 
 .admin-consents-title {
-  margin: 1.5rem 0 0;
+  margin-top: 1.5rem;
   padding-top: 1rem;
   border-top: 1px solid rgba(169, 127, 30, 0.35);
-  font-size: 1rem;
 }
 
 .admin-consents-list {
@@ -4173,11 +4309,347 @@ html[dir="rtl"] .legal-contact-line {
   background: var(--color-red-soft);
 }
 
+/* "Problem with the declaration": a badge like the answers'. */
 .admin-consent-alert {
-  margin-inline-start: 0.6rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: var(--color-red-soft);
   color: var(--color-red);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Admin: site visits ---------- */
+
+.visits-section {
+  max-width: 720px;
+  margin: 0 auto 2.5rem;
+}
+
+/* One row above everything it scopes: tiles, chart, pages and table. */
+.visits-ranges {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.visits-range {
+  padding: 0.4rem 1rem;
+  border: 1px solid rgba(169, 127, 30, 0.35);
+  border-radius: 999px;
+  background: var(--glass-bg);
+  color: var(--color-black);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.visits-range:hover {
+  border-color: var(--color-gold);
+}
+
+.visits-range[aria-pressed="true"] {
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+  color: var(--color-cream);
+  font-weight: 600;
+}
+
+/* "Since <date>" under the buttons in the all-time view. */
+.visits-since {
+  margin: -0.5rem 0 0.75rem;
+  text-align: center;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.visits-tile,
+.visits-chart,
+.visits-pages-card,
+.visits-table-toggle {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(169, 127, 30, 0.35);
+  border-radius: 1rem;
+}
+
+/* As wide as its number (or label), centred: grows with the count. */
+.visits-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  width: fit-content;
+  margin: 0 auto 1.25rem;
+  padding: 0.5rem 1.4rem;
+}
+
+.visits-tile-label {
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.visits-tile-value {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--color-black);
+}
+
+/* Daily visitors: one series of columns in the brand gold, round gridline
+   values on the inline-start side, a date under a few columns, the peak
+   day's value on its cap, and the rest on hover/focus or in the table. */
+.visits-chart {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1rem 0.75rem;
+}
+
+/* The title inside each card (the chart, the pages). */
+.visits-card-title {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Room above the plot for the peak value. */
+.visits-chart .visits-card-title {
+  margin-bottom: 1.25rem;
+}
+
+/* The gutter for the gridline values: wide enough for the longest one
+   (--visits-tick-chars, set by the chart; a 0.75rem digit is about 0.75ch
+   of this 1rem text) plus the gap, and never narrower than 2.25rem. */
+.visits-chart-plot,
+.visits-chart-axis {
+  margin-inline-start: max(2.25rem, calc(var(--visits-tick-chars, 3) * 0.75ch + 0.6rem));
+}
+
+.visits-chart-plot {
+  position: relative;
+  height: 160px;
+}
+
+.visits-chart-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.visits-chart-gridline {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid rgba(26, 23, 18, 0.1);
+}
+
+.visits-chart-tick {
+  position: absolute;
+  inset-inline-end: calc(100% + 0.5rem);
+  top: 0;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
+  white-space: nowrap;
+}
+
+.visits-chart-columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+/* The whole column height is the hover/focus target, not just the bar. */
+.visits-chart-column {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 0 1px;
+  border: none;
+  background: none;
+  cursor: default;
+}
+
+.visits-chart-column:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.visits-chart-bar {
+  width: 100%;
+  max-width: 24px;
+  background: var(--color-gold);
+  border-radius: 4px 4px 0 0;
+  transition: filter 0.15s ease;
+}
+
+.visits-chart-column.is-active .visits-chart-bar {
+  filter: brightness(1.18);
+}
+
+.visits-chart-peak {
+  position: absolute;
+  inset-inline: -1rem;
+  margin-bottom: 0.2rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-black);
+  pointer-events: none;
+}
+
+.visits-chart-tooltip {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid rgba(169, 127, 30, 0.35);
+  border-radius: 0.6rem;
+  background: var(--color-cream);
+  box-shadow: 0 4px 14px rgba(26, 23, 18, 0.15);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.visits-chart-tooltip-value {
+  font-weight: 700;
+}
+
+.visits-chart-tooltip-detail {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+/* The column's pages, one a line, under a hairline. */
+.visits-chart-tooltip-pages {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0.3rem 0 0;
+  border-top: 1px solid rgba(26, 23, 18, 0.1);
+  font-size: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.visits-chart-axis {
+  position: relative;
+  height: 1.4rem;
+  margin-top: 0.35rem;
+}
+
+.visits-chart-axis-label {
+  position: absolute;
+  top: 0;
+  font-size: 0.75rem;
+  opacity: 0.65;
+  white-space: nowrap;
+}
+
+/* A label anchored at a column centre: centred on it, or kept inside the
+   chart near its ends by extending away from the edge. Positioned with
+   inset-inline-start, so the shifts mirror between LTR and RTL. */
+.visits-chart-tooltip.is-center,
+.visits-chart-axis-label.is-center {
+  transform: translateX(-50%);
+}
+
+.visits-chart-tooltip.is-end,
+.visits-chart-axis-label.is-end {
+  transform: translateX(-100%);
+}
+
+html[dir="rtl"] .visits-chart-tooltip.is-center,
+html[dir="rtl"] .visits-chart-axis-label.is-center {
+  transform: translateX(50%);
+}
+
+html[dir="rtl"] .visits-chart-tooltip.is-end,
+html[dir="rtl"] .visits-chart-axis-label.is-end {
+  transform: translateX(100%);
+}
+
+.visits-pages-card {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1rem 0.9rem;
+}
+
+.visits-pages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.visits-page {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 9rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.visits-page-track {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+/* Grows from the inline-start baseline; the rounded end is the value end. */
+.visits-page-bar {
+  height: 10px;
+  min-width: 2px;
+  background: var(--color-gold);
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+
+.visits-page-value {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.visits-table-toggle {
+  margin-bottom: 1rem;
+  padding: 0.6rem 1rem;
+}
+
+.visits-table-toggle summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.visits-table {
+  width: 100%;
+  margin-top: 0.6rem;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.visits-table th,
+.visits-table td {
+  padding: 0.35rem 0.5rem;
+  text-align: start;
+  border-bottom: 1px solid rgba(26, 23, 18, 0.08);
+}
+
+.visits-table td:not(:first-child),
+.visits-table th:not(:first-child) {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Home Screen web app (standalone) ---------- */

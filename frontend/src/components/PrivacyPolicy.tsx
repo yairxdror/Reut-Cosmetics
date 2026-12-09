@@ -6,9 +6,15 @@ import Editable from "@/components/Editable";
 import type { EditableTextKey } from "@/lib/editableContent";
 import { formatLegalDate } from "@/lib/legalDate";
 
-// Shown until the first admin edit ever sets a server-computed date (see
-// backend/src/routes/content.js's pageLastUpdated logic).
-const FALLBACK_LAST_UPDATED = "2026-09-17T17:47:55.979Z";
+// When the policy's default text in the code last changed. The page shows
+// whichever is newer: this, or the date the server records when an admin
+// edits the policy (see backend/src/routes/content.js's pageLastUpdated
+// logic) — a change in the code is an update to the policy too.
+const CODE_LAST_UPDATED = "2026-12-09T00:00:00.000Z";
+
+function newerDate(serverDate: string | undefined, codeDate: string) {
+  return serverDate && new Date(serverDate) > new Date(codeDate) ? serverDate : codeDate;
+}
 
 const DATA_ITEM_KEYS: EditableTextKey[] = [
   "ppDataItem1",
@@ -27,7 +33,7 @@ const SENSITIVE_ITEM_KEYS: EditableTextKey[] = [
 
 export default function PrivacyPolicy() {
   const { t, getPageLastUpdated } = useLanguage();
-  const lastUpdated = getPageLastUpdated("privacyPolicy") ?? FALLBACK_LAST_UPDATED;
+  const lastUpdated = newerDate(getPageLastUpdated("privacyPolicy"), CODE_LAST_UPDATED);
 
   return (
     <div className="care-instructions">
