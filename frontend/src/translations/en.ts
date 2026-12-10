@@ -114,6 +114,17 @@ export const en: Record<TranslationKey, string> = {
   adminVisitsVisitors: "visitors",
   adminVisitsVisitorsHeading: "Visitors",
   adminVisitsPagesHeading: "Pages viewed",
+  visitsOptOutTitle: "This device isn't counted",
+  visitsOptOutText: "Visits from this browser won't be added to the site's visit counter, even without logging in to the admin page. This is saved for good; there is no need to open the link again.",
+  visitsOptOutOtherDevices: "To leave out another device too, open this link on it as well. Each browser is remembered separately, and only clearing its browsing data undoes this.",
+  visitsOptOutUndo: "Count this device again",
+  visitsOptInTitle: "This device is counted",
+  visitsOptInText: "Visits from this browser are counted like any visitor's.",
+  visitsOptInRedo: "Don't count this device",
+  visitsOptOutSaving: "Saving...",
+  visitsOptOutErrorTitle: "Couldn't save",
+  visitsOptOutErrorText: "Check your internet connection and try again.",
+  visitsOptOutRetry: "Try again",
   adminVisitsChartTitle: "Visitors per day",
   adminVisitsChartTitleWeek: "Visitors per week",
   adminVisitsChartTitleMonth: "Visitors per month",
@@ -250,7 +261,7 @@ export const en: Record<TranslationKey, string> = {
   ppDataItem3:
     'A "Contact Us" inquiry: name, phone number, and requested service area. Providing them is optional; without a name and phone number, a prepared WhatsApp message cannot be created. The information is not stored on the site servers and is sent to WhatsApp only after your action.',
   ppDataItem4:
-    "Information on your device: language preference is stored in a cookie for one year; accessibility preferences, a temporary review-edit token, and an administrator login token are stored in browser local storage as needed. A browser an administrator has signed in from also stores a flag that keeps its visits out of the site statistics.",
+    "Information on your device: language preference is stored in a cookie for one year; accessibility preferences, a temporary review-edit token, and an administrator login token are stored in browser local storage as needed. A browser an administrator has signed in from, or one the site owners have marked, also stores a flag and a technical cookie that keep its visits out of the site statistics.",
   ppDataItem5:
     "Administrator login: an email address and password are sent to the server solely for authentication. The password is not stored in the database as plain text; a time-limited login token is stored in the browser.",
   ppDataItem6:
@@ -278,7 +289,7 @@ export const en: Record<TranslationKey, string> = {
     "We take reasonable technical and organizational security measures to protect the information provided to us, including encrypting sensitive information and rate-limiting form submissions. That said, absolute security of information transmitted or stored digitally can never be fully guaranteed.",
   ppCookiesTitle: "Cookies",
   ppCookiesText:
-    "The site stores a language cookie for one year and uses browser local storage for accessibility preferences, a temporary review-edit token, and an administrator token. The Google Maps embed may use Google cookies or storage when the map loads. The site itself does not run advertising cookies or a marketing analytics system. For general statistics, the site counts visits anonymously, without cookies and without storing anything on the device: each visit records only the date and the page viewed, and to count unique visitors the server derives a one-way code from the IP address and browser type that changes every day, cannot identify the visitor, and is deleted within two days. Cookies and local storage can be deleted or blocked through browser settings, but some preferences or features may no longer persist.",
+    "The site stores a language cookie for one year, and in the browsers of the site owners and of a signed-in administrator a technical cookie that keeps their visits out of the statistics, and uses browser local storage for accessibility preferences, a temporary review-edit token, and an administrator token. The Google Maps embed may use Google cookies or storage when the map loads. The site itself does not run advertising cookies or a marketing analytics system. For general statistics, the site counts visits anonymously, without cookies and without storing anything on the device: each visit records only the date and the page viewed, and to count unique visitors the server derives a one-way code from the IP address and browser type that changes every day, cannot identify the visitor, and is deleted within two days. Cookies and local storage can be deleted or blocked through browser settings, but some preferences or features may no longer persist.",
   ppRightsTitle: "Your Rights",
   ppRightsText:
     "Subject to the Israeli Privacy Protection Law, you may inspect personal information held about you, personally or through a representative authorized in writing; if it is incorrect, incomplete, unclear, or outdated, you may request correction or deletion. You may also request removal of a review or information no longer needed. Deletion requests are assessed under applicable law, the collection purpose, and any retention duties, and are not an absolute right in every case. To protect your privacy, we may verify identity before disclosing or changing information.",

@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import { listVisitDays, purgeVisitorCodes, recordVisit } from "../repositories/visitsRepository.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { forgetVisitOptOut, hasVisitOptOut, rememberVisitOptOut } from "../utils/visitOptOut.js";
 
 const router = Router();
 
@@ -103,6 +104,12 @@ const recordVisitLimiter = rateLimit({
 
 // Always answers 204 with no body, counted or not: nothing to read back.
 router.post("/", recordVisitLimiter, asyncHandler(async (req, res) => {
+  // A browser left out of the count (see visitOptOut.js): renewed with each
+  // visit, so it never runs out while the browser keeps coming back.
+  if (hasVisitOptOut(req)) {
+    rememberVisitOptOut(res);
+    return res.status(204).end();
+  }
   const userAgent = req.headers["user-agent"] || "";
   const pageKey = typeof req.body?.path === "string" ? PAGE_KEYS.get(req.body.path) : undefined;
   if (pageKey && userAgent && !BOT_USER_AGENT.test(userAgent)) {
@@ -111,6 +118,21 @@ router.post("/", recordVisitLimiter, asyncHandler(async (req, res) => {
   }
   res.status(204).end();
 }));
+
+// The private /no-count page: leave this browser out of the count, count it
+// again, or tell which it is. Nothing is stored on the server; never cached.
+function answerOptOut(res, optedOut) {
+  res.set("Cache-Control", "no-store").json({ optedOut });
+}
+router.get("/opt-out", (req, res) => answerOptOut(res, hasVisitOptOut(req)));
+router.post("/opt-out", (req, res) => {
+  rememberVisitOptOut(res);
+  answerOptOut(res, true);
+});
+router.delete("/opt-out", (req, res) => {
+  forgetVisitOptOut(res);
+  answerOptOut(res, false);
+});
 
 // Daily totals for the admin dashboard: every day from the first one counted
 // up to today (Israel time), oldest first, with zero-filled days (just today

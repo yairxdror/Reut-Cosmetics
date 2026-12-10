@@ -10,7 +10,7 @@ import { formatLegalDate } from "@/lib/legalDate";
 // whichever is newer: this, or the date the server records when an admin
 // edits the policy (see backend/src/routes/content.js's pageLastUpdated
 // logic) — a change in the code is an update to the policy too.
-const CODE_LAST_UPDATED = "2026-12-09T00:00:00.000Z";
+const CODE_LAST_UPDATED = "2026-12-10T00:00:00.000Z";
 
 function newerDate(serverDate: string | undefined, codeDate: string) {
   return serverDate && new Date(serverDate) > new Date(codeDate) ? serverDate : codeDate;

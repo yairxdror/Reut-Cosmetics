@@ -23,6 +23,11 @@ app.use(cors({
   origin(origin, callback) {
     callback(null, !origin || CLIENT_ORIGINS.includes(origin));
   },
+  // Lets the site, when served from another address than the API (local
+  // development), send and receive the visit counter's opt-out cookie
+  // (utils/visitOptOut.js). Nothing here signs in with cookies: the admin
+  // uses a bearer token.
+  credentials: true,
 }));
 app.use(express.json());
 app.use("/uploads", express.static(path.join(__dirname, "data", "uploads")));

@@ -285,6 +285,8 @@ export async function loginAdmin(email: string, password: string): Promise<{ tok
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
+    // keeps the cookie the login sets so this browser's visits aren't counted
+    credentials: "include",
   });
   if (res.status === 401) {
     throw new InvalidCredentialsError("Invalid email or password");

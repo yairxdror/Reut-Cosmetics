@@ -1811,6 +1811,28 @@ html.a11y-grayscale {
   height: 1.7rem;
 }
 
+/* The private /no-count page (VisitCountOptOut): its title sits in a card,
+   so it is smaller than a page title and stays on one line on phones. */
+.visits-opt-out h1 {
+  font-size: clamp(1.6rem, 6.5vw, 2.4rem);
+  margin-bottom: 1rem;
+}
+
+.visits-opt-out-spinner {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.visits-opt-out p {
+  margin-bottom: 1.25rem;
+}
+
+@media (max-width: 600px) {
+  .visits-opt-out {
+    padding: 2rem 1.25rem 1.5rem;
+  }
+}
+
 /* While the health-declaration success screen is showing, the home button
    moves into that screen's own content (see .form-success-banner .home-button
    above) instead of sitting in the top bar. */
