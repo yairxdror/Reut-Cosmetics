@@ -1,9 +1,9 @@
 import { Router } from "express";
-import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import crypto from "node:crypto";
 import { listVisitDays, purgeVisitorCodes, recordVisit } from "../repositories/visitsRepository.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { clientAddress, limitPerVisitor } from "../utils/clientAddress.js";
 import { forgetVisitOptOut, hasVisitOptOut, rememberVisitOptOut } from "../utils/visitOptOut.js";
 
 const router = Router();
@@ -26,6 +26,9 @@ const PAGE_KEYS = new Map([
   ["/health-declaration", "healthDeclaration"],
   ["/care-instructions", "careInstructions"],
   ["/courses", "courses"],
+  ["/permanent-makeup", "permanentMakeup"],
+  ["/bridal-makeup", "bridalMakeup"],
+  ["/facial-waxing", "facialWaxing"],
   ["/privacy-policy", "privacyPolicy"],
   ["/terms", "terms"],
   ["/accessibility", "accessibility"],
@@ -66,21 +69,6 @@ const codeKey = crypto
   .update("visit-codes")
   .digest();
 
-// The visitor's own address. On the live site every request reaches the app
-// through Firebase Hosting, so the connecting address (req.ip) is one of the
-// hosting's shared Google proxies, never the visitor's. Hosting appends the
-// visitor's address to X-Forwarded-For and Cloud Run then appends the proxy's,
-// so the visitor's is the second-to-last entry: anything before it came from
-// the visitor's own request and could be made up. With a single entry (a
-// request straight to Cloud Run) that entry is the caller; with none (local
-// development) req.ip is.
-function clientAddress(req) {
-  const forwarded = req.headers["x-forwarded-for"];
-  const entries = typeof forwarded === "string" ? forwarded.split(",").map((entry) => entry.trim()).filter(Boolean) : [];
-  if (entries.length >= 2) return entries[entries.length - 2];
-  return entries[0] || req.ip || "";
-}
-
 function visitorCode(date, req) {
   return crypto
     .createHmac("sha256", codeKey)
@@ -90,15 +78,10 @@ function visitorCode(date, req) {
 }
 
 // Generous for real browsing (every page a visitor opens is one request),
-// tight enough that one address can't run the counts up. Per visitor
-// address (see clientAddress), not per hosting proxy, which many visitors
-// share; ipKeyGenerator groups an IPv6 address with the rest of its /56.
-const recordVisitLimiter = rateLimit({
+// tight enough that one address can't run the counts up.
+const recordVisitLimiter = limitPerVisitor({
   windowMs: 60 * 60 * 1000,
   limit: 200,
-  keyGenerator: (req) => ipKeyGenerator(clientAddress(req)),
-  standardHeaders: true,
-  legacyHeaders: false,
   message: { error: "Too many requests" },
 });
 

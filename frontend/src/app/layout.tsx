@@ -47,7 +47,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#faf8f2",
+  themeColor: "#faf8f2", // --color-cream from the palette in globals.css
 };
 
 // Pages are always rendered in Hebrew (PRERENDERED_LANGUAGE): the live site

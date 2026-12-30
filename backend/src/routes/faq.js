@@ -2,6 +2,7 @@ import { Router } from "express";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { createFaq, listFaqs, removeFaq, replaceFaq } from "../repositories/faqRepository.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { newId } from "../utils/newId.js";
 
 const router = Router();
 
@@ -117,7 +118,7 @@ router.post("/", requireAdmin, asyncHandler(async (req, res) => {
     return res.status(400).json({ error: fields.error });
   }
 
-  const faq = { id: Date.now(), ...fields };
+  const faq = { id: newId(), ...fields };
   await createFaq(faq, SEED_FAQS);
 
   res.status(201).json(faq);

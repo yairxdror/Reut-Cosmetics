@@ -15,7 +15,10 @@ export interface HealthDeclarationPayload {
   privacyConsentAccepted: boolean;
 }
 
-export async function submitHealthDeclaration(payload: HealthDeclarationPayload): Promise<{ id: number; submittedAt: string }> {
+export async function submitHealthDeclaration(
+  // leaveEmpty: see components/Honeypot.tsx
+  payload: HealthDeclarationPayload & { leaveEmpty: string }
+): Promise<{ id: number; submittedAt: string }> {
   const res = await fetch(`${API_BASE_URL}/api/health-declarations`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -96,7 +99,7 @@ export class RateLimitError extends Error {}
 export class EditNotAllowedError extends Error {}
 
 export async function submitReview(
-  payload: { name: string; rating: number; text: string; website?: string; publicationConsent: boolean }
+  payload: { name: string; rating: number; text: string; leaveEmpty: string; publicationConsent: boolean }
 ): Promise<CreatedReview> {
   const res = await fetch(`${API_BASE_URL}/api/reviews`, {
     method: "POST",

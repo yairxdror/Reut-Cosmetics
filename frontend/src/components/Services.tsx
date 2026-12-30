@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import serviceCard1 from "@/assets/images/service-card-1.webp";
 import serviceCard2 from "@/assets/images/service-card-2.webp";
@@ -13,17 +13,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { FeatherIcon, GraduationCapIcon, LeafIcon, LipstickIcon } from "@/components/icons";
 import Editable from "@/components/Editable";
 import EditableImage from "@/components/EditableImage";
-import EditPopover from "@/components/EditPopover";
 import QueuedImage from "@/components/QueuedImage";
-import type { EditableTextKey } from "@/lib/editableContent";
-
-// service3 (courses) links straight to /courses instead — only these three
-// open the in-page detail modal.
-const SERVICE_DETAIL_KEYS: Partial<Record<EditableTextKey, EditableTextKey>> = {
-  service1Title: "service1Detail",
-  service2Title: "service2Detail",
-  service4Title: "service4Detail",
-};
 
 function PermanentMakeupMagicTrail() {
   return (
@@ -72,10 +62,10 @@ function GoldenFaceOutline() {
 // swapping it in once /api/content loads. A newer admin upload still takes
 // over via imageKey.
 const SERVICES = [
-  { badgeIcon: GraduationCapIcon, titleKey: "service3Title" as const, descKey: "service3Desc" as const, imageKey: "service3Image" as const, image: serviceCard3 },
-  { badgeIcon: FeatherIcon, titleKey: "service1Title" as const, descKey: "service1Desc" as const, imageKey: "service1Image" as const, image: serviceCard1 },
-  { badgeIcon: LipstickIcon, titleKey: "service2Title" as const, descKey: "service2Desc" as const, imageKey: "service2Image" as const, image: serviceCard2 },
-  { badgeIcon: LeafIcon, titleKey: "service4Title" as const, descKey: "service4Desc" as const, imageKey: "service4Image" as const, image: serviceCard4 },
+  { badgeIcon: GraduationCapIcon, titleKey: "service3Title" as const, descKey: "service3Desc" as const, imageKey: "service3Image" as const, image: serviceCard3, href: "/courses" },
+  { badgeIcon: FeatherIcon, titleKey: "service1Title" as const, descKey: "service1Desc" as const, imageKey: "service1Image" as const, image: serviceCard1, href: "/permanent-makeup" },
+  { badgeIcon: LipstickIcon, titleKey: "service2Title" as const, descKey: "service2Desc" as const, imageKey: "service2Image" as const, image: serviceCard2, href: "/bridal-makeup" },
+  { badgeIcon: LeafIcon, titleKey: "service4Title" as const, descKey: "service4Desc" as const, imageKey: "service4Image" as const, image: serviceCard4, href: "/facial-waxing" },
 ];
 
 export default function Services() {
@@ -84,7 +74,6 @@ export default function Services() {
   const permanentMakeupCardRef = useRef<HTMLDivElement>(null);
   const bridalMakeupCardRef = useRef<HTMLDivElement>(null);
   const facialWaxCardRef = useRef<HTMLDivElement>(null);
-  const [openDetailTitleKey, setOpenDetailTitleKey] = useState<EditableTextKey | null>(null);
 
   useEffect(() => {
     const card = permanentMakeupCardRef.current;
@@ -220,7 +209,7 @@ export default function Services() {
         </span>
       </h2>
       <div className="services-grid">
-        {SERVICES.map(({ badgeIcon: BadgeIcon, titleKey, descKey, imageKey, image }) => {
+        {SERVICES.map(({ badgeIcon: BadgeIcon, titleKey, descKey, imageKey, image, href }) => {
           const isPermanentMakeup = titleKey === "service1Title";
           const isBridalMakeup = titleKey === "service2Title";
           const isCourses = titleKey === "service3Title";
@@ -274,36 +263,15 @@ export default function Services() {
               <p className="service-card-desc">
                 <Editable contentKey={descKey}>{t(descKey)}</Editable>
               </p>
-              {isCourses ? (
-                <Link className="service-card-link" href="/courses">
-                  <Editable contentKey="detailsLink" interceptAncestorClick={false}>
-                    {t("detailsLink")}
-                  </Editable>
-                </Link>
-              ) : (
-                <button type="button" className="service-card-link" onClick={() => setOpenDetailTitleKey(titleKey)}>
-                  <Editable contentKey="detailsLink" interceptAncestorClick={false}>
-                    {t("detailsLink")}
-                  </Editable>
-                </button>
-              )}
+              <Link className="service-card-link" href={href}>
+                <Editable contentKey="detailsLink" interceptAncestorClick={false}>
+                  {t("detailsLink")}
+                </Editable>
+              </Link>
             </div>
           );
         })}
       </div>
-
-      {openDetailTitleKey &&
-        (() => {
-          const detailKey = SERVICE_DETAIL_KEYS[openDetailTitleKey];
-          if (!detailKey) return null;
-          return (
-            <EditPopover title={t(openDetailTitleKey)} onClose={() => setOpenDetailTitleKey(null)} centerTitle>
-              <p className="service-detail-text">
-                <Editable contentKey={detailKey}>{t(detailKey)}</Editable>
-              </p>
-            </EditPopover>
-          );
-        })()}
     </section>
   );
 }

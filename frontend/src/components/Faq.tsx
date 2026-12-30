@@ -9,6 +9,10 @@ import Editable from "@/components/Editable";
 import EditPopover from "@/components/EditPopover";
 import { PencilIcon } from "@/components/icons";
 
+// The server refuses anything longer (backend/src/routes/faq.js).
+const MAX_QUESTION_LENGTH = 300;
+const MAX_ANSWER_LENGTH = 2000;
+
 export default function Faq() {
   const { t, language } = useLanguage();
   // Add/edit/delete here are their own explicit, dedicated controls (a
@@ -213,6 +217,7 @@ export default function Faq() {
                 className="form-textarea"
                 value={heQuestion}
                 onChange={(e) => setHeQuestion(e.target.value)}
+                maxLength={MAX_QUESTION_LENGTH}
                 dir="rtl"
                 rows={2}
               />
@@ -226,6 +231,7 @@ export default function Faq() {
                 className="form-textarea"
                 value={enQuestion}
                 onChange={(e) => setEnQuestion(e.target.value)}
+                maxLength={MAX_QUESTION_LENGTH}
                 dir="ltr"
                 rows={2}
               />
@@ -241,6 +247,7 @@ export default function Faq() {
                 className="form-textarea"
                 value={heAnswer}
                 onChange={(e) => setHeAnswer(e.target.value)}
+                maxLength={MAX_ANSWER_LENGTH}
                 dir="rtl"
                 rows={4}
               />
@@ -254,6 +261,7 @@ export default function Faq() {
                 className="form-textarea"
                 value={enAnswer}
                 onChange={(e) => setEnAnswer(e.target.value)}
+                maxLength={MAX_ANSWER_LENGTH}
                 dir="ltr"
                 rows={4}
               />

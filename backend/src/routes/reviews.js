@@ -1,10 +1,13 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
 import crypto from "node:crypto";
 import { containsProfanity } from "../utils/profanityFilter.js";
 import { createReview, getReview, listReviews, removeReview, replaceReview } from "../repositories/reviewsRepository.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { toSingleLine } from "../utils/cleanText.js";
+import { limitEveryone, limitPerVisitor } from "../utils/clientAddress.js";
+import { newId } from "../utils/newId.js";
+import { containsLink, isFilledByBot } from "../utils/spamChecks.js";
 
 const router = Router();
 
@@ -19,10 +22,19 @@ function toPublicReview(review) {
   return publicFields;
 }
 
+// Compared in constant time, so the answer's timing gives nothing away.
+function isEditTokenOf(review, token) {
+  if (typeof token !== "string" || typeof review.editToken !== "string") return false;
+  const given = Buffer.from(token);
+  const expected = Buffer.from(review.editToken);
+  return given.length === expected.length && crypto.timingSafeEqual(given, expected);
+}
+
 function validateReviewFields({ name, rating, text }) {
-  const trimmedName = typeof name === "string" ? name.trim() : "";
+  const trimmedName = typeof name === "string" ? toSingleLine(name) : "";
   const trimmedText = typeof text === "string" ? text.trim() : "";
-  const numericRating = Number(rating);
+  // Number() would also accept true or [5].
+  const numericRating = typeof rating === "number" ? rating : NaN;
 
   if (!trimmedName || trimmedName.length > MAX_NAME_LENGTH) {
     return { error: "A valid name is required" };
@@ -36,23 +48,30 @@ function validateReviewFields({ name, rating, text }) {
   if (containsProfanity(trimmedName) || containsProfanity(trimmedText)) {
     return { error: "Review contains inappropriate language" };
   }
+  if (containsLink(trimmedName) || containsLink(trimmedText)) {
+    return { error: "Links are not allowed in a review" };
+  }
 
   return { name: trimmedName, rating: numericRating, text: trimmedText };
 }
 
-const createReviewLimiter = rateLimit({
+const createReviewLimiter = limitPerVisitor({
   windowMs: 60 * 60 * 1000,
   limit: 3,
-  standardHeaders: true,
-  legacyHeaders: false,
   message: { error: "Too many reviews submitted. Please try again later." },
 });
 
-const editReviewLimiter = rateLimit({
+// Only reviews actually published count, so failed attempts can't use it up.
+const allReviewsLimiter = limitEveryone({
   windowMs: 60 * 60 * 1000,
   limit: 30,
-  standardHeaders: true,
-  legacyHeaders: false,
+  skipFailedRequests: true,
+  message: { error: "Too many reviews submitted. Please try again later." },
+});
+
+const editReviewLimiter = limitPerVisitor({
+  windowMs: 60 * 60 * 1000,
+  limit: 30,
   message: { error: "Too many edit attempts. Please try again later." },
 });
 
@@ -61,11 +80,9 @@ router.get("/", asyncHandler(async (req, res) => {
   res.json(sorted.map(toPublicReview));
 }));
 
-router.post("/", createReviewLimiter, asyncHandler(async (req, res) => {
-  // Honeypot: a field real users never see or fill in. A bot that blindly
-  // fills every input in the form trips it, and gets the same generic
-  // validation error as any other bad submission — no distinct signal.
-  if (typeof req.body?.website === "string" && req.body.website.trim() !== "") {
+router.post("/", createReviewLimiter, allReviewsLimiter, asyncHandler(async (req, res) => {
+  // Answered like any other bad submission, so the bot learns nothing.
+  if (isFilledByBot(req.body)) {
     return res.status(400).json({ error: "Invalid submission" });
   }
 
@@ -79,7 +96,7 @@ router.post("/", createReviewLimiter, asyncHandler(async (req, res) => {
   }
 
   const review = {
-    id: Date.now(),
+    id: newId(),
     name: fields.name,
     rating: fields.rating,
     text: fields.text,
@@ -102,7 +119,7 @@ router.put("/:id", editReviewLimiter, asyncHandler(async (req, res) => {
   if (!review) {
     return res.status(404).json({ error: "Review not found" });
   }
-  if (!editToken || editToken !== review.editToken) {
+  if (!isEditTokenOf(review, editToken)) {
     return res.status(403).json({ error: "You are not allowed to edit this review" });
   }
   if (Date.now() - new Date(review.createdAt).getTime() > EDIT_WINDOW_MS) {

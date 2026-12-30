@@ -9,6 +9,9 @@ import type { EditableTextKey } from "@/lib/editableContent";
 import { PencilIcon } from "@/components/icons";
 import EditPopover from "@/components/EditPopover";
 
+// The server refuses anything longer (backend/src/routes/content.js).
+const MAX_TEXT_LENGTH = 2000;
+
 export default function Editable({
   contentKey,
   children,
@@ -19,7 +22,7 @@ export default function Editable({
   children: ReactNode;
   editable?: boolean;
   // Some call sites nest this inside a real interactive ancestor whose own
-  // click matters (e.g. a "more details" button that opens a modal) rather
+  // click matters (e.g. a "more details" link that opens a page) rather
   // than a plain link/anchor being suppressed as a byproduct of editing —
   // there, forwarding every click on the whole text to the ancestor would
   // make the ancestor's actual action unreachable while in edit mode.
@@ -143,6 +146,7 @@ export default function Editable({
                 className="form-textarea"
                 value={he}
                 onChange={(e) => setHe(e.target.value)}
+                maxLength={MAX_TEXT_LENGTH}
                 dir="rtl"
                 rows={3}
               />
@@ -156,6 +160,7 @@ export default function Editable({
                 className="form-textarea"
                 value={en}
                 onChange={(e) => setEn(e.target.value)}
+                maxLength={MAX_TEXT_LENGTH}
                 dir="ltr"
                 rows={3}
               />

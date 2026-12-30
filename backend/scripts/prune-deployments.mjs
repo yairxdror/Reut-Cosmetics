@@ -17,8 +17,8 @@
 // - bucket run-sources-reut-cosmetics-67df5-me-west1: lifecycle rule deletes
 //   uploaded deploy sources under services/ after 3 days,
 // - Artifact Registry repo cloud-run-source-deploy (me-west1): cleanup policy
-//   keeps the 5 newest images and deletes older ones after 7 days,
-// - Hosting site reut-cosmetics-67df5: keeps the newest 10 site versions.
+//   keeps the 3 newest images and deletes older ones after 7 days,
+// - Hosting site reut-cosmetics-67df5: keeps the newest 3 site versions.
 //
 // A failure is printed as a warning and never fails the deploy.
 // Usage: node backend/scripts/prune-deployments.mjs [--dry-run]

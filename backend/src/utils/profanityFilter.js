@@ -68,8 +68,14 @@ const PROFANITY_REGEX = new RegExp(
   "giu"
 );
 
+// Without vowel marks, invisible characters and look-alike letter forms
+// ("ｆｕｃｋ"), which would otherwise split or disguise a word.
+function toPlainLetters(text) {
+  return text.normalize("NFKC").replace(/[\p{M}\p{Cf}]/gu, "");
+}
+
 export function containsProfanity(text) {
   if (!text) return false;
   PROFANITY_REGEX.lastIndex = 0;
-  return PROFANITY_REGEX.test(text);
+  return PROFANITY_REGEX.test(toPlainLetters(text));
 }

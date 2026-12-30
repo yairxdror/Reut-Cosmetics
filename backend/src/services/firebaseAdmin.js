@@ -1,4 +1,4 @@
-import { getApp, getApps, initializeApp } from "firebase-admin/app";
+import { applicationDefault, getApp, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 
@@ -31,6 +31,13 @@ function getFirebaseApp() {
 
 export function getFirestoreDb() {
   return getFirestore(getFirebaseApp());
+}
+
+// For Google Cloud APIs firebase-admin has no client for (hostingUsage.js):
+// signs in as the server's own service account.
+export async function getGoogleAccessToken() {
+  const { access_token: accessToken } = await applicationDefault().getAccessToken();
+  return accessToken;
 }
 
 export function getFirebaseStorageBucket() {

@@ -1,20 +1,49 @@
 :root {
-  --color-cream: #faf8f2;
-  --color-cream-soft: #f6f1e6;
-  --color-black: #1a1712;
-  --color-gold: #a97f1e;
-  --color-gold-bright: #d4af37;
-  --color-blue: #2451a3;
-  --color-blue-soft: rgba(36, 81, 163, 0.12);
-  --color-red: #b23a2e;
-  --color-red-soft: rgba(178, 58, 46, 0.12);
-  --color-green: #256b42;
-  --color-green-soft: rgba(37, 107, 66, 0.12);
-  --color-yellow: #6b5500;
-  --color-yellow-soft: rgba(250, 204, 21, 0.45);
+  /* The site's colour palette, and the only place colours are defined. Use
+     var(--color-…) for a solid colour and rgb(var(--rgb-…) / 0.35) for a
+     see-through one; don't write other colours anywhere else. (Exception:
+     black/#000 inside mask images, which is transparency, not a colour.)
+     layout.tsx (themeColor) and manifest.ts can't read CSS variables, so
+     they repeat cream and black — keep them in step. */
 
-  --glass-bg: rgba(255, 255, 255, 0.28);
-  --glass-bg-hover: rgba(255, 255, 255, 0.42);
+  /* Backgrounds */
+  --rgb-white: 255 255 255; /* #ffffff */
+  --rgb-cream: 250 248 242; /* #faf8f2 — the main page background */
+  --rgb-cream-soft: 246 241 230; /* #f6f1e6 — its lower end, the footer */
+
+  /* Gold */
+  --rgb-gold-light: 239 224 184; /* #efe0b8 — soft fills, highlights */
+  --rgb-gold-bright: 212 175 55; /* #d4af37 — the main button, shine */
+  --rgb-gold: 169 127 30; /* #a97f1e — titles, icons, borders */
+  --rgb-gold-dark: 138 100 20; /* #8a6414 — small gold text, links */
+
+  /* Text */
+  --rgb-brown: 87 55 36; /* #573724 — section titles, warm shadows */
+  --rgb-black: 26 23 18; /* #1a1712 — body text, shadows */
+
+  /* Status: errors/warnings, confirmations, focus and secondary actions */
+  --rgb-red: 178 58 46; /* #b23a2e */
+  --rgb-green: 37 107 66; /* #256b42 */
+  --rgb-blue: 36 81 163; /* #2451a3 */
+
+  --color-white: rgb(var(--rgb-white));
+  --color-cream: rgb(var(--rgb-cream));
+  --color-cream-soft: rgb(var(--rgb-cream-soft));
+  --color-gold-light: rgb(var(--rgb-gold-light));
+  --color-gold-bright: rgb(var(--rgb-gold-bright));
+  --color-gold: rgb(var(--rgb-gold));
+  --color-gold-dark: rgb(var(--rgb-gold-dark));
+  --color-brown: rgb(var(--rgb-brown));
+  --color-black: rgb(var(--rgb-black));
+  --color-red: rgb(var(--rgb-red));
+  --color-red-soft: rgb(var(--rgb-red) / 0.12);
+  --color-green: rgb(var(--rgb-green));
+  --color-green-soft: rgb(var(--rgb-green) / 0.12);
+  --color-blue: rgb(var(--rgb-blue));
+  --color-blue-soft: rgb(var(--rgb-blue) / 0.12);
+
+  --glass-bg: rgb(var(--rgb-white) / 0.28);
+  --glass-bg-hover: rgb(var(--rgb-white) / 0.42);
   --glass-blur: blur(14px);
   --radius-full: 999px;
 
@@ -154,9 +183,9 @@ a {
 
 .btn-blue:hover {
   background: var(--color-blue-soft);
-  color: #163a80;
-  border-color: #163a80;
-  box-shadow: 0 4px 18px rgba(36, 81, 163, 0.18);
+  color: var(--color-blue);
+  border-color: var(--color-blue);
+  box-shadow: 0 4px 18px rgb(var(--rgb-blue) / 0.18);
 }
 
 .btn-red {
@@ -166,9 +195,9 @@ a {
 
 .btn-red:hover {
   background: var(--color-red-soft);
-  color: #8c2c22;
-  border-color: #8c2c22;
-  box-shadow: 0 4px 18px rgba(178, 58, 46, 0.18);
+  color: var(--color-red);
+  border-color: var(--color-red);
+  box-shadow: 0 4px 18px rgb(var(--rgb-red) / 0.18);
 }
 
 .btn-black {
@@ -177,10 +206,10 @@ a {
 }
 
 .btn-black:hover {
-  background: rgba(169, 127, 30, 0.12);
+  background: rgb(var(--rgb-gold) / 0.12);
   color: var(--color-gold);
   border-color: var(--color-gold);
-  box-shadow: 0 4px 18px rgba(169, 127, 30, 0.18);
+  box-shadow: 0 4px 18px rgb(var(--rgb-gold) / 0.18);
 }
 
 /* ---------- Utility nav buttons: thin-border glass ---------- */
@@ -199,7 +228,7 @@ a {
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(169, 127, 30, 0.55);
+  border: 1px solid rgb(var(--rgb-gold) / 0.55);
   transition: background-color 0.25s ease, border-color 0.25s ease,
     color 0.25s ease, transform 0.15s ease;
 }
@@ -219,7 +248,7 @@ a {
   background: var(--glass-bg-hover);
   border-color: var(--color-gold);
   color: var(--color-gold);
-  box-shadow: inset 0 2px 4px rgba(26, 23, 18, 0.18);
+  box-shadow: inset 0 2px 4px rgb(var(--rgb-black) / 0.18);
 }
 
 .btn-icon-only {
@@ -241,9 +270,9 @@ a {
   background: var(--color-cream);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(169, 127, 30, 0.4);
+  border: 1px solid rgb(var(--rgb-gold) / 0.4);
   border-radius: 0.9rem;
-  box-shadow: 0 8px 24px rgba(26, 23, 18, 0.18);
+  box-shadow: 0 8px 24px rgb(var(--rgb-black) / 0.18);
   padding: 0.4rem;
   display: flex;
   flex-direction: column;
@@ -309,7 +338,7 @@ a {
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border-bottom: 1px solid rgba(169, 127, 30, 0.2);
+  border-bottom: 1px solid rgb(var(--rgb-gold) / 0.2);
 }
 
 .page-scroll {
@@ -407,8 +436,8 @@ a {
 
 .nav-bar-brand-main,
 .footer-brand-main {
-  color: #b88716;
-  text-shadow: 0 1px 1px rgba(84, 48, 2, 0.2);
+  color: var(--color-gold);
+  text-shadow: 0 1px 1px rgb(var(--rgb-brown) / 0.2);
 }
 
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
@@ -416,18 +445,17 @@ a {
   .footer-brand-main {
     background-image: linear-gradient(
       90deg,
-      #f8e8a8 0%,
-      #e2b944 13%,
-      #c7921c 31%,
-      #9b6309 52%,
-      #d0a02a 72%,
-      #875106 100%
+      var(--color-gold-light) 0%,
+      var(--color-gold-bright) 14%,
+      var(--color-gold) 48%,
+      var(--color-gold-bright) 72%,
+      var(--color-gold-dark) 100%
     );
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 1px 1px rgba(84, 48, 2, 0.18));
+    filter: drop-shadow(0 1px 1px rgb(var(--rgb-brown) / 0.18));
   }
 }
 
@@ -586,7 +614,7 @@ html[dir="ltr"] .nav-bar-admin-badge {
   align-items: stretch;
   min-height: 420px;
   margin: -1rem -1.5rem 2.5rem;
-  background: radial-gradient(120% 140% at 20% 10%, rgba(212, 175, 55, 0.1), transparent 55%),
+  background: radial-gradient(120% 140% at 20% 10%, rgb(var(--rgb-gold-bright) / 0.1), transparent 55%),
     linear-gradient(180deg, var(--color-cream) 0%, var(--color-cream-soft) 100%);
   position: relative;
 }
@@ -603,7 +631,7 @@ html[dir="ltr"] .nav-bar-admin-badge {
   transform: translateX(-50%);
   bottom: 0;
   height: 50px;
-  background: #ffffff;
+  background: var(--color-white);
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0,50 C240,5 480,5 720,50 C960,95 1200,95 1440,50 L1440,100 L0,100 Z' fill='white'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0,50 C240,5 480,5 720,50 C960,95 1200,95 1440,50 L1440,100 L0,100 Z' fill='white'/%3E%3C/svg%3E");
   -webkit-mask-size: 100% 100%;
@@ -624,7 +652,7 @@ html[dir="ltr"] .nav-bar-admin-badge {
   width: 100vw;
   transform: translateX(-50%);
   height: 50px;
-  background: #ffffff;
+  background: var(--color-white);
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0,50 C240,5 480,5 720,50 C960,95 1200,95 1440,50 L1440,0 L0,0 Z' fill='white'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0,50 C240,5 480,5 720,50 C960,95 1200,95 1440,50 L1440,0 L0,0 Z' fill='white'/%3E%3C/svg%3E");
   -webkit-mask-size: 100% 100%;
@@ -888,7 +916,7 @@ html[dir="ltr"] .nav-bar-admin-badge {
   position: relative;
   height: 100%;
   min-height: 320px;
-  background: linear-gradient(160deg, rgba(212, 175, 55, 0.16), rgba(255, 255, 255, 0.3));
+  background: linear-gradient(160deg, rgb(var(--rgb-gold-bright) / 0.16), rgb(var(--rgb-white) / 0.3));
   color: var(--color-gold);
   -webkit-mask-image: linear-gradient(to left, black 55%, transparent 100%);
   mask-image: linear-gradient(to left, black 55%, transparent 100%);
@@ -908,7 +936,7 @@ html[dir="ltr"] .hero-image-placeholder-full {
   border-radius: 50%;
   background: var(--color-cream);
   border: 1.5px solid var(--color-gold);
-  box-shadow: 0 8px 24px rgba(26, 23, 18, 0.18);
+  box-shadow: 0 8px 24px rgb(var(--rgb-black) / 0.18);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1107,7 +1135,7 @@ html[dir="ltr"] .hero-image-placeholder-full {
   background: var(--color-gold);
   color: var(--color-cream);
   border: none;
-  box-shadow: 0 6px 18px rgba(26, 23, 18, 0.3);
+  box-shadow: 0 6px 18px rgb(var(--rgb-black) / 0.3);
   cursor: grab;
   touch-action: none;
   transition: box-shadow 0.15s ease, transform 0.15s ease;
@@ -1115,7 +1143,7 @@ html[dir="ltr"] .hero-image-placeholder-full {
 
 .a11y-toggle:active {
   cursor: grabbing;
-  box-shadow: 0 8px 22px rgba(26, 23, 18, 0.4);
+  box-shadow: 0 8px 22px rgb(var(--rgb-black) / 0.4);
 }
 
 .a11y-toggle:hover {
@@ -1140,9 +1168,9 @@ html[dir="ltr"] .hero-image-placeholder-full {
   z-index: 250;
   width: min(280px, calc(100vw - 3rem));
   background: var(--color-cream);
-  border: 1px solid rgba(169, 127, 30, 0.4);
+  border: 1px solid rgb(var(--rgb-gold) / 0.4);
   border-radius: 1rem;
-  box-shadow: 0 8px 24px rgba(26, 23, 18, 0.2);
+  box-shadow: 0 8px 24px rgb(var(--rgb-black) / 0.2);
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -1180,8 +1208,8 @@ html[dir="ltr"] .hero-image-placeholder-full {
   aspect-ratio: 1 / 1;
   padding: 0.5rem;
   border-radius: 0.6rem;
-  border: 1px solid rgba(169, 127, 30, 0.3);
-  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgb(var(--rgb-gold) / 0.3);
+  background: rgb(var(--rgb-white) / 0.5);
   cursor: pointer;
   font-size: 0.72rem;
   line-height: 1.15;
@@ -1262,21 +1290,21 @@ html.a11y-font-xl {
 }
 
 html.a11y-contrast body {
-  background: #ffffff;
-  color: #000000;
+  background: var(--color-white);
+  color: var(--color-black);
 }
 
 html.a11y-contrast .btn,
 html.a11y-contrast .btn-glass-thin,
 html.a11y-contrast .form-input,
 html.a11y-contrast .form-textarea {
-  background: #ffffff;
+  background: var(--color-white);
   border-width: 2px;
-  border-color: #000000;
+  border-color: var(--color-black);
 }
 
 html.a11y-contrast a {
-  color: #0000ee;
+  color: var(--color-blue);
 }
 
 html.a11y-reduce-motion *,
@@ -1304,7 +1332,7 @@ html.a11y-grayscale {
 .sidebar-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(26, 23, 18, 0.35);
+  background: rgb(var(--rgb-black) / 0.35);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   opacity: 0;
@@ -1324,26 +1352,31 @@ html.a11y-grayscale {
   right: 0;
   height: 100vh;
   height: 100dvh;
-  width: min(320px, 85vw);
-  background: rgba(250, 248, 242, 0.94);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border-left: 1px solid rgba(169, 127, 30, 0.35);
-  box-shadow: -12px 0 36px rgba(26, 23, 18, 0.18);
+  width: min(21.5rem, 88vw);
+  background: linear-gradient(180deg, var(--color-white) 0%, var(--color-cream) 45%, var(--color-cream-soft) 100%);
+  /* Two hairlines, like the frame of a printed card. */
+  border-left: 4px double rgb(var(--rgb-gold) / 0.6);
+  border-radius: 1.5rem 0 0 1.5rem;
+  box-shadow: -12px 0 36px rgb(var(--rgb-black) / 0.18);
   transform: translateX(100%);
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Hidden once it has slid out, so Tab can't reach the closed menu's links. */
+  visibility: hidden;
+  transition: transform 0.4s cubic-bezier(0.22, 0.8, 0.3, 1), visibility 0s linear 0.4s;
   z-index: 210;
   display: flex;
   flex-direction: column;
-  padding: 1.25rem;
-  padding-top: calc(1.25rem + var(--safe-area-inset-top));
-  padding-bottom: calc(1.25rem + var(--safe-area-inset-bottom));
+  padding-top: calc(1.1rem + var(--safe-area-inset-top));
   /* Slides in from the right edge — a landscape iPhone's notch side. */
-  padding-right: calc(1.25rem + var(--safe-area-inset-right));
+  padding-right: var(--safe-area-inset-right);
+  /* Pinned rtl so the menu keeps the same layout (icons on the right, close
+     button on the left) in both languages, like .nav-bar. */
+  direction: rtl;
 }
 
 .sidebar-panel-open {
   transform: translateX(0);
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 /* While the side menu is open, the accessibility button (and its panel)
@@ -1364,52 +1397,155 @@ html.a11y-grayscale {
   flex-shrink: 0;
 }
 
-.sidebar-header-centered {
-  position: relative;
-}
-
-.sidebar-header-centered h2 {
-  flex: 1;
-  text-align: center;
-}
-
-.sidebar-header-centered button {
-  position: absolute;
-  inset-inline-end: 0;
-}
-
-/* Scoped to the nav sidebar specifically (not every .sidebar-header — the
-   FAQ/edit/review popovers reuse that same class): pinned so the title
-   stays on the right and the close button on the left regardless of
-   language, matching the fix already applied to .nav-bar's own layout. */
+/* Scoped to the nav sidebar: the edit/review popovers reuse .sidebar-header. */
 .sidebar-panel .sidebar-header {
-  direction: rtl;
+  margin: 0 1.4rem;
+  padding-bottom: 1.1rem;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  direction: ltr;
+  text-decoration: none;
 }
 
 .sidebar-nav {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 1.4rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--rgb-gold) / 0.4) transparent;
+  padding: 0.5rem 1.4rem calc(1.1rem + var(--safe-area-inset-bottom));
+}
+
+/* A small title with a gold line running out to the panel's edge. */
+.sidebar-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-gold-dark);
+}
+
+.sidebar-section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to left, rgb(var(--rgb-gold) / 0.6), rgb(var(--rgb-gold) / 0.08));
+}
+
+.sidebar-list,
+.sidebar-legal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .sidebar-link {
-  display: block;
-  padding: 0.85rem 1rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3rem;
+  padding: 0.5rem 0.8rem;
   border-radius: 0.75rem;
   color: var(--color-black);
   text-decoration: none;
+  font-size: 1.05rem;
   font-weight: 500;
-  /* Pinned for the same reason as the sidebar header above — a block
-     element's text otherwise aligns to the reading-start side, which
-     flips from right to left when switching to English. */
+  /* Pinned right, not to the reading-start side, in both languages. */
   text-align: right;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.sidebar-link:hover {
-  background: var(--glass-bg-hover);
+.sidebar-link svg {
+  flex-shrink: 0;
   color: var(--color-gold);
+  transition: transform 0.25s ease;
+}
+
+.sidebar-link:hover {
+  background: rgb(var(--rgb-gold) / 0.09);
+  color: var(--color-gold-dark);
+}
+
+.sidebar-link:hover svg {
+  transform: scale(1.1);
+}
+
+/* :where keeps this no stronger than .sidebar-link, so the high-contrast
+   link colour still wins. */
+.sidebar-link:where([aria-current="page"]) {
+  background: rgb(var(--rgb-gold) / 0.12);
+  color: var(--color-gold-dark);
+  font-weight: 700;
+}
+
+.sidebar-link:focus-visible,
+.sidebar-legal-link:focus-visible,
+.sidebar-brand:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: -2px;
+  border-radius: 0.75rem;
+}
+
+/* Login/logout and the legal pages, held at the bottom when there is room. */
+.sidebar-footer {
+  margin-top: auto;
+}
+
+/* One centred line, with thin gold dividers between the names. */
+.sidebar-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 0.6rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid rgb(var(--rgb-gold) / 0.25);
+}
+
+.sidebar-legal li {
+  display: flex;
+  align-items: center;
+}
+
+.sidebar-legal li + li::before {
+  content: "";
+  width: 1px;
+  height: 1.5rem;
+  background: rgb(var(--rgb-gold) / 0.5);
+}
+
+.sidebar-legal-link {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.7rem;
+  font-size: 0.85rem;
+  color: rgb(var(--rgb-black) / 0.75);
+  text-decoration: none;
+  text-align: center;
+  line-height: 1.3;
+  /* Breaks only where the name itself has a line break. */
+  white-space: pre;
+  transition: color 0.2s ease;
+}
+
+.sidebar-legal-link:hover,
+.sidebar-legal-link:where([aria-current="page"]) {
+  color: var(--color-gold-dark);
+}
+
+.sidebar-legal-link:where([aria-current="page"]) {
+  font-weight: 700;
 }
 
 .sidebar-link-logout {
@@ -1417,16 +1553,69 @@ html.a11y-grayscale {
   border: none;
   background: none;
   font-family: inherit;
-  font-size: inherit;
   line-height: inherit;
   color: var(--color-red);
   cursor: pointer;
 }
 
+.sidebar-link-logout svg {
+  color: inherit;
+}
+
 .sidebar-link-logout:hover,
 .sidebar-link-logout:active {
   background: var(--color-red-soft);
-  color: #8c2c22;
+  color: var(--color-red);
+}
+
+/* Phones: a narrower menu, with tighter spacing so the labels still fit. */
+@media (max-width: 760px) {
+  .sidebar-panel {
+    width: min(15.5rem, 66vw);
+  }
+
+  .sidebar-panel .sidebar-header {
+    margin: 0 0.85rem;
+  }
+
+  .sidebar-nav {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+
+  .sidebar-link {
+    gap: 0.6rem;
+    padding: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  /* The English names are longer. */
+  html[dir="ltr"] .sidebar-link {
+    font-size: 0.9rem;
+  }
+
+  .sidebar-legal-link {
+    padding: 0 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  /* Enlarged text can wrap to a second line, where a divider would be left
+     hanging in front of the first name. */
+  html.a11y-font-lg .sidebar-legal li + li::before,
+  html.a11y-font-xl .sidebar-legal li + li::before {
+    display: none;
+  }
+
+  html.a11y-font-xl .sidebar-legal-link {
+    padding: 0 0.35rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .sidebar-legal-link {
+    padding: 0 0.25rem;
+  }
 }
 
 /* ---------- Health declaration form ---------- */
@@ -1441,11 +1630,11 @@ html.a11y-grayscale {
 
 .privacy-notice {
   padding: 1rem 1.1rem;
-  border: 1px solid rgba(169, 127, 30, 0.38);
+  border: 1px solid rgb(var(--rgb-gold) / 0.38);
   border-inline-start: 4px solid var(--color-gold);
   border-radius: 0.9rem;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(237, 224, 187, 0.34));
-  box-shadow: 0 8px 24px rgba(93, 65, 15, 0.07);
+  background: linear-gradient(135deg, rgb(var(--rgb-white) / 0.62), rgb(var(--rgb-gold-light) / 0.34));
+  box-shadow: 0 8px 24px rgb(var(--rgb-brown) / 0.07);
   text-align: start;
   line-height: 1.65;
 }
@@ -1461,7 +1650,7 @@ html.a11y-grayscale {
 }
 
 .privacy-notice a {
-  color: #8a6414;
+  color: var(--color-gold-dark);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -1471,7 +1660,7 @@ html.a11y-grayscale {
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(169, 127, 30, 0.35);
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
   border-radius: 1.25rem;
   padding: 1.75rem;
 }
@@ -1513,8 +1702,8 @@ html.a11y-grayscale {
 .form-input,
 .form-textarea {
   border-radius: 0.75rem;
-  border: 1px solid rgba(169, 127, 30, 0.4);
-  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgb(var(--rgb-gold) / 0.4);
+  background: rgb(var(--rgb-white) / 0.5);
   padding: 0.65rem 0.9rem;
   /* iOS Safari auto-zooms the page on focus for any input/textarea/select
      under 16px — this keeps it just at that threshold. */
@@ -1543,7 +1732,7 @@ html.a11y-grayscale {
 
 .form-question {
   padding: 1rem 0;
-  border-bottom: 1px solid rgba(169, 127, 30, 0.2);
+  border-bottom: 1px solid rgb(var(--rgb-gold) / 0.2);
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -1565,7 +1754,7 @@ html.a11y-grayscale {
   gap: 0.35rem;
   margin-top: 0.25rem;
   padding-inline-start: 0.5rem;
-  border-inline-start: 2px solid rgba(178, 58, 46, 0.35);
+  border-inline-start: 2px solid rgb(var(--rgb-red) / 0.35);
 }
 
 .form-detail-field .form-label {
@@ -1576,8 +1765,8 @@ html.a11y-grayscale {
 
 .form-radio-pill {
   border-radius: var(--radius-full);
-  border: 1.5px solid rgba(26, 23, 18, 0.25);
-  background: rgba(255, 255, 255, 0.4);
+  border: 1.5px solid rgb(var(--rgb-black) / 0.25);
+  background: rgb(var(--rgb-white) / 0.4);
   padding: 0 1.5rem;
   min-height: 40px;
   display: inline-flex;
@@ -1620,10 +1809,10 @@ html.a11y-grayscale {
   gap: 0.85rem;
   line-height: 1.6;
   font-size: 0.9rem;
-  background: rgba(255, 255, 255, 0.35);
+  background: rgb(var(--rgb-white) / 0.35);
   border-radius: 0.9rem;
   padding: 1rem 1.5rem;
-  border: 1px solid rgba(169, 127, 30, 0.25);
+  border: 1px solid rgb(var(--rgb-gold) / 0.25);
 }
 
 @media (max-width: 760px) {
@@ -1683,7 +1872,7 @@ html.a11y-grayscale {
   background: var(--glass-bg-hover);
   border-color: var(--color-gold);
   color: var(--color-gold);
-  box-shadow: inset 0 2px 4px rgba(26, 23, 18, 0.18);
+  box-shadow: inset 0 2px 4px rgb(var(--rgb-black) / 0.18);
 }
 
 .editable-trigger {
@@ -1720,7 +1909,7 @@ html.a11y-grayscale {
   border-radius: var(--radius-full);
   background: var(--color-gold);
   color: var(--color-cream);
-  box-shadow: 0 2px 8px rgba(26, 23, 18, 0.25);
+  box-shadow: 0 2px 8px rgb(var(--rgb-black) / 0.25);
 }
 
 .editable-trigger:hover .editable-affordance,
@@ -1749,8 +1938,8 @@ html.a11y-grayscale {
   padding: 0 !important;
   border-radius: var(--radius-full);
   border: none;
-  background: rgba(26, 23, 18, 0.55);
-  color: #fff !important;
+  background: rgb(var(--rgb-black) / 0.55);
+  color: var(--color-white) !important;
   opacity: 1 !important;
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.15s ease;
@@ -1777,7 +1966,7 @@ html.a11y-grayscale {
   margin-bottom: 0.75rem;
   border-radius: 0.75rem;
   overflow: hidden;
-  border: 1px solid rgba(169, 127, 30, 0.35);
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
 }
 
 .editable-image-preview img {
@@ -1795,7 +1984,7 @@ html.a11y-grayscale {
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(169, 127, 30, 0.35);
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
   border-radius: 1.25rem;
   padding: 2.5rem 2.5rem 1.75rem;
 }
@@ -1860,7 +2049,7 @@ html.hd-success .nav-bar-side .home-button {
   width: 100vw;
   transform: translateX(-50%);
   height: 90px;
-  background: #ffffff;
+  background: var(--color-white);
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 90' preserveAspectRatio='none'%3E%3Cpath d='M0,65 C240,42.5 480,42.5 720,65 C960,87.5 1200,87.5 1440,65 L1440,0 L0,0 Z' fill='white'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 90' preserveAspectRatio='none'%3E%3Cpath d='M0,65 C240,42.5 480,42.5 720,65 C960,87.5 1200,87.5 1440,65 L1440,0 L0,0 Z' fill='white'/%3E%3C/svg%3E");
   -webkit-mask-size: 100% 100%;
@@ -1876,7 +2065,7 @@ html.hd-success .nav-bar-side .home-button {
   align-items: center;
   gap: 0.2rem;
   text-align: center;
-  color: #573724;
+  color: var(--color-brown);
   line-height: 1;
   margin-bottom: 2rem;
 }
@@ -1982,7 +2171,7 @@ html.hd-success .nav-bar-side .home-button {
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(169, 127, 30, 0.35);
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
   border-radius: 1rem;
   overflow: hidden;
   padding-bottom: 1.25rem;
@@ -1992,8 +2181,8 @@ html.hd-success .nav-bar-side .home-button {
   position: relative;
   isolation: isolate;
   overflow: visible;
-  border-color: rgba(197, 138, 22, 0.58);
-  box-shadow: 0 18px 44px rgba(104, 67, 7, 0.12), 0 0 0 1px rgba(240, 207, 112, 0.12);
+  border-color: rgb(var(--rgb-gold) / 0.58);
+  box-shadow: 0 18px 44px rgb(var(--rgb-brown) / 0.12), 0 0 0 1px rgb(var(--rgb-gold-bright) / 0.12);
 }
 
 /* Hidden on narrow screens. Positioned anyway, since its image fills it
@@ -2035,7 +2224,7 @@ html.hd-success .nav-bar-side .home-button {
     transform: translateY(-50%) rotate(var(--bridal-brush-angle));
     transform-origin: 50% 50%;
     will-change: transform;
-    filter: drop-shadow(0 18px 22px rgba(63, 39, 8, 0.2));
+    filter: drop-shadow(0 18px 22px rgb(var(--rgb-brown) / 0.2));
   }
 
   .service-bridal-brush img {
@@ -2062,7 +2251,7 @@ html.hd-success .nav-bar-side .home-button {
   width: clamp(205px, 18vw, 275px);
   aspect-ratio: 2 / 3;
   pointer-events: none;
-  filter: drop-shadow(0 10px 16px rgba(104, 67, 7, 0.13));
+  filter: drop-shadow(0 10px 16px rgb(var(--rgb-brown) / 0.13));
 }
 
 .service-golden-face-image {
@@ -2071,7 +2260,7 @@ html.hd-success .nav-bar-side .home-button {
 
 .service-golden-face-image-shimmer {
   opacity: 0.92;
-  filter: brightness(1.7) saturate(0.72) drop-shadow(0 0 5px rgba(255, 230, 139, 0.65));
+  filter: brightness(1.7) saturate(0.72) drop-shadow(0 0 5px rgb(var(--rgb-gold-light) / 0.65));
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
@@ -2108,10 +2297,10 @@ html.hd-success .nav-bar-side .home-button {
   position: absolute;
   inset: -1px;
   z-index: 1;
-  border: 1px solid rgba(197, 138, 22, 0.58);
+  border: 1px solid rgb(var(--rgb-gold) / 0.58);
   border-radius: 1rem;
-  background: linear-gradient(160deg, #fbf5e5 0%, var(--color-cream) 58%, #faf8f2 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  background: linear-gradient(160deg, var(--color-cream-soft) 0%, var(--color-cream) 58%, var(--color-cream) 100%);
+  box-shadow: inset 0 1px 0 rgb(var(--rgb-white) / 0.42);
   pointer-events: none;
 }
 
@@ -2201,7 +2390,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   justify-content: center;
   gap: 0.4rem;
   color: var(--color-gold);
-  background: linear-gradient(160deg, rgba(212, 175, 55, 0.16), rgba(255, 255, 255, 0.3));
+  background: linear-gradient(160deg, rgb(var(--rgb-gold-bright) / 0.16), rgb(var(--rgb-white) / 0.3));
 }
 
 .service-image span {
@@ -2231,10 +2420,10 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    rgba(250, 248, 242, 0) 0%,
-    rgba(250, 248, 242, 0.08) 32%,
-    rgba(250, 248, 242, 0.38) 72%,
-    rgba(250, 248, 242, 0.7) 100%
+    rgb(var(--rgb-cream) / 0) 0%,
+    rgb(var(--rgb-cream) / 0.08) 32%,
+    rgb(var(--rgb-cream) / 0.38) 72%,
+    rgb(var(--rgb-cream) / 0.7) 100%
   );
   -webkit-backdrop-filter: blur(2.5px);
   backdrop-filter: blur(2.5px);
@@ -2257,7 +2446,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   background: var(--color-cream);
   border: 1.5px solid var(--color-gold);
   color: var(--color-gold);
-  box-shadow: 0 4px 10px rgba(26, 23, 18, 0.18);
+  box-shadow: 0 4px 10px rgb(var(--rgb-black) / 0.18);
 }
 
 .service-card-title {
@@ -2283,11 +2472,6 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   align-self: center;
   margin: 0 1.25rem;
   padding: 0.5rem 1.5rem;
-  /* background/font: three of these four cards render this as a <button>
-     (it opens an in-page detail modal, not a real link), which — unlike
-     <a> — has its own UA-default background/font unless reset here. */
-  background: none;
-  font-family: inherit;
   border: 1.5px solid var(--color-gold);
   border-radius: var(--radius-full);
   color: var(--color-gold);
@@ -2313,17 +2497,17 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
     linear-gradient(
       90deg,
       transparent 0%,
-      rgba(212, 175, 55, 0.2) 26%,
-      rgba(255, 255, 255, 0.96) 50%,
-      rgba(244, 195, 54, 0.34) 74%,
+      rgb(var(--rgb-gold-bright) / 0.2) 26%,
+      rgb(var(--rgb-white) / 0.96) 50%,
+      rgb(var(--rgb-gold-bright) / 0.34) 74%,
       transparent 100%
     ),
     linear-gradient(
       90deg,
       transparent 0%,
-      rgba(212, 175, 55, 0.1) 22%,
-      rgba(255, 249, 221, 0.62) 50%,
-      rgba(244, 195, 54, 0.2) 78%,
+      rgb(var(--rgb-gold-bright) / 0.1) 22%,
+      rgb(var(--rgb-cream) / 0.62) 50%,
+      rgb(var(--rgb-gold-bright) / 0.2) 78%,
       transparent 100%
     );
   background-position: 40% 0, 60% 0;
@@ -2351,8 +2535,8 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
     transparent 72%,
     transparent 100%
   );
-  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.34))
-    drop-shadow(0 0 5px rgba(212, 175, 55, 0.24)) blur(0.25px);
+  filter: drop-shadow(0 0 3px rgb(var(--rgb-white) / 0.34))
+    drop-shadow(0 0 5px rgb(var(--rgb-gold-bright) / 0.24)) blur(0.25px);
   transform: translate3d(0, 0, 0) skewX(-18deg);
   will-change: transform, opacity;
 }
@@ -2404,13 +2588,6 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   transform: scale(0.97);
 }
 
-.service-detail-text {
-  margin: 0;
-  line-height: 1.7;
-  opacity: 0.85;
-  text-align: center;
-}
-
 @media (max-width: 860px) {
   /* Use the full-width main element as the only mobile paint boundary.
      Descendant decorations can reach the screen edges, but cannot enlarge
@@ -2449,7 +2626,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
     width: 122px;
     opacity: 0.96;
     transform: none;
-    filter: drop-shadow(0 8px 12px rgba(104, 67, 7, 0.16));
+    filter: drop-shadow(0 8px 12px rgb(var(--rgb-brown) / 0.16));
   }
 
   /* Give the compact spiral a real corridor between the first two cards.
@@ -2517,7 +2694,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   max-width: 900px;
   overflow: visible;
   isolation: isolate;
-  filter: drop-shadow(0 12px 24px rgba(26, 23, 18, 0.12));
+  filter: drop-shadow(0 12px 24px rgb(var(--rgb-black) / 0.12));
 }
 
 /* Odd cards: image on the inline-end side (right, in RTL) with the
@@ -2533,6 +2710,12 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   flex-direction: row-reverse;
 }
 
+/* A page with one card (the service pages) has no other side to alternate
+   with, so its card is centered. */
+.pc-card:only-child {
+  margin-inline: auto;
+}
+
 .pc-card-image {
   position: relative;
   z-index: 2;
@@ -2546,7 +2729,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   justify-content: center;
   gap: 0.4rem;
   color: var(--color-gold);
-  background: linear-gradient(160deg, rgba(212, 175, 55, 0.2), rgba(255, 255, 255, 0.35));
+  background: linear-gradient(160deg, rgb(var(--rgb-gold-bright) / 0.2), rgb(var(--rgb-white) / 0.35));
   overflow: hidden;
 }
 
@@ -2603,7 +2786,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
 
 .pc-card-title {
   font-size: 1.2rem;
-  color: #573724;
+  color: var(--color-brown);
   margin-bottom: 0.5rem;
 }
 
@@ -2673,6 +2856,712 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   max-width: 420px;
 }
 
+/* ---------- Permanent makeup page ---------- */
+
+.pm-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.5rem 0 2rem;
+}
+
+/* Text on the reading-start side, the arched photo across from it. */
+.pm-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  grid-template-areas:
+    "head photo"
+    "body photo";
+  grid-template-rows: 1fr 1fr;
+  column-gap: 5rem;
+}
+
+.pm-hero-head {
+  grid-area: head;
+  align-self: end;
+}
+
+/* The same light, two-size title as the home page's sections. */
+.pm-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  color: var(--color-brown);
+  line-height: 1;
+}
+
+.pm-lead {
+  margin: 1.9rem 0 0;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--color-gold-dark);
+}
+
+.pm-hero-body {
+  grid-area: body;
+  align-self: start;
+  max-width: 31rem;
+  margin-top: 1.4rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid rgb(var(--rgb-gold) / 0.4);
+}
+
+.pm-hero-body p {
+  margin: 0 0 1.9rem;
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+/* The arch, with a second gold arch drawn just outside it. */
+.pm-photo-frame {
+  grid-area: photo;
+  padding: 0.75rem 0.75rem 0;
+  border: 1px solid rgb(var(--rgb-gold) / 0.6);
+  border-bottom: none;
+  border-radius: 999px 999px 0 0;
+}
+
+.pm-photo {
+  position: relative;
+  aspect-ratio: 0.8;
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+  background: var(--color-gold-light);
+}
+
+.pm-photo-image {
+  object-fit: cover;
+}
+
+.pm-process {
+  margin-top: 5.5rem;
+}
+
+.pm-process-title {
+  align-items: center;
+  text-align: center;
+}
+
+/* A step smaller than the page's own title. */
+.pm-process-title .services-title-kicker {
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+}
+
+.pm-process-title .services-title-main {
+  font-size: clamp(2.6rem, 4.6vw, 3.5rem);
+}
+
+.pm-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 2.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pm-step {
+  padding: 0.25rem 2.25rem;
+  text-align: center;
+}
+
+.pm-step + .pm-step {
+  border-inline-start: 1px solid rgb(var(--rgb-gold) / 0.35);
+}
+
+/* The wordmark's own font: its numerals suit the classic look. */
+.pm-step-number {
+  display: block;
+  font-family: var(--font-gabriela), Georgia, "Times New Roman", serif;
+  font-size: 3.25rem;
+  line-height: 1;
+  color: var(--color-gold);
+}
+
+.pm-step-title {
+  margin: 0.9rem 0 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.pm-step-text {
+  margin: 0;
+  line-height: 1.65;
+  color: rgb(var(--rgb-black) / 0.8);
+}
+
+.pm-more {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 4.5rem;
+  border-top: 4px double rgb(var(--rgb-gold) / 0.5);
+  border-bottom: 4px double rgb(var(--rgb-gold) / 0.5);
+}
+
+.pm-more-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 5rem;
+  padding: 0.75rem 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.pm-more-link + .pm-more-link {
+  border-inline-start: 1px solid rgb(var(--rgb-gold) / 0.35);
+}
+
+.pm-more-link svg {
+  flex-shrink: 0;
+  color: var(--color-gold);
+}
+
+.pm-more-link:hover {
+  background: rgb(var(--rgb-gold) / 0.09);
+  color: var(--color-gold-dark);
+}
+
+.pm-more-link:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: -4px;
+}
+
+@media (max-width: 1080px) {
+  .pm-hero {
+    grid-template-columns: minmax(0, 1fr) min(420px, 40vw);
+    column-gap: 3rem;
+  }
+
+  .pm-step {
+    padding-inline: 1.25rem;
+  }
+}
+
+@media (max-width: 860px) {
+  .pm-page {
+    padding-top: 1rem;
+  }
+
+  .pm-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "photo" "body";
+    grid-template-rows: none;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .pm-hero .pm-title {
+    align-items: center;
+  }
+
+  .pm-lead {
+    margin-top: 1.25rem;
+    font-size: 1.1rem;
+  }
+
+  .pm-photo-frame {
+    width: min(18.5rem, 78vw);
+    margin-top: 1.75rem;
+    padding: 0.6rem 0.6rem 0;
+  }
+
+  .pm-hero-body {
+    margin-top: 0;
+    padding-top: 1.75rem;
+  }
+
+  .pm-process {
+    margin-top: 4rem;
+  }
+
+  /* The number moves beside its step. */
+  .pm-steps {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 30rem;
+    margin: 1.75rem auto 0;
+  }
+
+  .pm-step {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: 1rem;
+    padding: 1.4rem 0.25rem;
+    text-align: start;
+  }
+
+  .pm-step + .pm-step {
+    border-inline-start: none;
+    border-top: 1px solid rgb(var(--rgb-gold) / 0.35);
+  }
+
+  .pm-step-number {
+    grid-row: 1 / 3;
+    text-align: center;
+  }
+
+  .pm-step-title {
+    margin: 0.1rem 0 0.35rem;
+  }
+
+  .pm-more {
+    margin-top: 2.5rem;
+  }
+
+  .pm-more-link {
+    flex-direction: column;
+    gap: 0.4rem;
+    min-height: 6rem;
+    font-size: 1rem;
+    text-align: center;
+  }
+}
+
+/* ---------- Bridal and evening makeup page ---------- */
+
+.bm-photo {
+  position: relative;
+  max-width: 1080px;
+  height: 500px;
+  margin: 0.5rem auto 0;
+  overflow: hidden;
+  background: var(--color-gold-light);
+}
+
+.bm-photo-image {
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+
+/* Like a printed wedding invitation: a white card over the photo's lower
+   edge, with a double gold line set in from its own edge. */
+.bm-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 43rem);
+  margin: -5.5rem auto 0;
+  padding: 3.75rem 4.5rem;
+  text-align: center;
+  background: var(--color-white);
+  box-shadow: 0 18px 50px rgb(var(--rgb-brown) / 0.14);
+}
+
+.bm-card::before {
+  content: "";
+  position: absolute;
+  inset: 0.9rem;
+  border: 4px double rgb(var(--rgb-gold) / 0.55);
+  pointer-events: none;
+}
+
+.bm-title,
+.bm-evening-list {
+  /* As in the admin headings: Hebrew comes from Times New Roman. */
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.bm-title {
+  margin: 0;
+  font-size: clamp(2.2rem, 5vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--color-brown);
+  text-wrap: balance;
+}
+
+.bm-lead {
+  margin: 0.8rem 0 1.4rem;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: var(--color-gold-dark);
+  text-wrap: balance;
+}
+
+.bm-text {
+  max-width: 28rem;
+  margin: 1.4rem auto 1.9rem;
+  font-size: 1.05rem;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+/* Full width, and flush with the page's end (cancels .page-main's padding). */
+.bm-evening {
+  margin: 5rem calc(-1.5rem - var(--safe-area-inset-right)) calc(-3rem - var(--safe-area-inset-bottom))
+    calc(-1.5rem - var(--safe-area-inset-left));
+  overflow: hidden;
+  color: var(--color-cream);
+  background: radial-gradient(90% 120% at 50% 0%, rgb(var(--rgb-brown) / 0.55), transparent 70%) var(--color-black);
+}
+
+.bm-evening-inner {
+  position: relative;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 5rem 1.5rem 5.5rem;
+}
+
+.bm-evening-text {
+  width: min(100%, 33rem);
+}
+
+.bm-evening-line {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--color-gold-bright);
+}
+
+.bm-evening-list {
+  margin: 1.1rem 0 1.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.bm-evening-list li {
+  padding: 0.7rem 0;
+  font-size: clamp(2rem, 4.6vw, 3.1rem);
+  line-height: 1.2;
+  border-bottom: 1px solid rgb(var(--rgb-gold-bright) / 0.4);
+}
+
+/* Enters from the lower outer corner, so mostly its head and gold collar
+   show: the black handle would be lost on the dark background. The picture
+   leans left; Hebrew has it on the left side, so it is mirrored there. */
+.bm-brush {
+  position: absolute;
+  top: 3.5rem;
+  inset-inline-end: -1rem;
+  width: 25rem;
+  aspect-ratio: 2 / 3;
+  pointer-events: none;
+}
+
+html[dir="rtl"] .bm-brush {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 960px) {
+  .bm-evening-text {
+    width: 58%;
+  }
+
+  .bm-brush {
+    width: 19rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .bm-photo {
+    height: min(26rem, 108vw);
+    margin: -1rem calc(-1.5rem - var(--safe-area-inset-right)) 0 calc(-1.5rem - var(--safe-area-inset-left));
+  }
+
+  .bm-photo-image {
+    object-position: 59% 0;
+  }
+
+  .bm-card {
+    margin-top: -3.5rem;
+    padding: 2.6rem 1.9rem 2.75rem;
+  }
+
+  .bm-card::before {
+    inset: 0.6rem;
+  }
+
+  .bm-card .hero-divider-line {
+    width: 5rem;
+  }
+
+  .bm-evening {
+    margin-top: 3.5rem;
+  }
+
+  .bm-evening-inner {
+    padding: 3.5rem 1.5rem 15rem;
+  }
+
+  .bm-evening-text {
+    width: 100%;
+  }
+
+  .bm-brush {
+    top: auto;
+    bottom: -9.5rem;
+    width: 15rem;
+  }
+}
+
+/* ---------- Facial waxing page ---------- */
+
+/* Full width, touching the nav and the page's end (cancels .page-main's
+   padding): the page is built of blocks that meet edge to edge. */
+.fw-page {
+  margin: -1.5rem calc(-1.5rem - var(--safe-area-inset-right)) calc(-3rem - var(--safe-area-inset-bottom))
+    calc(-1.5rem - var(--safe-area-inset-left));
+}
+
+.fw-map {
+  overflow: hidden;
+  background: var(--color-gold-light);
+}
+
+.fw-map-inner {
+  --face-width: 600px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--face-width);
+  grid-template-areas:
+    "head face"
+    "body face";
+  grid-template-rows: 1fr 1fr;
+  column-gap: 7rem;
+  max-width: 1128px;
+  height: 680px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.fw-head {
+  grid-area: head;
+  align-self: end;
+}
+
+.fw-title {
+  margin: 0;
+  font-size: clamp(2.75rem, 5.2vw, 4.1rem);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--color-brown);
+}
+
+.fw-lead {
+  margin: 1.1rem 0 0;
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--color-brown);
+  text-wrap: pretty;
+}
+
+.fw-body {
+  grid-area: body;
+  align-self: start;
+  margin-top: 1.5rem;
+}
+
+.fw-body p {
+  margin: 0 0 1.9rem;
+  font-size: 1.05rem;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+/* The gold button would fade into the gold background. */
+.fw-cta {
+  background: var(--color-brown);
+  color: var(--color-white);
+}
+
+/* The whole drawing's box, taller than the block, which cuts it off at the
+   shoulder. Positions inside it are shares of the drawing's own size. */
+.fw-face {
+  grid-area: face;
+  position: relative;
+  width: var(--face-width);
+  aspect-ratio: 2 / 3;
+  color: var(--color-brown);
+}
+
+/* The drawing only gives the shape (it is gold itself), so the lines can take
+   the page's brown. It looks right, towards the text in Hebrew; in English
+   the text is on the other side, so it is mirrored. */
+.fw-face-drawing {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: url("../assets/images/golden-face-line-art.webp") center / contain no-repeat;
+  mask: url("../assets/images/golden-face-line-art.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+
+html[dir="ltr"] .fw-face-drawing {
+  transform: scaleX(-1);
+}
+
+.fw-face ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The name, then a line up to a small ring on the face. */
+.fw-area {
+  position: absolute;
+  inset-inline-start: -3.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  transform: translateY(-50%);
+}
+
+.fw-area::before {
+  content: "";
+  order: 1;
+  flex: 1;
+  height: 1px;
+  margin-inline-end: -0.6rem;
+  background: currentColor;
+}
+
+.fw-area::after {
+  content: "";
+  order: 2;
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: var(--color-white);
+}
+
+.fw-area-name {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.fw-area-brows {
+  top: 19.2%;
+  inset-inline-end: 62.5%;
+}
+
+.fw-area-lip {
+  top: 33%;
+  inset-inline-end: 71%;
+}
+
+.fw-area-chin {
+  top: 41.4%;
+  inset-inline-end: 69%;
+}
+
+/* The nose is in the way of a sideways line from the cheek, so this one runs
+   down to the empty shoulder. No width of its own: it is centred on the line. */
+.fw-area-cheeks {
+  top: 34%;
+  inset-inline-start: 47%;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  width: 0;
+  height: 25%;
+  transform: none;
+  white-space: nowrap;
+}
+
+.fw-area-cheeks::before {
+  flex: 0 0 100%;
+  width: 1px;
+  height: auto;
+  margin: -0.6rem 0 0;
+}
+
+.fw-care {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+}
+
+.fw-photo {
+  position: relative;
+  height: 500px;
+  overflow: hidden;
+  background: var(--color-gold-light);
+}
+
+.fw-photo-image {
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+.fw-care-text {
+  max-width: 33rem;
+  margin: 0;
+  padding: 3rem 4.5rem;
+  font-size: clamp(1.6rem, 2.7vw, 2.15rem);
+  font-weight: 300;
+  line-height: 1.45;
+  color: var(--color-brown);
+  text-wrap: balance;
+}
+
+@media (max-width: 1080px) {
+  .fw-map-inner {
+    --face-width: 52vw;
+    column-gap: 5.5rem;
+    height: max(35rem, 60vw);
+  }
+}
+
+@media (max-width: 760px) {
+  .fw-page {
+    margin-top: -1rem;
+  }
+
+  .fw-map-inner {
+    --face-width: 94vw;
+    display: block;
+    height: auto;
+    padding: 2.25rem 1.5rem 0;
+  }
+
+  .fw-lead {
+    margin-top: 0.7rem;
+    font-size: 1.1rem;
+  }
+
+  /* Hangs over the far edge, which leaves the names room on this one. */
+  .fw-face {
+    margin-top: 0.25rem;
+    margin-inline-start: 14vw;
+  }
+
+  .fw-area:not(.fw-area-cheeks) {
+    inset-inline-start: -14vw;
+  }
+
+  .fw-area-name {
+    font-size: 1rem;
+  }
+
+  /* A word a line: in one line it would reach the face with enlarged text. */
+  .fw-area-lip .fw-area-name {
+    width: min-content;
+  }
+
+  /* A block of its own here, and what cuts off the drawing. */
+  .fw-body {
+    position: relative;
+    margin: -37vw -1.5rem 0;
+    padding: 2.25rem 1.5rem 2.75rem;
+    background: var(--color-cream);
+  }
+
+  .fw-care {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fw-photo {
+    height: min(100vw, 30rem);
+  }
+
+  .fw-care-text {
+    padding: 2.5rem 1.5rem 3rem;
+  }
+}
+
 /* ---------- Before/after comparison slider ---------- */
 
 .before-after-section {
@@ -2694,7 +3583,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   align-items: center;
   gap: 0.2rem;
   text-align: center;
-  color: #573724;
+  color: var(--color-brown);
   line-height: 1;
   margin-bottom: 1.75rem;
 }
@@ -2706,8 +3595,8 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   aspect-ratio: 4 / 3;
   border-radius: 1.25rem;
   overflow: hidden;
-  border: 1px solid rgba(169, 127, 30, 0.35);
-  box-shadow: 0 12px 30px rgba(26, 23, 18, 0.12);
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
+  box-shadow: 0 12px 30px rgb(var(--rgb-black) / 0.12);
 }
 
 .before-after-layer {
@@ -2757,7 +3646,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid rgb(var(--rgb-white) / 0.4);
   color: var(--color-black);
   font-size: 0.8rem;
   font-weight: 600;
@@ -2801,7 +3690,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   transform: translateX(-50%);
-  box-shadow: 0 0 0 1px rgba(26, 23, 18, 0.15);
+  box-shadow: 0 0 0 1px rgb(var(--rgb-black) / 0.15);
   pointer-events: none;
 }
 
@@ -2839,8 +3728,8 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   width: 2.75rem;
   height: 2.75rem;
   margin: -1.375rem 0 0 -1.375rem;
-  background: rgba(255, 255, 255, 0.8);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  background: rgb(var(--rgb-white) / 0.8);
+  box-shadow: 0 2px 10px rgb(var(--rgb-black) / 0.15);
   pointer-events: none;
 }
 
@@ -2942,7 +3831,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   align-items: center;
   gap: 0.2rem;
   text-align: center;
-  color: #573724;
+  color: var(--color-brown);
   line-height: 1;
   margin-bottom: 2rem;
 }
@@ -2955,7 +3844,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(169, 127, 30, 0.35);
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
   border-radius: 1.25rem;
   padding: 1.5rem;
 }
@@ -2966,7 +3855,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   margin-inline: auto;
   border-radius: 1rem;
   overflow: hidden;
-  border: 1px solid rgba(169, 127, 30, 0.35);
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
 }
 
 .location-map {
@@ -3028,7 +3917,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   align-items: center;
   gap: 0.2rem;
   text-align: center;
-  color: #573724;
+  color: var(--color-brown);
   line-height: 1;
   margin: 0;
 }
@@ -3077,7 +3966,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
 @supports not selector(::-webkit-scrollbar) {
   .reviews-grid-scroll {
     scrollbar-width: thin;
-    scrollbar-color: rgba(169, 127, 30, 0.7) rgba(169, 127, 30, 0.12);
+    scrollbar-color: rgb(var(--rgb-gold) / 0.7) rgb(var(--rgb-gold) / 0.12);
   }
 }
 
@@ -3086,7 +3975,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
 }
 
 .reviews-grid-scroll::-webkit-scrollbar-track {
-  background: rgba(169, 127, 30, 0.12);
+  background: rgb(var(--rgb-gold) / 0.12);
   border-radius: var(--radius-full);
 }
 
@@ -3120,7 +4009,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
 }
 
 .reviews-grid-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(169, 127, 30, 0.7);
+  background-color: rgb(var(--rgb-gold) / 0.7);
   border-radius: var(--radius-full);
   cursor: pointer;
 }
@@ -3142,7 +4031,7 @@ html[dir="rtl"] .reviews-grid-scroll {
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(169, 127, 30, 0.35);
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
   border-radius: 1.25rem;
   padding: 1.5rem 1.75rem;
 }
@@ -3162,7 +4051,7 @@ html[dir="rtl"] .reviews-grid-scroll {
 }
 
 .star-empty {
-  color: rgba(26, 23, 18, 0.18);
+  color: rgb(var(--rgb-black) / 0.18);
 }
 
 .review-text {
@@ -3180,7 +4069,7 @@ html[dir="rtl"] .reviews-grid-scroll {
   justify-content: space-between;
   gap: 0.75rem;
   padding-top: 0.75rem;
-  border-top: 1px solid rgba(169, 127, 30, 0.2);
+  border-top: 1px solid rgb(var(--rgb-gold) / 0.2);
 }
 
 .review-name {
@@ -3295,7 +4184,7 @@ html[dir="rtl"] .reviews-grid-scroll {
 .review-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(26, 23, 18, 0.45);
+  background: rgb(var(--rgb-black) / 0.45);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   display: flex;
@@ -3321,14 +4210,23 @@ html[dir="rtl"] .reviews-grid-scroll {
   /* Never taller than the overlay's safe-area-padded box (see above). */
   max-height: min(90vh, 100%);
   overflow-y: auto;
-  background: rgba(250, 248, 242, 0.97);
+  background: rgb(var(--rgb-cream) / 0.97);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(169, 127, 30, 0.35);
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
   border-radius: 1.25rem;
-  box-shadow: 0 20px 60px rgba(26, 23, 18, 0.3);
+  box-shadow: 0 20px 60px rgb(var(--rgb-black) / 0.3);
   padding: 1.5rem;
   animation: review-panel-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* A title as wide as the dialog wraps instead of touching the close button. */
+.review-modal-panel .sidebar-header {
+  gap: 0.75rem;
+}
+
+.review-modal-panel .sidebar-header button {
+  flex-shrink: 0;
 }
 
 @keyframes review-overlay-in {
@@ -3390,7 +4288,7 @@ html[dir="rtl"] .reviews-grid-scroll {
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(169, 127, 30, 0.35);
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
   border-radius: 1.25rem;
   padding: 2.5rem 1.5rem;
   text-align: center;
@@ -3399,7 +4297,7 @@ html[dir="rtl"] .reviews-grid-scroll {
 
 .contact-title {
   text-align: center;
-  color: #573724;
+  color: var(--color-brown);
   margin-bottom: 1.5rem;
 }
 
@@ -3480,7 +4378,7 @@ html[dir="rtl"] .reviews-grid-scroll {
   margin: 3rem -1.5rem -3rem;
   padding-top: 1.5rem;
   background: var(--color-cream-soft);
-  border-top: 1px solid rgba(169, 127, 30, 0.25);
+  border-top: 1px solid rgb(var(--rgb-gold) / 0.25);
   text-align: center;
 }
 
@@ -3496,8 +4394,8 @@ html[dir="rtl"] .reviews-grid-scroll {
   flex: 1 1 160px;
   min-width: 0;
   border-radius: 0.75rem;
-  border: 1px solid rgba(169, 127, 30, 0.35);
-  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
+  background: rgb(var(--rgb-white) / 0.6);
   padding: 0.65rem 1rem;
   /* iOS Safari auto-zooms the page on focus for any input/select under
      16px — this keeps it just at that threshold, same as .form-input. */
@@ -3548,7 +4446,7 @@ html[dir="rtl"] input.consultation-input[type="tel"] {
   align-items: center;
   gap: 0.35rem;
   padding: 1rem 2.5rem;
-  border-inline-end: 1px solid rgba(169, 127, 30, 0.25);
+  border-inline-end: 1px solid rgb(var(--rgb-gold) / 0.25);
   text-align: center;
 }
 
@@ -3616,7 +4514,7 @@ html[dir="rtl"] input.consultation-input[type="tel"] {
   width: 6rem;
   flex: 0 0 auto;
   padding: 0;
-  border-inline-end: 1px solid rgba(169, 127, 30, 0.25);
+  border-inline-end: 1px solid rgb(var(--rgb-gold) / 0.25);
   text-decoration: none;
   color: var(--color-black);
 }
@@ -3711,7 +4609,7 @@ html[dir="rtl"] input.consultation-input[type="tel"] {
 
   .footer-col {
     border-inline-end: none;
-    border-bottom: 1px solid rgba(169, 127, 30, 0.2);
+    border-bottom: 1px solid rgb(var(--rgb-gold) / 0.2);
     width: 100%;
     padding: 1rem;
   }
@@ -3768,7 +4666,7 @@ html[dir="rtl"] input.consultation-input[type="tel"] {
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(169, 127, 30, 0.35);
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
   border-radius: 1rem;
   padding: 0 1.25rem;
 }
@@ -3853,7 +4751,7 @@ html[dir="rtl"] input.consultation-input[type="tel"] {
   width: 1.75rem;
   height: 1.75rem;
   border-radius: var(--radius-full);
-  background: rgba(169, 127, 30, 0.12);
+  background: rgb(var(--rgb-gold) / 0.12);
   color: var(--color-gold);
   cursor: pointer;
   font-size: 0.85rem;
@@ -3861,7 +4759,7 @@ html[dir="rtl"] input.consultation-input[type="tel"] {
 }
 
 .faq-action-btn:hover {
-  background: rgba(169, 127, 30, 0.25);
+  background: rgb(var(--rgb-gold) / 0.25);
   transform: scale(1.08);
 }
 
@@ -3891,7 +4789,7 @@ html[dir="rtl"] input.consultation-input[type="tel"] {
 }
 
 .care-instructions .form-section a {
-  color: #8a6414;
+  color: var(--color-gold-dark);
   font-weight: 700;
   text-underline-offset: 0.2em;
 }
@@ -3901,8 +4799,8 @@ html[dir="rtl"] input.consultation-input[type="tel"] {
 }
 
 .care-warning {
-  border: 1px solid rgba(178, 58, 46, 0.45);
-  background: rgba(178, 58, 46, 0.06);
+  border: 1px solid rgb(var(--rgb-red) / 0.45);
+  background: rgb(var(--rgb-red) / 0.06);
 }
 
 .care-warning strong {
@@ -3979,7 +4877,7 @@ html[dir="rtl"] .legal-contact-line {
    box below: a fill image covers its whole positioned box, padding
    included, so padding on that box itself would be painted over. */
 .care-timeline-image {
-  border: 1px solid rgba(169, 127, 30, 0.35);
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
   border-radius: 1rem;
   overflow: hidden;
   padding-block: clamp(0.625rem, 2vw, 1rem);
@@ -4030,7 +4928,7 @@ html[dir="rtl"] .legal-contact-line {
 
 .spinner {
   display: inline-block;
-  border: 3px solid rgba(169, 127, 30, 0.25);
+  border: 3px solid rgb(var(--rgb-gold) / 0.25);
   border-top-color: var(--color-gold);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -4044,53 +4942,232 @@ html[dir="rtl"] .legal-contact-line {
 
 /* ---------- Admin dashboard ---------- */
 
-.admin-status {
-  text-align: center;
-  opacity: 0.75;
-  margin-top: 2rem;
+/* Modern cards and spacing, with classic serif headings (Hebrew comes from
+   Times New Roman; Georgia has none) and gold rules. The numbers stay in the
+   site's own sans-serif, where they read best. */
+.admin-page {
+  --admin-line: rgb(var(--rgb-gold) / 0.28);
+  --admin-surface: var(--color-white);
+  /* Softer than the site's own gold, which reads as brown in large areas:
+     the open tab and the leading tile, the chart's bars, secondary text. */
+  --admin-soft: linear-gradient(135deg, var(--color-cream-soft) 0%, var(--color-gold-light) 100%);
+  --admin-bar: var(--color-gold-bright);
+  --admin-muted: rgb(var(--rgb-black) / 0.7);
+  --admin-shadow: 0 1px 2px rgb(var(--rgb-black) / 0.04), 0 10px 28px rgb(var(--rgb-brown) / 0.07);
+  max-width: 1080px;
+  margin: 0 auto;
 }
 
-.admin-section-title {
-  max-width: 720px;
-  margin: 2rem auto 1rem;
-  text-align: center;
+/* A thick-and-thin double rule closes the header, like a printed letterhead. */
+.admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.5rem;
+  margin: 1rem 0 0.75rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 4px double rgb(var(--rgb-gold) / 0.4);
+}
+
+.admin-title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 5vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.admin-today {
+  margin: 0.3rem 0 0;
+  font-size: 0.95rem;
+  color: var(--admin-muted);
+}
+
+/* The two subjects, as a rounded switch that floats under the nav bar while
+   scrolling, so the other one is always a tap away. */
+.admin-tabs {
+  position: sticky;
+  top: calc(4rem + var(--safe-area-inset-top));
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* The same space between the two tabs as around them. */
+  gap: 0.4rem;
+  max-width: 560px;
+  margin: 1.5rem auto;
+  padding: 0.4rem;
+  border: 1px solid var(--admin-line);
+  border-radius: var(--radius-full);
+  background: var(--admin-surface);
+  box-shadow: var(--admin-shadow);
+}
+
+/* The soft gold pill behind the open tab; it slides over to the other one. */
+.admin-tabs::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.4rem;
+  inset-inline-start: 0.4rem;
+  width: calc(50% - 0.6rem);
+  border-radius: var(--radius-full);
+  background: var(--admin-soft);
+  box-shadow: 0 1px 3px rgb(var(--rgb-gold) / 0.22);
+  transition: inset-inline-start 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Blurs the slivers of text that pass between the nav bar and the switch
+   while scrolling. No colour of its own, so it can't be seen at rest. */
+.admin-tabs::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  /* Above the border, not over it. */
+  bottom: calc(100% + 1px);
+  height: 0.55rem;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.admin-tabs:has(.admin-tab:last-child[aria-selected="true"])::before {
+  inset-inline-start: calc(50% + 0.2rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-tabs::before {
+    transition: none;
+  }
+}
+
+.admin-tab {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.55rem;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0.4rem 0.75rem;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--admin-muted);
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-/* How many declarations match, beside their heading. */
+/* Only with a real pointer: on a phone the hover would stick after a tap. */
+@media (hover: hover) {
+  .admin-tab[aria-selected="false"]:hover {
+    background: rgb(var(--rgb-gold) / 0.08);
+  }
+}
+
+.admin-tab:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+.admin-tab[aria-selected="true"] {
+  color: var(--color-black);
+}
+
+.admin-tab-icon {
+  flex: none;
+  color: var(--color-gold);
+}
+
+.admin-tab[aria-selected="true"] .admin-count {
+  background: var(--admin-surface);
+}
+
+@media (max-width: 600px) {
+  .admin-tab {
+    gap: 0.4rem;
+    padding-inline: 0.5rem;
+    /* The vw limit keeps the names inside with the largest text setting. */
+    font-size: min(1rem, 4.4vw);
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-tab-icon {
+    display: none;
+  }
+
+  .admin-tab {
+    gap: 0.35rem;
+    padding-inline: 0.3rem;
+    font-size: min(0.95rem, 4.2vw);
+  }
+
+  .admin-tab .admin-count {
+    padding-inline: 0.55rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .admin-tab {
+    gap: 0.3rem;
+    padding-inline: 0.3rem;
+    font-size: min(0.85rem, 4.3vw);
+  }
+
+  .admin-tab .admin-count {
+    padding-inline: 0.5rem;
+  }
+}
+
+/* The open tab's own control: the time range, or the search. */
+.admin-section-head {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+}
+
+/* How many declarations match, on their tab. */
 .admin-count {
   padding: 0.1rem 0.7rem;
   border-radius: var(--radius-full);
-  background: rgba(169, 127, 30, 0.14);
+  background: rgb(var(--rgb-gold) / 0.14);
   color: var(--color-black);
+  font-family: "Segoe UI", "Heebo", "Arial", sans-serif;
   font-size: 0.85rem;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   line-height: 1.5;
-}
-
-.admin-search-row {
-  max-width: 720px;
-  margin: 0 auto 1.25rem;
-  display: flex;
-  justify-content: center;
 }
 
 .admin-search-wrap {
   position: relative;
   display: flex;
-  width: 100%;
-  max-width: 320px;
+  flex: 1;
+  max-width: 420px;
+}
+
+@media (max-width: 600px) {
+  .admin-search-wrap {
+    max-width: none;
+  }
+}
+
+.admin-search-icon {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 1rem;
+  transform: translateY(-50%);
+  color: var(--color-gold);
+  pointer-events: none;
 }
 
 .admin-search-input {
   width: 100%;
   border-radius: var(--radius-full);
-  padding-inline-end: 2.75rem;
+  background: var(--admin-surface);
+  padding-inline: 2.75rem;
 }
 
 .admin-search-clear {
@@ -4117,37 +5194,47 @@ html[dir="rtl"] .legal-contact-line {
 }
 
 .admin-submission-list {
-  max-width: 720px;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
 .admin-load-more-row {
-  max-width: 720px;
-  margin: 1.5rem auto 0;
+  margin-top: 1.75rem;
   display: flex;
   justify-content: center;
 }
 
-.admin-submission {
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(169, 127, 30, 0.35);
+/* Nothing received yet, or nothing matches the search. */
+.admin-empty {
+  margin: 0;
+  padding: 2.5rem 1.25rem;
+  border: 1px dashed var(--admin-line);
   border-radius: 1rem;
-  padding: 0 1.25rem;
 }
 
-/* Name (and any alert) | date | arrow. The name wraps rather than pushing
+.admin-submission {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
+  border-radius: 1rem;
+  padding: 0 1.25rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-submission:hover,
+.admin-submission[open] {
+  border-color: rgb(var(--rgb-gold) / 0.6);
+  box-shadow: var(--admin-shadow);
+}
+
+/* Initial | name (and any alert) | date | arrow. The name wraps rather than pushing
    the date onto its own line, so every row reads the same on a phone. */
 .admin-submission-summary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 0.75rem;
-  padding: 1rem 0;
+  gap: 0.85rem;
+  padding: 0.8rem 0;
   cursor: pointer;
   font-weight: 600;
   list-style: none;
@@ -4163,7 +5250,23 @@ html[dir="rtl"] .legal-contact-line {
   border-radius: 0.5rem;
 }
 
+.admin-submission-initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: rgb(var(--rgb-gold-bright) / 0.18);
+  color: var(--color-brown);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .admin-submission-name {
+  overflow-wrap: anywhere;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -4210,7 +5313,7 @@ html.a11y-reduce-motion .admin-submission-chevron {
 
 .admin-submission-body {
   padding: 0.25rem 0 1.25rem;
-  border-top: 1px solid rgba(169, 127, 30, 0.2);
+  border-top: 1px solid rgb(var(--rgb-gold) / 0.2);
 }
 
 /* ID and phone, in a tinted box at the top of an open declaration. */
@@ -4221,7 +5324,7 @@ html.a11y-reduce-motion .admin-submission-chevron {
   margin: 1rem 0 0;
   padding: 0.75rem 1rem;
   border-radius: 0.75rem;
-  background: rgba(169, 127, 30, 0.07);
+  background: rgb(var(--rgb-gold) / 0.07);
 }
 
 .admin-submission-info dt {
@@ -4244,7 +5347,7 @@ html[dir="rtl"] .admin-submission-info dd[dir="ltr"] {
 .admin-submission-info a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: rgba(169, 127, 30, 0.55);
+  text-decoration-color: rgb(var(--rgb-gold) / 0.55);
   text-underline-offset: 3px;
 }
 
@@ -4254,8 +5357,8 @@ html[dir="rtl"] .admin-submission-info dd[dir="ltr"] {
 
 /* "Health questionnaire" and "customer confirmations". */
 .admin-body-title {
-  margin: 1.25rem 0 0;
-  font-size: 1rem;
+  margin: 1.5rem 0 0;
+  font-size: 1.05rem;
 }
 
 .admin-answer-list {
@@ -4267,6 +5370,22 @@ html[dir="rtl"] .admin-submission-info dd[dir="ltr"] {
   gap: 0.6rem;
 }
 
+/* Two columns of questions on a wide screen, so each answer stays close to
+   its question. */
+@media (min-width: 900px) {
+  .admin-questions-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 3rem;
+  }
+
+  /* The last row's two questions both end the list. */
+  .admin-questions-list .admin-answer-item:nth-last-child(2):nth-child(odd) {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+}
+
 /* Question | answer on one row, also on a phone; any detail underneath. */
 .admin-answer-item {
   display: grid;
@@ -4274,7 +5393,7 @@ html[dir="rtl"] .admin-submission-info dd[dir="ltr"] {
   align-items: start;
   gap: 0.3rem 0.75rem;
   padding-bottom: 0.6rem;
-  border-bottom: 1px solid rgba(169, 127, 30, 0.15);
+  border-bottom: 1px solid rgb(var(--rgb-gold) / 0.15);
 }
 
 .admin-answer-item:last-child {
@@ -4301,8 +5420,8 @@ html[dir="rtl"] .admin-submission-info dd[dir="ltr"] {
 }
 
 .admin-answer-missing {
-  color: var(--color-yellow);
-  background: var(--color-yellow-soft);
+  color: var(--color-black);
+  background: var(--color-gold-bright);
 }
 
 .admin-answer-detail {
@@ -4314,7 +5433,7 @@ html[dir="rtl"] .admin-submission-info dd[dir="ltr"] {
 .admin-consents-title {
   margin-top: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(169, 127, 30, 0.35);
+  border-top: 1px solid rgb(var(--rgb-gold) / 0.35);
 }
 
 .admin-consents-list {
@@ -4344,102 +5463,156 @@ html[dir="rtl"] .admin-submission-info dd[dir="ltr"] {
 
 /* ---------- Admin: site visits ---------- */
 
-.visits-section {
-  max-width: 720px;
-  margin: 0 auto 2.5rem;
-}
-
-/* One row above everything it scopes: tiles, chart, pages and table. */
+/* A two-way switch, above everything it scopes: tiles, chart, pages, table. */
 .visits-ranges {
   display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border: 1px solid var(--admin-line);
+  border-radius: var(--radius-full);
+  background: var(--admin-surface);
 }
 
 .visits-range {
-  padding: 0.4rem 1rem;
-  border: 1px solid rgba(169, 127, 30, 0.35);
-  border-radius: 999px;
-  background: var(--glass-bg);
+  padding: 0.4rem 1.1rem;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
   color: var(--color-black);
   font: inherit;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .visits-range:hover {
-  border-color: var(--color-gold);
+  background: rgb(var(--rgb-gold) / 0.12);
+}
+
+.visits-range:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
 }
 
 .visits-range[aria-pressed="true"] {
-  background: var(--color-gold);
-  border-color: var(--color-gold);
-  color: var(--color-cream);
+  background: rgb(var(--rgb-gold) / 0.18);
+  color: var(--color-black);
   font-weight: 600;
 }
 
-/* "Since <date>" under the buttons in the all-time view. */
+/* "Since <date>" above the tiles in the all-time view. */
 .visits-since {
-  margin: -0.5rem 0 0.75rem;
+  margin: 0 0 0.9rem;
   text-align: center;
-  font-size: 0.85rem;
-  opacity: 0.75;
+  font-size: 0.9rem;
+  color: var(--admin-muted);
 }
 
 .visits-tile,
 .visits-chart,
 .visits-pages-card,
 .visits-table-toggle {
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(169, 127, 30, 0.35);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
   border-radius: 1rem;
+  box-shadow: var(--admin-shadow);
 }
 
-/* As wide as its number (or label), centred: grows with the count. */
+/* The range's visitors lead on a soft gold tile; on a phone it takes a full row. */
+.visits-tiles {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 1.25rem;
+  margin: 0 0 1.25rem;
+}
+
 .visits-tile {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.15rem;
-  width: fit-content;
-  margin: 0 auto 1.25rem;
-  padding: 0.5rem 1.4rem;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 1.1rem 1.4rem;
 }
 
 .visits-tile-label {
-  font-size: 0.9rem;
-  opacity: 0.75;
+  font-size: 0.95rem;
+  color: var(--admin-muted);
 }
 
 .visits-tile-value {
-  font-size: 2rem;
+  margin: 0;
+  font-size: 2.1rem;
   font-weight: 600;
   line-height: 1.1;
   color: var(--color-black);
+}
+
+.visits-tile-lead {
+  background: var(--admin-soft);
+  /* The thin inner gold frame of a visiting card. */
+  outline: 1px solid rgb(var(--rgb-gold) / 0.3);
+  outline-offset: -7px;
+}
+
+.visits-tile-lead .visits-tile-value {
+  font-size: 3rem;
+}
+
+/* The chart and the pages: side by side when there is room. */
+.visits-cards {
+  display: grid;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .visits-cards:has(.visits-chart) {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .visits-tiles {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .visits-tile {
+    padding: 0.9rem 1.1rem;
+  }
+
+  .visits-tile-lead {
+    grid-column: 1 / -1;
+    padding: 1.1rem 1.4rem;
+  }
+
+  .visits-tile:not(.visits-tile-lead) .visits-tile-value {
+    font-size: 1.7rem;
+  }
 }
 
 /* Daily visitors: one series of columns in the brand gold, round gridline
    values on the inline-start side, a date under a few columns, the peak
    day's value on its cap, and the rest on hover/focus or in the table. */
 .visits-chart {
-  margin: 0 0 1.25rem;
-  padding: 1rem 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 1.25rem 1.4rem 0.9rem;
 }
 
 /* The title inside each card (the chart, the pages). */
 .visits-card-title {
-  margin: 0 0 1rem;
-  font-size: 1rem;
+  margin: 0 0 1.1rem;
+  font-size: 1.05rem;
   font-weight: 600;
 }
 
 /* Room above the plot for the peak value. */
 .visits-chart .visits-card-title {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.6rem;
 }
 
 /* The gutter for the gridline values: wide enough for the longest one
@@ -4452,7 +5625,8 @@ html[dir="rtl"] .admin-submission-info dd[dir="ltr"] {
 
 .visits-chart-plot {
   position: relative;
-  height: 160px;
+  flex: 1 0 auto;
+  height: 200px;
 }
 
 .visits-chart-grid {
@@ -4464,7 +5638,7 @@ html[dir="rtl"] .admin-submission-info dd[dir="ltr"] {
 .visits-chart-gridline {
   position: absolute;
   inset-inline: 0;
-  border-top: 1px solid rgba(26, 23, 18, 0.1);
+  border-top: 1px solid rgb(var(--rgb-black) / 0.1);
 }
 
 .visits-chart-tick {
@@ -4506,15 +5680,15 @@ html[dir="rtl"] .admin-submission-info dd[dir="ltr"] {
 }
 
 .visits-chart-bar {
-  width: 100%;
+  width: 78%;
   max-width: 24px;
-  background: var(--color-gold);
+  background: var(--admin-bar);
   border-radius: 4px 4px 0 0;
   transition: filter 0.15s ease;
 }
 
 .visits-chart-column.is-active .visits-chart-bar {
-  filter: brightness(1.18);
+  filter: brightness(0.88);
 }
 
 .visits-chart-peak {
@@ -4536,10 +5710,10 @@ html[dir="rtl"] .admin-submission-info dd[dir="ltr"] {
   flex-direction: column;
   gap: 0.1rem;
   padding: 0.45rem 0.7rem;
-  border: 1px solid rgba(169, 127, 30, 0.35);
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
   border-radius: 0.6rem;
   background: var(--color-cream);
-  box-shadow: 0 4px 14px rgba(26, 23, 18, 0.15);
+  box-shadow: 0 4px 14px rgb(var(--rgb-black) / 0.15);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -4558,7 +5732,7 @@ html[dir="rtl"] .admin-submission-info dd[dir="ltr"] {
   list-style: none;
   margin: 0.25rem 0 0;
   padding: 0.3rem 0 0;
-  border-top: 1px solid rgba(26, 23, 18, 0.1);
+  border-top: 1px solid rgb(var(--rgb-black) / 0.1);
   font-size: 0.8rem;
   display: flex;
   flex-direction: column;
@@ -4603,8 +5777,8 @@ html[dir="rtl"] .visits-chart-axis-label.is-end {
 }
 
 .visits-pages-card {
-  margin: 0 0 1.25rem;
-  padding: 1rem 1rem 0.9rem;
+  min-width: 0;
+  padding: 1.25rem 1.4rem;
 }
 
 .visits-pages {
@@ -4635,7 +5809,7 @@ html[dir="rtl"] .visits-chart-axis-label.is-end {
 .visits-page-bar {
   height: 10px;
   min-width: 2px;
-  background: var(--color-gold);
+  background: var(--admin-bar);
   border-start-end-radius: 4px;
   border-end-end-radius: 4px;
 }
@@ -4646,13 +5820,13 @@ html[dir="rtl"] .visits-chart-axis-label.is-end {
 }
 
 .visits-table-toggle {
-  margin-bottom: 1rem;
-  padding: 0.6rem 1rem;
+  padding: 0.8rem 1.4rem;
+  box-shadow: none;
 }
 
 .visits-table-toggle summary {
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
 .visits-table {
@@ -4666,12 +5840,82 @@ html[dir="rtl"] .visits-chart-axis-label.is-end {
 .visits-table td {
   padding: 0.35rem 0.5rem;
   text-align: start;
-  border-bottom: 1px solid rgba(26, 23, 18, 0.08);
+  border-bottom: 1px solid rgb(var(--rgb-black) / 0.08);
 }
 
 .visits-table td:not(:first-child),
 .visits-table th:not(:first-child) {
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Admin: server and storage window ---------- */
+
+.hosting-status {
+  margin: 1rem 0;
+}
+
+.hosting-table {
+  margin-top: 0;
+}
+
+.hosting-table th,
+.hosting-table td {
+  vertical-align: top;
+}
+
+.hosting-table tbody th {
+  font-weight: 400;
+}
+
+/* Under a use that renews daily: the day to compare with the quota. */
+.hosting-busiest-day {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.hosting-costs-title {
+  margin: 1.25rem 0 0.6rem;
+}
+
+.hosting-costs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.hosting-cost {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid rgb(var(--rgb-gold) / 0.35);
+  border-radius: 1rem;
+  text-align: center;
+}
+
+.hosting-cost dt {
+  font-size: 0.85rem;
+}
+
+.hosting-cost-month {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.hosting-cost dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.hosting-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+}
+
+.hosting-note a {
+  text-decoration: underline;
 }
 
 /* ---------- Home Screen web app (standalone) ---------- */

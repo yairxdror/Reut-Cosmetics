@@ -1,5 +1,4 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
 import crypto from "crypto";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import {
@@ -9,14 +8,24 @@ import {
 } from "../repositories/healthDeclarationsRepository.js";
 import { isValidIsraeliId, isValidIsraeliPhone } from "../utils/israeliValidation.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { toSingleLine } from "../utils/cleanText.js";
+import { limitEveryone, limitPerVisitor } from "../utils/clientAddress.js";
+import { newId } from "../utils/newId.js";
+import { isFilledByBot } from "../utils/spamChecks.js";
 
 const router = Router();
 
-const submitLimiter = rateLimit({
+const submitLimiter = limitPerVisitor({
   windowMs: 60 * 60 * 1000,
   limit: 5,
-  standardHeaders: true,
-  legacyHeaders: false,
+  message: { error: "Too many submissions. Please try again later." },
+});
+
+// Only declarations actually saved count, so failed attempts can't use it up.
+const allSubmissionsLimiter = limitEveryone({
+  windowMs: 60 * 60 * 1000,
+  limit: 60,
+  skipFailedRequests: true,
   message: { error: "Too many submissions. Please try again later." },
 });
 
@@ -28,6 +37,16 @@ if (!ENCRYPTION_KEY_HEX || Buffer.from(ENCRYPTION_KEY_HEX, "hex").length !== 32)
   );
 }
 const ENCRYPTION_KEY = Buffer.from(ENCRYPTION_KEY_HEX, "hex");
+
+// The form (HealthDeclarationForm.tsx) stops typing at the same lengths.
+const MAX_NAME_LENGTH = 100;
+const MAX_NUMBER_LENGTH = 30;
+const MAX_DETAIL_LENGTH = 1000;
+const MAX_SEARCH_LENGTH = 100;
+
+// Letters of any language with what goes between them ("אל-עלי", "O'Brien"),
+// a little wider than what the form lets through. No digits, links or markup.
+const FULL_NAME = /^(?=.*\p{L})[\p{L}\p{M}\s'’׳"״.־-]{2,}$/u;
 
 const YES_NO_QUESTION_IDS = [
   "allergies",
@@ -104,7 +123,7 @@ router.get("/", requireAdmin, asyncHandler(async (req, res) => {
   // "." and "/" are treated as interchangeable date separators (normalized
   // to "-") so e.g. "20/8" matches the he-IL-rendered "20.8.2026".
   const normalizeDateSeparators = (value) => value.replace(/[./]/g, "-");
-  const search = typeof req.query.search === "string" ? req.query.search.trim().toLowerCase() : "";
+  const search = typeof req.query.search === "string" ? req.query.search.trim().slice(0, MAX_SEARCH_LENGTH).toLowerCase() : "";
   const normalizedSearch = normalizeDateSeparators(search);
   const filtered = search
     ? decrypted.filter((s) => {
@@ -130,12 +149,13 @@ router.get("/", requireAdmin, asyncHandler(async (req, res) => {
   });
 }));
 
-router.post("/", submitLimiter, asyncHandler(async (req, res) => {
-  await purgeExpiredHealthDeclarations();
+router.post("/", submitLimiter, allSubmissionsLimiter, asyncHandler(async (req, res) => {
+  // Answered like any other bad submission, so the bot learns nothing.
+  if (isFilledByBot(req.body)) {
+    return res.status(400).json({ error: "Invalid submission" });
+  }
+
   const {
-    fullName,
-    idNumber,
-    phone,
     answers,
     details,
     healthDeclarationConfirmed,
@@ -147,8 +167,17 @@ router.post("/", submitLimiter, asyncHandler(async (req, res) => {
   // take down the whole admin list: React can't render an object, and search
   // calls toLowerCase on it.
   const isFilledString = (value) => typeof value === "string" && value.trim() !== "";
-  if (![fullName, idNumber, phone].every(isFilledString)) {
+  if (![req.body?.fullName, req.body?.idNumber, req.body?.phone].every(isFilledString)) {
     return res.status(400).json({ error: "fullName, idNumber and phone are required" });
+  }
+  const [fullName, idNumber, phone] = [req.body.fullName, req.body.idNumber, req.body.phone].map(toSingleLine);
+
+  if (fullName.length > MAX_NAME_LENGTH || idNumber.length > MAX_NUMBER_LENGTH || phone.length > MAX_NUMBER_LENGTH) {
+    return res.status(400).json({ error: "fullName, idNumber or phone is too long" });
+  }
+
+  if (!FULL_NAME.test(fullName)) {
+    return res.status(400).json({ error: "Invalid full name" });
   }
 
   if (!isValidIsraeliId(idNumber)) {
@@ -170,6 +199,15 @@ router.post("/", submitLimiter, asyncHandler(async (req, res) => {
     return res.status(400).json({ error: "Details are required for Yes answers", fields: missingDetails });
   }
 
+  // Only the form's own questions are kept, whatever else the request holds.
+  const knownAnswers = Object.fromEntries(YES_NO_QUESTION_IDS.map((id) => [id, answers[id]]));
+  const knownDetails = Object.fromEntries(
+    YES_NO_QUESTION_IDS.filter((id) => typeof details?.[id] === "string").map((id) => [id, details[id]])
+  );
+  if (Object.values(knownDetails).some((detail) => detail.length > MAX_DETAIL_LENGTH)) {
+    return res.status(400).json({ error: `Details must be under ${MAX_DETAIL_LENGTH} characters` });
+  }
+
   if (healthDeclarationConfirmed !== true) {
     return res.status(400).json({ error: "Health declaration must be confirmed" });
   }
@@ -182,6 +220,8 @@ router.post("/", submitLimiter, asyncHandler(async (req, res) => {
     return res.status(400).json({ error: "Privacy consent must be accepted" });
   }
 
+  await purgeExpiredHealthDeclarations();
+
   const submittedAt = new Date().toISOString();
   const expiresAtDate = new Date(submittedAt);
   expiresAtDate.setFullYear(expiresAtDate.getFullYear() + RETENTION_YEARS);
@@ -190,8 +230,8 @@ router.post("/", submitLimiter, asyncHandler(async (req, res) => {
     fullName,
     idNumber,
     phone,
-    answers,
-    details: details || {},
+    answers: knownAnswers,
+    details: knownDetails,
     healthDeclarationConfirmed,
     agreementAccepted,
     privacyConsentAccepted,
@@ -200,7 +240,7 @@ router.post("/", submitLimiter, asyncHandler(async (req, res) => {
   });
 
   const record = {
-    id: Date.now(),
+    id: newId(),
     submittedAt,
     expiresAt,
     ...encrypted,

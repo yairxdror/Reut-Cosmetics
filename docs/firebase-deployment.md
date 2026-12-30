@@ -10,7 +10,7 @@ Nothing connects to Firebase unless `DATA_BACKEND=firebase` is explicitly set.
 ## Architecture
 
 1. `frontend/out` is deployed to Firebase Hosting.
-2. Hosting rewrites `/api/**` to the `reut-cosmetics-api` Cloud Run service in `me-west1`.
+2. Hosting rewrites the server's own addresses (each `/api/...` router in `backend/src/index.js`, and `/uploads`) to the `reut-cosmetics-api` Cloud Run service in `me-west1`. Any other `/api` address gets Hosting's own 404, so scanners don't reach the server. A new router must be added to the `/api` rewrite's list in `firebase.json`; the Hosting build stops if one is missing.
 3. The Express server uses Firebase Admin with Application Default Credentials.
 4. Browsers have no direct Firestore or Storage write access. The checked-in rules deny all client access.
 
@@ -81,13 +81,28 @@ In production, the frontend uses same-origin `/api` calls, which Firebase Hostin
 
 Set a Cloud Run maximum instance limit and Firebase/Google Cloud budget controls before opening production traffic.
 
+## Security
+
+- Pages: `frontend/scripts/add-csp.mjs` adds a Content-Security-Policy to every page during the Hosting build, so only the site's own scripts run. Anything new from another site (an image host, an embed, analytics) must be added there, or it is blocked on the live site only. The other security headers, including the ban on showing the site inside another one, are in `firebase.json`.
+- Rate limits count per visitor (`backend/src/utils/clientAddress.js`). `req.ip` is a shared Google proxy on the live site, so don't key a limit on it.
+- Login: 10 attempts per visitor and 100 failed attempts by everyone together, each per 15 minutes.
+- Forms: per hour, 3 reviews and 5 health declarations per visitor, and 30 published reviews and 60 saved declarations from everyone together (per running server instance).
+- Every field: `backend/src/middleware/guardInput.js` runs before all `/api` routes, so a new form is covered too. It removes hidden and control characters from all text except passwords, and refuses oversized or nested structures, names like `__proto__`, and requests other websites send through a visitor's browser. HTML is kept as typed because pages only ever show text as text; don't put a stored value into `dangerouslySetInnerHTML`.
+- Bots: the review and health forms have a field people can't see (`frontend/src/components/Honeypot.tsx`), and reviews can't hold links or email addresses. The link and profanity lists exist in both `backend/src/utils` and `frontend/src/lib`: change both.
+- Deploy the server before the site when both change: a new page may send fields only the new server knows.
+- Every async route handler goes through `asyncHandler`, and request fields are checked for type and length before use.
+
+## Server and storage window (admin)
+
+The admin dashboard's "שרת ואחסון" button shows the last 30 days of Google Cloud usage beside the free quotas, and a calculated cost for this month and the previous one (`GET /api/hosting-usage`, `backend/src/services/hostingUsage.js`). The Cloud Run service account needs `monitoring.timeSeries.list` and `artifactregistry.repositories.get`; its Editor role includes both. The quotas, prices and the service's size (1 CPU, 512 MiB) are constants in that file: update them if Google's price list or the service changes. It is not an invoice. Billed amounts would need a Cloud Billing export to BigQuery, which only the billing account's owner can turn on. Locally the endpoint answers 503.
+
 ## Automatic cleanup of old deploys
 
 Old deploy leftovers are deleted automatically. None of these rules touch Firestore or the app Storage bucket, so health declarations (and their seven-year retention) are not affected.
 
 - Cloud Run revisions: after every Hosting deploy, the `postdeploy` hook runs `backend/scripts/prune-deployments.mjs`. It keeps the three newest revisions, any revision that receives traffic, and any revision pinned by a site version Hosting still stores, then deletes the rest. Run it with `--dry-run` to see what it would delete.
-- Hosting site versions: the `reut-cosmetics-67df5` site keeps its 10 newest versions (`maxVersions`).
-- Container images: the `cloud-run-source-deploy` Artifact Registry repository has a cleanup policy that keeps the 5 newest images and deletes older ones after 7 days.
+- Hosting site versions: the `reut-cosmetics-67df5` site keeps its 3 newest versions (`maxVersions`).
+- Container images: the `cloud-run-source-deploy` Artifact Registry repository has a cleanup policy that keeps the 3 newest images and deletes older ones after 7 days.
 - Uploaded deploy sources: the `run-sources-reut-cosmetics-67df5-me-west1` bucket deletes objects under `services/` after 3 days.
 
 The last three are settings in Google Cloud, set once with:
@@ -95,7 +110,7 @@ The last three are settings in Google Cloud, set once with:
 ```text
 gcloud storage buckets update gs://run-sources-reut-cosmetics-67df5-me-west1 --lifecycle-file=lifecycle.json
 gcloud artifacts repositories set-cleanup-policies cloud-run-source-deploy --location=me-west1 --policy=ar-policy.json --no-dry-run
-PATCH https://firebasehosting.googleapis.com/v1beta1/sites/reut-cosmetics-67df5/config?updateMask=maxVersions  {"maxVersions":"10"}
+PATCH https://firebasehosting.googleapis.com/v1beta1/sites/reut-cosmetics-67df5/config?updateMask=maxVersions  {"maxVersions":"3"}
 ```
 
-`lifecycle.json` is `{"lifecycle":{"rule":[{"action":{"type":"Delete"},"condition":{"age":3,"matchesPrefix":["services/"]}}]}}` and `ar-policy.json` is `[{"name":"keep-newest-5","action":{"type":"Keep"},"mostRecentVersions":{"keepCount":5}},{"name":"delete-older-than-7-days","action":{"type":"Delete"},"condition":{"tagState":"any","olderThan":"7d"}}]`.
+`lifecycle.json` is `{"lifecycle":{"rule":[{"action":{"type":"Delete"},"condition":{"age":3,"matchesPrefix":["services/"]}}]}}` and `ar-policy.json` is `[{"name":"keep-newest-3","action":{"type":"Keep"},"mostRecentVersions":{"keepCount":3}},{"name":"delete-older-than-7-days","action":{"type":"Delete"},"condition":{"tagState":"any","olderThan":"7d"}}]`.

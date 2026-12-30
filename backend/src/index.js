@@ -8,6 +8,10 @@ import authRouter from "./routes/auth.js";
 import reviewsRouter from "./routes/reviews.js";
 import contentRouter from "./routes/content.js";
 import faqRouter from "./routes/faq.js";
+import { guardInput } from "./middleware/guardInput.js";
+import { securityHeaders } from "./middleware/securityHeaders.js";
+import { limitPerVisitor } from "./utils/clientAddress.js";
+import hostingUsageRouter from "./routes/hosting-usage.js";
 import visitsRouter, { purgeOldVisitorCodes } from "./routes/visits.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -19,6 +23,10 @@ const CLIENT_ORIGINS = (process.env.CLIENT_ORIGIN || "http://localhost:3001")
   .filter(Boolean);
 
 app.set("trust proxy", 1);
+app.disable("x-powered-by");
+// Plain ?name=value only, never nested objects.
+app.set("query parser", "simple");
+app.use(securityHeaders);
 app.use(cors({
   origin(origin, callback) {
     callback(null, !origin || CLIENT_ORIGINS.includes(origin));
@@ -29,7 +37,15 @@ app.use(cors({
   // uses a bearer token.
   credentials: true,
 }));
+// Far above what browsing the site takes, even for several people behind one
+// address: only stops one address from flooding the server and the database.
+app.use("/api", limitPerVisitor({
+  windowMs: 5 * 60 * 1000,
+  limit: 600,
+  message: { error: "Too many requests" },
+}));
 app.use(express.json());
+app.use("/api", guardInput);
 app.use("/uploads", express.static(path.join(__dirname, "data", "uploads")));
 
 app.get("/api/health", (req, res) => {
@@ -42,6 +58,7 @@ app.use("/api/reviews", reviewsRouter);
 app.use("/api/content", contentRouter);
 app.use("/api/faq", faqRouter);
 app.use("/api/visits", visitsRouter);
+app.use("/api/hosting-usage", hostingUsageRouter);
 
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
@@ -54,8 +71,16 @@ app.use((error, req, res, next) => {
     const message = error.type === "entity.parse.failed" ? "Invalid JSON body" : error.message;
     return res.status(error.status).json({ error: message });
   }
+  // An address with broken %-encoding, which scanners like to try.
+  if (error instanceof URIError) return res.status(400).json({ error: "Invalid address" });
   console.error("Unhandled API error:", error);
   res.status(500).json({ error: "Internal server error" });
+});
+
+// A forgotten catch in one request must never take the server down for
+// everyone, which is what Node does by default.
+process.on("unhandledRejection", (error) => {
+  console.error("Unhandled rejection:", error);
 });
 
 app.listen(PORT, () => {

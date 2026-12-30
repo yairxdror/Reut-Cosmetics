@@ -46,6 +46,9 @@ const PAGE_LABEL_KEYS: Record<string, TranslationKey> = {
   healthDeclaration: "healthDeclaration",
   careInstructions: "careInstructions",
   courses: "privateCourses",
+  permanentMakeup: "service1Title",
+  bridalMakeup: "service2Title",
+  facialWaxing: "service4Title",
   privacyPolicy: "privacyPolicy",
   terms: "termsOfUse",
   accessibility: "accessibility",
@@ -277,23 +280,14 @@ export default function VisitStats() {
     for (const [page, views] of Object.entries(day.pages)) rangePages[page] = (rangePages[page] ?? 0) + views;
   }
   const pages = viewedPages(rangePages);
+  const totalViews = pages.reduce((sum, [, views]) => sum + views, 0);
   const maxPageViews = pages[0]?.[1] ?? 0;
   const hasVisits = pages.length > 0;
 
   return (
     <section className="visits-section" aria-busy={loadState === "loading"}>
-      <h2 className="form-section-title text-gold admin-section-title">{t("adminVisitsTitle")}</h2>
-
-      {loadState === "loading" && (
-        <div className="admin-status">
-          <Spinner />
-        </div>
-      )}
-
-      {loadState === "error" && <p className="admin-status">{t("adminVisitsError")}</p>}
-
-      {loadState === "loaded" && (
-        <>
+      <div className="admin-section-head">
+        {loadState === "loaded" && (
           <div className="visits-ranges" role="group" aria-label={t("adminVisitsRangeLabel")}>
             {RANGES.map((option) => (
               <button
@@ -307,40 +301,65 @@ export default function VisitStats() {
               </button>
             ))}
           </div>
+        )}
+      </div>
 
+      {loadState === "loading" && (
+        <div className="admin-status">
+          <Spinner />
+        </div>
+      )}
+
+      {loadState === "error" && <p className="admin-status">{t("adminVisitsError")}</p>}
+
+      {loadState === "loaded" && (
+        <>
           {rangeId === "all" && hasVisits && (
             <p className="visits-since">
               {t("adminVisitsSince")} {formatDate(shown[0].date, locale, { day: "numeric", month: "long", year: "numeric" })}
             </p>
           )}
 
-          <div className="visits-tile">
-            <span className="visits-tile-label">{t("adminVisitsVisitorsHeading")}</span>
-            <span className="visits-tile-value">{number(totalVisitors)}</span>
-          </div>
+          <dl className="visits-tiles">
+            {/* The range's own total leads; today's is the same in every range. */}
+            <div className="visits-tile visits-tile-lead">
+              <dt className="visits-tile-label">{t("adminVisitsVisitorsHeading")}</dt>
+              <dd className="visits-tile-value">{number(totalVisitors)}</dd>
+            </div>
+            <div className="visits-tile">
+              <dt className="visits-tile-label">{t("adminVisitsViewsHeading")}</dt>
+              <dd className="visits-tile-value">{number(totalViews)}</dd>
+            </div>
+            <div className="visits-tile">
+              <dt className="visits-tile-label">{t("adminVisitsTodayHeading")}</dt>
+              <dd className="visits-tile-value">{number(days[days.length - 1]?.visitors ?? 0)}</dd>
+            </div>
+          </dl>
 
-          {/* Nothing counted yet: the zero in the tile says it all. */}
+          {/* Nothing counted yet: the zeros in the tiles say it all. */}
           {hasVisits && (
             <>
-              {/* Which pages were opened, and how many times each. */}
-              <div className="visits-pages-card">
-                <h3 className="visits-card-title">{t("adminVisitsPagesHeading")}</h3>
-                <ol className="visits-pages">
-                  {pages.map(([page, views]) => (
-                    <li className="visits-page" key={page}>
-                      <span className="visits-page-name">{pageName(page, t)}</span>
-                      <span className="visits-page-track">
-                        <span className="visits-page-bar" style={{ width: `calc((100% - 3.5rem) * ${views / maxPageViews})` }} />
-                        <span className="visits-page-value">{number(views)}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
+              <div className="visits-cards">
+                {periods.length > 1 && (
+                  <VisitsChart periods={periods} title={t(GROUPING_KEYS[grouping].chartTitle)} locale={locale} />
+                )}
 
-              {periods.length > 1 && (
-                <VisitsChart periods={periods} title={t(GROUPING_KEYS[grouping].chartTitle)} locale={locale} />
-              )}
+                {/* Which pages were opened, and how many times each. */}
+                <div className="visits-pages-card">
+                  <h3 className="visits-card-title">{t("adminVisitsPagesHeading")}</h3>
+                  <ol className="visits-pages">
+                    {pages.map(([page, views]) => (
+                      <li className="visits-page" key={page}>
+                        <span className="visits-page-name">{pageName(page, t)}</span>
+                        <span className="visits-page-track">
+                          <span className="visits-page-bar" style={{ width: `calc((100% - 3.5rem) * ${views / maxPageViews})` }} />
+                          <span className="visits-page-value">{number(views)}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
 
               {periods.length > 1 && (
                 <details className="visits-table-toggle">

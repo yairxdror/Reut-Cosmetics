@@ -9,6 +9,13 @@ import Editable from "@/components/Editable";
 
 const SERVICE_OPTIONS: TranslationKey[] = ["service1Title", "service2Title", "service3Title", "service4Title"];
 
+// This form only opens WhatsApp on the visitor's own device, nothing reaches
+// the server, so its fields are limited here alone. Letters of any language
+// with what goes between them ("אל-עלי", "O'Brien").
+const NAME_INVALID_CHARS = /[^\p{L}\p{M}\s'’׳"״.־-]/gu;
+const MAX_NAME_LENGTH = 100;
+const MAX_PHONE_LENGTH = 30;
+
 export default function Contact() {
   const { t } = useLanguage();
   const [name, setName] = useState("");
@@ -95,10 +102,11 @@ export default function Contact() {
               type="text"
               name="name"
               autoComplete="name"
+              maxLength={MAX_NAME_LENGTH}
               className="consultation-input"
               placeholder={t("consultationNamePlaceholder")}
               value={name}
-              onChange={(event) => setName(event.target.value.replace(/\d/g, ""))}
+              onChange={(event) => setName(event.target.value.replace(NAME_INVALID_CHARS, ""))}
             />
             <select
               className="consultation-input consultation-select"
@@ -118,6 +126,7 @@ export default function Contact() {
               type="tel"
               name="tel"
               autoComplete="tel"
+              maxLength={MAX_PHONE_LENGTH}
               className="consultation-input"
               placeholder={t("consultationPhonePlaceholder")}
               value={phone}

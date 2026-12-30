@@ -1,6 +1,8 @@
 import jwt from "jsonwebtoken";
 
 export function requireAdmin(req, res, next) {
+  // Customers' details and the like: never kept by a browser or a proxy.
+  res.set("Cache-Control", "no-store");
   const authHeader = req.headers.authorization || "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
 
@@ -9,7 +11,7 @@ export function requireAdmin(req, res, next) {
   }
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
     if (payload.role !== "admin") {
       return res.status(403).json({ error: "Admin access required" });
     }

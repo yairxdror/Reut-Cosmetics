@@ -16,10 +16,12 @@ import {
 } from "@/lib/api";
 import { clearAdminToken, getAdminToken } from "@/lib/adminAuth";
 import { saveEditToken, getEditToken } from "@/lib/reviewEditTokens";
+import { containsLink } from "@/lib/linkFilter";
 import { containsProfanity } from "@/lib/profanityFilter";
 import { useIsNear } from "@/lib/nearViewport";
 import { PencilIcon, QuoteIcon, StarIcon } from "@/components/icons";
 import Editable from "@/components/Editable";
+import Honeypot from "@/components/Honeypot";
 import TieredTitle from "@/components/TieredTitle";
 
 const MIN_TEXT_LENGTH = 3;
@@ -71,7 +73,7 @@ export default function Reviews() {
   const [name, setName] = useState("");
   const [rating, setRating] = useState(0);
   const [text, setText] = useState("");
-  const [website, setWebsite] = useState("");
+  const [leaveEmpty, setLeaveEmpty] = useState("");
   const [publicationConsent, setPublicationConsent] = useState(false);
   const [errors, setErrors] = useState<{
     name?: string;
@@ -171,7 +173,7 @@ export default function Reviews() {
     setName("");
     setRating(0);
     setText("");
-    setWebsite("");
+    setLeaveEmpty("");
     setPublicationConsent(false);
     setErrors({});
     setStatus("idle");
@@ -239,6 +241,7 @@ export default function Reviews() {
 
     if (!trimmedName) nextErrors.name = t("reviewNameRequired");
     else if (containsProfanity(trimmedName)) nextErrors.name = t("reviewProfanityError");
+    else if (containsLink(trimmedName)) nextErrors.name = t("reviewLinkError");
 
     if (rating < 1) nextErrors.rating = t("reviewRatingRequired");
 
@@ -246,6 +249,7 @@ export default function Reviews() {
     else if (trimmedText.length < MIN_TEXT_LENGTH) nextErrors.text = t("reviewTextTooShort");
     else if (trimmedText.length > MAX_TEXT_LENGTH) nextErrors.text = t("reviewTextTooLong");
     else if (containsProfanity(trimmedText)) nextErrors.text = t("reviewProfanityError");
+    else if (containsLink(trimmedText)) nextErrors.text = t("reviewLinkError");
 
     if (!editingReview && !publicationConsent) {
       nextErrors.publicationConsent = t("reviewConsentRequired");
@@ -270,7 +274,7 @@ export default function Reviews() {
           name: trimmedName,
           rating,
           text: trimmedText,
-          website,
+          leaveEmpty,
           publicationConsent,
         });
         saveEditToken(created.id, created.editToken);
@@ -381,16 +385,7 @@ export default function Reviews() {
             </p>
 
             <form onSubmit={handleSubmit} noValidate>
-              <input
-                type="text"
-                name="website"
-                className="form-honeypot"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-              />
+              <Honeypot value={leaveEmpty} onChange={setLeaveEmpty} />
 
               <div className="form-field">
                 <label className="form-label" htmlFor="review-name">

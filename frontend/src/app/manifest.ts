@@ -13,6 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: `${basePath}/`,
     scope: `${basePath}/`,
     display: "standalone",
+    // --color-black from the palette in globals.css (no CSS variables here).
     background_color: "#1a1712",
     theme_color: "#1a1712",
     icons: [

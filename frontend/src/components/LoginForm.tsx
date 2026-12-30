@@ -10,6 +10,8 @@ import Editable from "@/components/Editable";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 6;
+// The server refuses anything longer (backend/src/routes/auth.js).
+const MAX_CREDENTIAL_LENGTH = 200;
 
 export default function LoginForm() {
   const { t } = useLanguage();
@@ -71,6 +73,7 @@ export default function LoginForm() {
             className="form-input"
             type="email"
             autoComplete="username"
+            maxLength={MAX_CREDENTIAL_LENGTH}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -87,6 +90,7 @@ export default function LoginForm() {
               className="form-input"
               type={isPasswordVisible ? "text" : "password"}
               autoComplete="current-password"
+              maxLength={MAX_CREDENTIAL_LENGTH}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />

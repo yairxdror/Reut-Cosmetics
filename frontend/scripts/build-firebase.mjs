@@ -13,6 +13,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { addContentSecurityPolicy } from "./add-csp.mjs";
 
 const frontendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoDir = path.dirname(frontendDir);
@@ -20,6 +21,25 @@ const outDir = path.join(frontendDir, "out");
 
 function docker(args) {
   execFileSync("docker", ["compose", ...args], { cwd: repoDir, stdio: "inherit" });
+}
+
+// Hosting passes on to the server only the addresses firebase.json lists, so
+// scanners probing made-up /api addresses never reach it. An address added to
+// the server but not to that list would answer 404 on the live site only.
+const { hosting } = JSON.parse(fs.readFileSync(path.join(repoDir, "firebase.json"), "utf8"));
+const serverRules = hosting
+  .flatMap((site) => site.rewrites ?? [])
+  .filter((rewrite) => rewrite.run)
+  .map((rewrite) => rewrite.source);
+const serverCode = fs.readFileSync(path.join(repoDir, "backend", "src", "index.js"), "utf8");
+const unlisted = [...serverCode.matchAll(/^app\.\w+\(\s*"(\/[^"]+)"/gm)]
+  .map((match) => match[1])
+  // Checks that run before every address, not an address of their own.
+  .filter((address) => address !== "/api")
+  .filter((address) => !serverRules.some((rule) => path.posix.matchesGlob(`${address}/x`, rule)));
+if (unlisted.length) {
+  console.error(`firebase.json doesn't pass these server addresses on (add them to the /api rewrite): ${unlisted.join(", ")}`);
+  process.exit(1);
 }
 
 // Only src/ and public/ are bind-mounted into the container; next.config.ts,
@@ -35,6 +55,8 @@ docker([
   "frontend",
   "sh", "-c", "npx next build && cp -r out/. /export/",
 ]);
+
+console.log(`Content-Security-Policy added to ${addContentSecurityPolicy(outDir)} pages`);
 
 // Refuse to hand a broken export to `firebase deploy`.
 const problems = [];

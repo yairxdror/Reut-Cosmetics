@@ -6,6 +6,7 @@ import { submitHealthDeclaration } from "@/lib/api";
 import { isValidIsraeliId, isValidIsraeliPhone } from "@/lib/israeliValidation";
 import { useLanguage } from "@/context/LanguageContext";
 import Editable from "@/components/Editable";
+import Honeypot from "@/components/Honeypot";
 import { HomeButton } from "@/components/NavControls";
 import type { EditableTextKey } from "@/lib/editableContent";
 import {
@@ -14,10 +15,16 @@ import {
   type YesNo,
 } from "@/context/HealthDeclarationDraftContext";
 
+// The server refuses anything longer (backend/src/routes/health-declarations.js).
+const MAX_NAME_LENGTH = 100;
+const MAX_DETAIL_LENGTH = 1000;
+const MAX_PHONE_LENGTH = 30;
+
 // Hebrew/English letters, spaces, hyphens and apostrophes (for names like
-// "אל-עלי" or "O'Brien") — strips anything else, digits included, as the
+// "אל-עלי" or "O'Brien"), with the curly apostrophe iPhones type and the
+// Hebrew geresh and maqaf — strips anything else, digits included, as the
 // user types rather than only flagging it after the fact.
-const NAME_INVALID_CHARS = /[^a-zA-Zא-ת\s'-]/g;
+const NAME_INVALID_CHARS = /[^a-zA-Zא-ת\s'’׳־-]/g;
 
 // Digits only — an ID number is never anything else. Capped at 9 after the
 // separators are stripped, not with maxLength: maxLength would cut a pasted
@@ -72,6 +79,7 @@ const PRIVACY_NOTICE_KEYS: EditableTextKey[] = [
 export default function HealthDeclarationForm() {
   const { t } = useLanguage();
   const [form, setForm] = useHealthDeclarationDraft();
+  const [leaveEmpty, setLeaveEmpty] = useState("");
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
 
@@ -163,6 +171,7 @@ export default function HealthDeclarationForm() {
         healthDeclarationConfirmed: form.healthDeclarationConfirmed,
         agreementAccepted: form.agreementAccepted,
         privacyConsentAccepted: form.privacyConsentAccepted,
+        leaveEmpty,
       });
       setStatus("success");
       setForm(EMPTY_HEALTH_DECLARATION);
@@ -195,6 +204,7 @@ export default function HealthDeclarationForm() {
         <span className="form-required">*</span> {t("hdRequiredNote")}
       </p>
       <form className="health-form" onSubmit={handleSubmit} noValidate>
+        <Honeypot value={leaveEmpty} onChange={setLeaveEmpty} />
         <section className="form-section">
           <h2 className="form-section-title text-gold">
             <Editable contentKey="hdPersonalTitle">{t("hdPersonalTitle")}</Editable>
@@ -210,6 +220,7 @@ export default function HealthDeclarationForm() {
             className="form-input"
             type="text"
             autoComplete="name"
+            maxLength={MAX_NAME_LENGTH}
             required
             {...errorAttributes("fullName")}
             value={form.fullName}
@@ -253,6 +264,7 @@ export default function HealthDeclarationForm() {
             className="form-input"
             type="tel"
             autoComplete="tel"
+            maxLength={MAX_PHONE_LENGTH}
             required
             {...errorAttributes("phone")}
             value={form.phone}
@@ -311,6 +323,7 @@ export default function HealthDeclarationForm() {
                   id={`detail-${q.id}`}
                   className="form-input"
                   type="text"
+                  maxLength={MAX_DETAIL_LENGTH}
                   required
                   {...errorAttributes(`detail-${q.id}`)}
                   value={form.details[q.id] || ""}

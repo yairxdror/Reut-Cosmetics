@@ -5,6 +5,7 @@ import { requireAdmin } from "../middleware/requireAdmin.js";
 import { getContent, saveContent } from "../repositories/contentRepository.js";
 import { deleteImage, saveImage } from "../services/imageStorage.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { isAllowedImage } from "../utils/imageType.js";
 
 const router = Router();
 
@@ -282,8 +283,25 @@ const ALLOWED_TEXT_KEYS = [
   "brandNameSub",
   "contactSectionTitle",
   "service1Detail",
+  "pmStepsTitle",
+  "pmStep1Title",
+  "pmStep1Text",
+  "pmStep2Title",
+  "pmStep2Text",
+  "pmStep3Title",
+  "pmStep3Text",
   "service2Detail",
+  "bmTailoredIntro",
+  "bmTailored1",
+  "bmTailored2",
+  "bmTailored3",
+  "bmTailoredResult",
   "service4Detail",
+  "fwAreaBrows",
+  "fwAreaLip",
+  "fwAreaChin",
+  "fwAreaCheeks",
+  "fwCare",
   "beforeAfterTitle",
   "beforeAfterBeforeLabel",
   "beforeAfterAfterLabel",
@@ -356,7 +374,7 @@ const upload = multer({
     }
     cb(null, true);
   },
-  limits: { fileSize: MAX_UPLOAD_SIZE_BYTES },
+  limits: { fileSize: MAX_UPLOAD_SIZE_BYTES, files: 1, fields: 5 },
 });
 
 router.get("/", asyncHandler(async (req, res) => {
@@ -429,6 +447,9 @@ router.put(
   asyncHandler(async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ error: "No image file provided" });
+    }
+    if (!isAllowedImage(req.file.buffer)) {
+      return res.status(400).json({ error: "Only JPEG, PNG or WebP images are allowed" });
     }
 
     const { key } = req.params;

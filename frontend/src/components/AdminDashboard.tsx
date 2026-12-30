@@ -1,23 +1,39 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
 import { isAdminLoggedIn, getAdminToken } from "@/lib/adminAuth";
 import { fetchHealthDeclarations, UnauthorizedError, type HealthDeclarationSubmission } from "@/lib/api";
 import { QUESTIONS } from "@/components/HealthDeclarationForm";
 import Spinner from "@/components/Spinner";
 import Editable from "@/components/Editable";
+import { BarChartIcon, ClipboardIcon, SearchIcon } from "@/components/icons";
+import HostingUsageButton from "@/components/HostingUsage";
 import VisitStats from "@/components/VisitStats";
 
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 300;
+
+// A developer's own server keeps its own declarations, apart from the real
+// ones, so an empty list there says where the customers' are.
+const EMPTY_LIST_KEY =
+  process.env.NODE_ENV === "production" ? "adminHealthDeclarationsEmpty" : "adminHealthDeclarationsLiveOnly";
 
 const CONSENTS = [
   { field: "healthDeclarationConfirmed", textKey: "hdConfirmationText" },
   { field: "agreementAccepted", textKey: "hdAgreementCheckboxText" },
   { field: "privacyConsentAccepted", textKey: "hdPrivacyConsentText" },
 ] as const;
+
+// The page's two subjects. The open one is kept in the address
+// (/admin?tab=declarations), so a refresh, a bookmark or the browser's Back
+// button returns to it.
+const TABS = [
+  { id: "visits", labelKey: "adminVisitsTitle", icon: BarChartIcon },
+  { id: "declarations", labelKey: "adminDeclarationsTab", icon: ClipboardIcon },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
 
 type LoadState = "checking" | "loading" | "loadingMore" | "loaded" | "error";
 
@@ -63,6 +79,46 @@ export default function AdminDashboard() {
   // How many declarations match (all of them when not searching).
   const [total, setTotal] = useState(0);
   const inFlightRef = useRef<AbortController | null>(null);
+  // The open tab follows the address, however it changes (Back, a typed
+  // address, the nav bar's admin button). A click also sets it directly:
+  // useSearchParams catches up only a moment later, which would feel slow.
+  const addressTab: TabId = useSearchParams().get("tab") === "declarations" ? "declarations" : "visits";
+  const [tab, setTab] = useState<TabId>(addressTab);
+  const [seenAddressTab, setSeenAddressTab] = useState<TabId>(addressTab);
+  if (addressTab !== seenAddressTab) {
+    setSeenAddressTab(addressTab);
+    setTab(addressTab);
+  }
+  const tabsStartRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+
+  // Switching while scrolled down starts the other subject from its top, with
+  // the tabs staying where they are, stuck under the nav bar.
+  const shownTabRef = useRef(tab);
+  useLayoutEffect(() => {
+    if (shownTabRef.current === tab) return;
+    shownTabRef.current = tab;
+    const start = tabsStartRef.current;
+    const tabs = tabsRef.current;
+    if (!start || !tabs) return;
+    const hiddenAbove = start.getBoundingClientRect().top - parseFloat(getComputedStyle(tabs).top);
+    if (hiddenAbove < 0) start.closest(".page-scroll")?.scrollBy(0, hiddenAbove);
+  }, [tab]);
+
+  function openTab(id: TabId) {
+    setTab(id);
+    window.history.replaceState(null, "", id === "visits" ? window.location.pathname : `?tab=${id}`);
+  }
+
+  // Arrow keys move between the tabs (the usual keyboard pattern); with only
+  // two of them, either arrow leads to the other one.
+  function handleTabKeyDown(event: KeyboardEvent) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const other = TABS.find(({ id }) => id !== tab)!.id;
+    openTab(other);
+    document.getElementById(`admin-tab-${other}`)?.focus();
+  }
 
   // Returns the stored admin token, or sends the user to the login page and
   // returns null when there isn't a valid one.
@@ -165,131 +221,176 @@ export default function AdminDashboard() {
   }
 
   return (
-    <section>
-      <h1 className="text-gold" style={{ textAlign: "center" }}>
-        {t("adminDashboardTitle")}
-      </h1>
-
-      <VisitStats />
-
-      <h2 className="form-section-title text-gold admin-section-title">
-        {t("adminHealthDeclarationsTitle")}
-        {total > 0 && <span className="admin-count">{total.toLocaleString(locale)}</span>}
-      </h2>
-
-      <div className="admin-search-row">
-        <div className="admin-search-wrap">
-          <input
-            type="text"
-            className="form-input admin-search-input"
-            placeholder={t("adminSearchPlaceholder")}
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-          />
-          {searchInput && (
-            <button
-              type="button"
-              className="admin-search-clear"
-              onClick={() => setSearchInput("")}
-              aria-label={t("adminClearSearch")}
-            >
-              ✕
-            </button>
-          )}
+    <div className="admin-page">
+      <header className="admin-header">
+        <div>
+          <h1 className="admin-title">{t("adminDashboardTitle")}</h1>
+          <p className="admin-today">
+            {new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+          </p>
         </div>
+        <HostingUsageButton />
+      </header>
+
+      <div ref={tabsStartRef} />
+      <div
+        className="admin-tabs"
+        role="tablist"
+        aria-label={t("adminDashboardTitle")}
+        ref={tabsRef}
+        onKeyDown={handleTabKeyDown}
+      >
+        {TABS.map(({ id, labelKey, icon: TabIcon }) => (
+          <button
+            type="button"
+            role="tab"
+            className="admin-tab"
+            key={id}
+            id={`admin-tab-${id}`}
+            aria-selected={tab === id}
+            aria-controls={`admin-panel-${id}`}
+            tabIndex={tab === id ? 0 : -1}
+            onClick={() => openTab(id)}
+          >
+            <TabIcon size={20} className="admin-tab-icon" />
+            <span>{t(labelKey)}</span>
+            {id === "declarations" && total > 0 && <span className="admin-count">{total.toLocaleString(locale)}</span>}
+          </button>
+        ))}
       </div>
 
-      {loadState === "loading" && (
-        <div className="admin-status">
-          <Spinner />
+      {/* Both stay mounted, so the search, the range and what was already
+          loaded are kept when switching. */}
+      <div role="tabpanel" id="admin-panel-visits" aria-labelledby="admin-tab-visits" hidden={tab !== "visits"}>
+        <VisitStats />
+      </div>
+
+      <div
+        role="tabpanel"
+        id="admin-panel-declarations"
+        aria-labelledby="admin-tab-declarations"
+        hidden={tab !== "declarations"}
+      >
+        <div className="admin-section-head">
+          <div className="admin-search-wrap">
+            <SearchIcon size={18} className="admin-search-icon" />
+            <input
+              type="text"
+              className="form-input admin-search-input"
+              placeholder={t("adminSearchPlaceholder")}
+              aria-label={t("adminSearchPlaceholder")}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              maxLength={100}
+            />
+            {searchInput && (
+              <button
+                type="button"
+                className="admin-search-clear"
+                onClick={() => setSearchInput("")}
+                aria-label={t("adminClearSearch")}
+              >
+                ✕
+              </button>
+            )}
+          </div>
         </div>
-      )}
 
-      {loadState === "error" && <p className="admin-status">{t("adminHealthDeclarationsError")}</p>}
+        {loadState === "loading" && (
+          <div className="admin-status">
+            <Spinner />
+          </div>
+        )}
 
-      {loadState !== "loading" && loadState !== "error" && submissions.length === 0 && (
-        <p className="admin-status">
-          {committedSearch ? t("adminNoSearchResults") : t("adminHealthDeclarationsEmpty")}
-        </p>
-      )}
+        {loadState === "error" && <p className="admin-status">{t("adminHealthDeclarationsError")}</p>}
 
-      {loadState !== "loading" && loadState !== "error" && submissions.length > 0 && (
-        <div className="admin-submission-list">
-          {submissions.map((submission) => {
-            const phoneLink = telHref(submission.phone);
-            return (
-              <details className="admin-submission" key={submission.id}>
-                <summary className="admin-submission-summary">
-                  <span className="admin-submission-name">
-                    {submission.fullName}
-                    {hasDeclarationIssue(submission) && (
-                      <span className="admin-consent-alert">{t("adminDeclarationIssue")}</span>
-                    )}
-                  </span>
-                  <span className="admin-submission-date">
-                    {new Date(submission.submittedAt).toLocaleDateString(locale)}
-                  </span>
-                  {/* Opens and closes the declaration; turns over when open. */}
-                  <svg className="admin-submission-chevron" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M6 9l6 6 6-6" />
-                  </svg>
-                </summary>
-                <div className="admin-submission-body">
-                  <dl className="admin-submission-info">
-                    <div>
-                      <dt>{t("hdIdNumberLabel")}</dt>
-                      <dd>{submission.idNumber}</dd>
-                    </div>
-                    <div>
-                      <dt>{t("hdPhoneLabel")}</dt>
-                      <dd dir="ltr">{phoneLink ? <a href={phoneLink}>{submission.phone}</a> : submission.phone}</dd>
-                    </div>
-                  </dl>
-                  <h3 className="admin-body-title text-gold">{t("hdQuestionnaireTitle")}</h3>
-                  <ul className="admin-answer-list">
-                    {QUESTIONS.map((question) => {
-                      const answer = submission.answers?.[question.id];
-                      const detail = submission.details?.[question.id];
-                      const badge = answerBadge(answer);
-                      return (
-                        <li className="admin-answer-item" key={question.id}>
-                          <span className="admin-answer-question">{t(question.textKey)}</span>
-                          <span className={`admin-answer-value ${badge.className}`}>{t(badge.labelKey)}</span>
-                          {answer === "yes" && detail && (
-                            <span className="admin-answer-detail">
-                              {t("adminDetailLabel")}: {detail}
-                            </span>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <h3 className="admin-body-title admin-consents-title text-gold">{t("adminConsentsTitle")}</h3>
-                  <ul className="admin-answer-list admin-consents-list">
-                    {CONSENTS.map(({ field, textKey }) => {
-                      const badge = consentBadge(submission[field]);
-                      return (
-                        <li className="admin-answer-item" key={field}>
-                          <span className="admin-answer-question">{t(textKey)}</span>
-                          <span className={`admin-answer-value ${badge.className}`}>{t(badge.labelKey)}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              </details>
-            );
-          })}
-        </div>
-      )}
+        {loadState !== "loading" && loadState !== "error" && submissions.length === 0 && (
+          <p className="admin-status admin-empty">
+            {committedSearch ? t("adminNoSearchResults") : t(EMPTY_LIST_KEY)}
+          </p>
+        )}
 
-      {hasMore && (loadState === "loaded" || loadState === "loadingMore") && (
-        <div className="admin-load-more-row">
-          <button type="button" className="btn btn-black" onClick={handleLoadMore} disabled={loadState === "loadingMore"}>
-            {loadState === "loadingMore" ? t("adminLoadingMore") : <Editable contentKey="adminLoadMore">{t("adminLoadMore")}</Editable>}
-          </button>
-        </div>
-      )}
-    </section>
+        {loadState !== "loading" && loadState !== "error" && submissions.length > 0 && (
+          <div className="admin-submission-list">
+            {submissions.map((submission) => {
+              const phoneLink = telHref(submission.phone);
+              return (
+                <details className="admin-submission" key={submission.id}>
+                  <summary className="admin-submission-summary">
+                    <span className="admin-submission-initial" aria-hidden="true">
+                      {[...submission.fullName.trim()][0]}
+                    </span>
+                    <span className="admin-submission-name">
+                      {submission.fullName}
+                      {hasDeclarationIssue(submission) && (
+                        <span className="admin-consent-alert">{t("adminDeclarationIssue")}</span>
+                      )}
+                    </span>
+                    <span className="admin-submission-date">
+                      {new Date(submission.submittedAt).toLocaleDateString(locale)}
+                    </span>
+                    {/* Opens and closes the declaration; turns over when open. */}
+                    <svg className="admin-submission-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </summary>
+                  <div className="admin-submission-body">
+                    <dl className="admin-submission-info">
+                      <div>
+                        <dt>{t("hdIdNumberLabel")}</dt>
+                        <dd>{submission.idNumber}</dd>
+                      </div>
+                      <div>
+                        <dt>{t("hdPhoneLabel")}</dt>
+                        <dd dir="ltr">{phoneLink ? <a href={phoneLink}>{submission.phone}</a> : submission.phone}</dd>
+                      </div>
+                    </dl>
+                    <h3 className="admin-body-title">{t("hdQuestionnaireTitle")}</h3>
+                    <ul className="admin-answer-list admin-questions-list">
+                      {QUESTIONS.map((question) => {
+                        const answer = submission.answers?.[question.id];
+                        const detail = submission.details?.[question.id];
+                        const badge = answerBadge(answer);
+                        return (
+                          <li className="admin-answer-item" key={question.id}>
+                            <span className="admin-answer-question">{t(question.textKey)}</span>
+                            <span className={`admin-answer-value ${badge.className}`}>{t(badge.labelKey)}</span>
+                            {answer === "yes" && detail && (
+                              <span className="admin-answer-detail">
+                                {t("adminDetailLabel")}: {detail}
+                              </span>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <h3 className="admin-body-title admin-consents-title">{t("adminConsentsTitle")}</h3>
+                    <ul className="admin-answer-list admin-consents-list">
+                      {CONSENTS.map(({ field, textKey }) => {
+                        const badge = consentBadge(submission[field]);
+                        return (
+                          <li className="admin-answer-item" key={field}>
+                            <span className="admin-answer-question">{t(textKey)}</span>
+                            <span className={`admin-answer-value ${badge.className}`}>{t(badge.labelKey)}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </details>
+              );
+            })}
+          </div>
+        )}
+
+        {hasMore && (loadState === "loaded" || loadState === "loadingMore") && (
+          <div className="admin-load-more-row">
+            <button type="button" className="btn btn-black" onClick={handleLoadMore} disabled={loadState === "loadingMore"}>
+              {loadState === "loadingMore" ? t("adminLoadingMore") : <Editable contentKey="adminLoadMore">{t("adminLoadMore")}</Editable>}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

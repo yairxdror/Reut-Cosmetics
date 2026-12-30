@@ -16,7 +16,7 @@ export default function TieredTitle({
   contentKey,
   className,
 }: {
-  as?: "h2" | "h3";
+  as?: "h1" | "h2" | "h3";
   contentKey: EditableTextKey;
   className?: string;
 }) {
