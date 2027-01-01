@@ -13,7 +13,8 @@ import { PencilIcon } from "@/components/icons";
 const MAX_QUESTION_LENGTH = 300;
 const MAX_ANSWER_LENGTH = 2000;
 
-export default function Faq() {
+// initialFaqs: the questions the page was built with, if any (app/faq/page.tsx).
+export default function Faq({ initialFaqs }: { initialFaqs: FaqItem[] }) {
   const { t, language } = useLanguage();
   // Add/edit/delete here are their own explicit, dedicated controls (a
   // toolbar button, per-item icons) rather than the generic hover-to-reveal
@@ -21,8 +22,10 @@ export default function Faq() {
   // don't require edit mode to be toggled on too; being logged in as admin
   // is enough to see them on this page.
   const { isAdmin } = useAdmin();
-  const [faqs, setFaqs] = useState<FaqItem[]>([]);
-  const [loadState, setLoadState] = useState<"loading" | "loaded" | "error">("loading");
+  const [faqs, setFaqs] = useState<FaqItem[]>(initialFaqs);
+  const [loadState, setLoadState] = useState<"loading" | "loaded" | "error">(
+    initialFaqs.length > 0 ? "loaded" : "loading"
+  );
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingFaq, setEditingFaq] = useState<FaqItem | null>(null);
@@ -39,7 +42,8 @@ export default function Faq() {
         setFaqs(items);
         setLoadState("loaded");
       })
-      .catch(() => setLoadState("error"));
+      // the questions the page came with are still good to read
+      .catch(() => setLoadState((state) => (state === "loaded" ? state : "error")));
   }, []);
 
   function resetForm() {

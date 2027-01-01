@@ -4,6 +4,7 @@ import { Fragment, useRef, useState, type KeyboardEvent, type PointerEvent as Re
 import { useLanguage } from "@/context/LanguageContext";
 import Editable from "@/components/Editable";
 import EditableImage from "@/components/EditableImage";
+import SiteLink from "@/components/SiteLink";
 import TieredTitle from "@/components/TieredTitle";
 import { SlideArrowsIcon } from "@/components/icons";
 import type { StaticImageData } from "next/image";
@@ -310,13 +311,17 @@ export default function BeforeAfter() {
             <EditableImage
               imageKey={set.afterKey}
               fallbackSrc={set.thumbnail}
-              alt={`${t("beforeAfterExampleLabel")} ${index + 1}`}
+              alt={`${t("beforeAfterExampleLabel")} ${index + 1}: ${t("beforeAfterAfterAlt")}`}
               sizes="56px"
               className="before-after-thumbnail-image"
             />
           </button>
         ))}
       </div>
+
+      <SiteLink className="btn btn-black before-after-more" href="/works">
+        <Editable contentKey="worksMoreLink">{t("worksMoreLink")}</Editable>
+      </SiteLink>
     </section>
   );
 }

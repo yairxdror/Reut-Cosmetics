@@ -76,4 +76,10 @@ if (problems.length) {
   console.error(`\nFirebase build check failed:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
+// Lists taken from the live site during the build (src/lib/publishedData.ts).
+for (const [page, item] of [["faq.html", "faq-item"], ["works.html", "works-item"]]) {
+  if (!fs.readFileSync(path.join(outDir, page), "utf8").includes(`class="${item}"`)) {
+    console.warn(`\nNote: ${page} was built without its list (the live site didn't answer); visitors still get it.`);
+  }
+}
 console.log("\nFirebase build ready in frontend/out");

@@ -146,6 +146,16 @@ export function BrowPenIcon(props: IconProps) {
   );
 }
 
+export function EyebrowIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 9.5C7 5 14 3.5 21 8c-6-1.8-12-.8-17 3.2z" />
+      <path d="M4.5 16c4-4 11-4 15 0-4 4-11 4-15 0z" />
+      <circle cx="12" cy="16" r="1.6" />
+    </Icon>
+  );
+}
+
 export function BrushIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -446,6 +456,15 @@ export function QuestionIcon(props: IconProps) {
       <circle cx="12" cy="12" r="9" />
       <path d="M9.4 9.4a2.65 2.65 0 0 1 5.2.7c0 1.75-2.6 2.2-2.6 3.8" />
       <path d="M12 16.9h.01" />
+    </Icon>
+  );
+}
+
+// Points right; turned around in CSS where needed.
+export function ChevronIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="m9 5 7 7-7 7" />
     </Icon>
   );
 }

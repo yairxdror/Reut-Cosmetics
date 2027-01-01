@@ -4,6 +4,7 @@ import type { TranslationKey } from "./he";
 // LanguageContext), never part of the first page load. The type makes sure it
 // has exactly the same keys as he.ts.
 export const en: Record<TranslationKey, string> = {
+  heroEyebrow: "Permanent makeup & eyebrow design in Jerusalem",
   heroTitleMain: "To treat your face",
   heroTitleLine2Prefix: "the precision",
   heroTitleHighlight: "That they deserve",
@@ -34,7 +35,9 @@ export const en: Record<TranslationKey, string> = {
   service3Title: "Training Courses",
   service3Desc: "Professional permanent makeup courses with personal guidance.",
   service4Title: "Facial Waxing",
-  service4Desc: "Eyebrow shaping and cleaning in a clean, precise and professional manner",
+  service4Desc: "Gentle hair removal from the upper lip, chin and cheeks.",
+  service5Title: "Eyebrow Design",
+  service5Desc: "A clean, precise shape that suits your features.",
 
   privateCoursesIntro: "Private training courses with close personal guidance, tailored to your pace and level.",
   pcCourse1Title: "Microblading Permanent Makeup",
@@ -53,6 +56,8 @@ export const en: Record<TranslationKey, string> = {
   ariaCloseMenu: "Close menu",
   ariaClose: "Close",
   ariaGoHome: "Go to home page",
+  notFoundTitle: "Page not found",
+  notFoundText: "The address may have changed or been mistyped.",
   ariaChooseLanguage: "Choose language",
   ariaPhone: "Phone",
   ariaShowPassword: "Show password",
@@ -231,7 +236,7 @@ export const en: Record<TranslationKey, string> = {
   phoneDisplayNumber: "Tel",
   whatsappDisplayNumber: "WhatsApp",
   allRightsReserved: "All rights reserved.",
-  footerRights: "© All rights reserved to Reut Cosmetics",
+  footerRights: "© {year} All rights reserved to Reut Cosmetics",
   developedBy: "Developed by Codedly",
 
   consultationNamePlaceholder: "Full Name",
@@ -323,7 +328,7 @@ export const en: Record<TranslationKey, string> = {
   // ---------- Privacy policy page ----------
   ppGeneralTitle: "General",
   ppGeneralText:
-    "Reut Cosmetics respects your privacy. This policy is a notice about the collection of personal information: it explains what is collected, whether providing it is mandatory, the purposes of use, potential recipients, retention periods, and your rights. Browsing the site alone is not consent to processing that is not necessary for its operation. Where consent is required, it is requested expressly at the point of collection.",
+    "Reut Cosmetics respects your privacy. This policy is intended for clients and users of the site, not for its administrators. It is a notice about the collection of personal information: it explains what is collected, whether providing it is mandatory, the purposes of use, potential recipients, retention periods, and your rights. Browsing the site alone is not consent to processing that is not necessary for its operation. Where consent is required, it is requested expressly at the point of collection.",
   ppControllerTitle: "Data Controller and Contact Details",
   ppControllerText:
     "The data controller is Reut Yakobi, operator of Reut Cosmetics, at 34 Moshe Rachmilevitz Street, Jerusalem.\nFor privacy-related inquiries, you may contact:",
@@ -335,9 +340,7 @@ export const en: Record<TranslationKey, string> = {
   ppDataItem3:
     'A "Contact Us" inquiry: name and requested service area. Providing them is optional. Without a name and service area, a prepared WhatsApp message cannot be created. The information is not stored on the site servers and is sent to WhatsApp only after your action. Sending the message also reveals to us the phone number it was sent from.',
   ppDataItem4:
-    "Information on your device: language preference is stored in a cookie for one year. Accessibility preferences, a temporary review-edit token, and an administrator login token are stored in browser local storage as needed. A browser an administrator has signed in from, or one the site owners have marked, also stores a flag and a technical cookie that keep its visits out of the site statistics.",
-  ppDataItem5:
-    "Administrator login: an email address and password are sent to the server solely for authentication. The password is not stored in the database as plain text. A time-limited login token is stored in the browser.",
+    "Information on your device: language preference is stored in a cookie for one year. Accessibility preferences and a temporary review-edit token are stored in browser local storage as needed.",
   ppDataItem6:
     "Technical and security data: hosting infrastructure may record IP address, request time, browser or device type, error data, and security events for operation, security, abuse prevention, and troubleshooting.",
   ppSensitiveTitle: "Specially Sensitive Information — Health Declaration",
@@ -363,7 +366,7 @@ export const en: Record<TranslationKey, string> = {
     "We take reasonable technical and organizational security measures to protect the information provided to us, including encrypting sensitive information and rate-limiting form submissions. That said, absolute security of information transmitted or stored digitally can never be fully guaranteed.",
   ppCookiesTitle: "Cookies",
   ppCookiesText:
-    "The site stores a language cookie for one year, and in the browsers of the site owners and of a signed-in administrator a technical cookie that keeps their visits out of the statistics, and uses browser local storage for accessibility preferences, a temporary review-edit token, and an administrator token. The Google Maps embed may use Google cookies or storage when the map loads. The site itself does not run advertising cookies or a marketing analytics system. For general statistics, the site counts visits anonymously, without cookies and without storing anything on the device: each visit records only the date and the page viewed, and to count unique visitors the server derives a one-way code from the IP address and browser type that changes every day, cannot identify the visitor, and is deleted as described in the retention section. Cookies and local storage can be deleted or blocked through browser settings, but some preferences or features may no longer persist.",
+    "The site stores a language cookie for one year and uses browser local storage for accessibility preferences and a temporary review-edit token. The Google Maps embed may use Google cookies or storage when the map loads. The site itself does not run advertising cookies or a marketing analytics system. For general statistics, the site counts visits anonymously, without cookies and without storing anything on the device: each visit records only the date and the page viewed, and to count unique visitors the server derives a one-way code from the IP address and browser type that changes every day, cannot identify the visitor, and is deleted as described in the retention section. Cookies and local storage can be deleted or blocked through browser settings, but some preferences or features may no longer persist.",
   ppRightsTitle: "Your Rights",
   ppRightsText:
     "Subject to the Israeli Privacy Protection Law, you may inspect personal information held about you, personally or through a representative authorized in writing. If it is incorrect, incomplete, unclear, or outdated, you may request correction or deletion. You may also request removal of a review or information no longer needed. Deletion requests are assessed under applicable law, the collection purpose, and any retention duties, and are not an absolute right in every case. To protect your privacy, we may verify identity before disclosing or changing information.",
@@ -627,6 +630,23 @@ export const en: Record<TranslationKey, string> = {
   pmStep2Text: "We build the exact shape and color for your face.",
   pmStep3Title: "Second session",
   pmStep3Text: "About a month later, we make gentle adjustments to complete the result.",
+  pmFactsTitle: "Good to know",
+  pmFact1Title: "Session length",
+  pmFact1Text: "1–2 hours, consultation included",
+  pmFact2Title: "Number of sessions",
+  pmFact2Text: "Two, about a month apart",
+  pmFact3Title: "Initial healing",
+  pmFact3Text: "One to two weeks",
+  pmFact4Title: "How long it lasts",
+  pmFact4Text: "1–3 years on average",
+  pmMethodsTitle: "Three brow methods",
+  pmMethod1Title: "Hair-stroke method",
+  pmMethod1Text: "Fine lines that look like natural hairs.",
+  pmMethod2Title: "Powder method",
+  pmMethod2Text: "Soft shading, for the look of lightly made-up brows.",
+  pmMethod3Title: "Combined method",
+  pmMethod3Text: "Joins the hair strokes and the shading.",
+  pmSuitability: "We do not perform permanent makeup during pregnancy or breastfeeding. Some medical conditions and medications need to be checked in advance, so a health declaration is filled out before treatment.",
   bmPageTitle: "Bridal & Evening Makeup",
   bmPageLead: "Professional makeup for weddings and special events.",
   service2Detail:
@@ -646,6 +666,38 @@ export const en: Record<TranslationKey, string> = {
   fwAreaChin: "Chin",
   fwAreaCheeks: "Cheeks",
   fwCare: "The treatment is performed with careful attention to comfort and to the delicate skin of the face.",
+  ebPageTitle: "Eyebrow Design",
+  ebPageLead: "Clean, precise and professional brow shaping.",
+  ebDetail: "Brow shaping with wax removes the excess hair around the brow and brings out its natural line, to suit your features.",
+  ebOptionsTitle: "Which suits you?",
+  ebOption1Title: "Shaping with wax",
+  ebOption1Text: "When the brow has enough hair and you want a clean, tidy line. The hair grows back, so the treatment is repeated from time to time.",
+  ebOption2Title: "Permanent makeup",
+  ebOption2Text: "When the brow is sparse or uneven and you want a fuller shape. Results last 1–3 years on average.",
+  ebOption3Title: "Not sure?",
+  ebOption3Text: "Send us a WhatsApp message and we will choose together what suits you.",
+
+  // ---------- Works page ----------
+  worksTitle: "Our Work",
+  worksLead: "A selection of work from Reut's clinic in Jerusalem.",
+  worksMoreLink: "See all our work",
+  worksFilterLabel: "Filter by treatment",
+  worksFilterAll: "All",
+  worksPhoto: "photo",
+  worksEmpty: "Our work will appear here soon.",
+  worksLoadError: "The photos can't be loaded right now.",
+  worksPrevious: "Previous photo",
+  worksNext: "Next photo",
+  worksAddButton: "Add work",
+  worksServiceLabel: "Treatment",
+  worksServicePlaceholder: "Choose a treatment",
+  worksFilesLabel: "Photos (you can choose several)",
+  worksConsentNote: "Only upload photos of clients who agreed to have them published on the site.",
+  worksUploading: "Uploading photo",
+  worksUploadFailed: "The upload stopped. The photos still shown here were not uploaded; you can try again.",
+  worksDeleteButton: "Delete this work",
+  worksDeleteConfirm: "Delete this work from the site?",
+  worksDeleteFailed: "Deleting failed. You can try again.",
 
   // ---------- Accessibility widget (floating panel — intentionally not
   // admin-editable, per explicit earlier request) ----------
@@ -662,11 +714,20 @@ export const en: Record<TranslationKey, string> = {
   a11yResetPosition: "Reset position",
 
   // ---------- Home page: before/after comparison slider ----------
+  // Descriptions of the photos, for screen readers and image search.
+  clinicLineLabel: "Our clinic:",
+  altHero: "Reut Cosmetics: permanent makeup, eyebrow design and bridal makeup in Jerusalem",
+  altPermanentMakeup: "Close-up of full, precise brows with permanent makeup",
+  altBridalMakeup: "Woman with soft, natural evening makeup and loose hair",
+  altFacialWaxing: "Close-up of a clean, tidy brow after waxing",
+  altEyebrowDesign: "Close-up of a brow shaped in a clean, natural line",
+  altEyebrowCard: "Two brows shaped in a clean, precise line",
+  altCourses: "Permanent makeup training in a microblading course",
   beforeAfterTitle: "Before and After",
   beforeAfterBeforeLabel: "Before",
   beforeAfterAfterLabel: "After",
-  beforeAfterBeforeAlt: "Before treatment photo",
-  beforeAfterAfterAlt: "After treatment photo",
+  beforeAfterBeforeAlt: "Eyebrows before treatment",
+  beforeAfterAfterAlt: "Eyebrows after treatment",
   beforeAfterHandleLabel: "Drag to compare before and after",
   beforeAfterExampleLabel: "Example",
 };

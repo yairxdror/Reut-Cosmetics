@@ -4,6 +4,7 @@ import serviceCard2 from "@/assets/images/service-card-2.webp";
 import luxuryMakeupBrush from "@/assets/images/luxury-makeup-brush.webp";
 import { useLanguage } from "@/context/LanguageContext";
 import { WHATSAPP_URL } from "@/lib/contact";
+import ClinicLine from "@/components/ClinicLine";
 import Editable from "@/components/Editable";
 import EditableImage from "@/components/EditableImage";
 import QueuedImage from "@/components/QueuedImage";
@@ -24,7 +25,7 @@ export default function BridalMakeup() {
         <EditableImage
           imageKey="bmPageImage"
           fallbackSrc={serviceCard2}
-          alt={t("bmPageTitle")}
+          alt={t("altBridalMakeup")}
           // Phones show a tall crop of the wide photo, so it is drawn about
           // twice as wide as the screen there.
           sizes="(max-width: 700px) 200vw, (max-width: 1128px) 100vw, 1080px"
@@ -54,6 +55,7 @@ export default function BridalMakeup() {
           <WhatsAppIcon size={18} />
           {t("whatsappCta")}
         </a>
+        <ClinicLine />
       </section>
 
       {/* One sentence, set line by line. */}

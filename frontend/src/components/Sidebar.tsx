@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, useRef, type ComponentType } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import SiteLink, { useSitePath } from "@/components/SiteLink";
 import logo from "@/assets/images/logo.webp";
 import { useLanguage, type TranslationKey } from "@/context/LanguageContext";
 import { useAdmin } from "@/context/AdminContext";
-import { clearAdminToken } from "@/lib/adminAuth";
+import { logoutAdmin } from "@/lib/adminAuth";
 import EditableImage from "@/components/EditableImage";
 import {
   BookOpenIcon,
   ClipboardIcon,
   CloseIcon,
+  EyebrowIcon,
   BrowPenIcon,
   GraduationCapIcon,
+  ImageIcon,
   LeafIcon,
   LipstickIcon,
   LogoutIcon,
@@ -23,12 +24,15 @@ import {
 
 type NavItem = { href: string; key: TranslationKey; icon: ComponentType<{ size?: number }> };
 
-// Same order and icons as the service cards on the home page.
+// Same order and icons as the service cards on the home page, and then the
+// photos of all of them.
 const SERVICE_ITEMS: NavItem[] = [
   { href: "/courses", key: "privateCourses", icon: GraduationCapIcon },
   { href: "/permanent-makeup", key: "service1Title", icon: BrowPenIcon },
+  { href: "/eyebrow-design", key: "ebPageTitle", icon: EyebrowIcon },
   { href: "/bridal-makeup", key: "service2Title", icon: LipstickIcon },
   { href: "/facial-waxing", key: "service4Title", icon: LeafIcon },
+  { href: "/works", key: "worksTitle", icon: ImageIcon },
 ];
 
 const INFO_ITEMS: NavItem[] = [
@@ -48,7 +52,7 @@ const LEGAL_ITEMS: { href: string; key: TranslationKey; shortKey: TranslationKey
 export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { t } = useLanguage();
   const { isAdmin } = useAdmin();
-  const pathname = usePathname();
+  const { path: pathname } = useSitePath();
   const panelRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -91,7 +95,7 @@ export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose:
         <ul className="sidebar-list" aria-labelledby={id}>
           {items.map(({ href, key, icon: ItemIcon }) => (
             <li key={href}>
-              <Link
+              <SiteLink
                 href={href}
                 className="sidebar-link"
                 aria-current={pathname === href ? "page" : undefined}
@@ -99,7 +103,7 @@ export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose:
               >
                 <ItemIcon size={21} />
                 <span>{t(key)}</span>
-              </Link>
+              </SiteLink>
             </li>
           ))}
         </ul>
@@ -116,7 +120,7 @@ export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose:
         aria-hidden={!isOpen}
       >
         <div className="sidebar-header">
-          <Link href="/" className="sidebar-brand" onClick={onClose} aria-label={t("adminVisitsPageHome")}>
+          <SiteLink href="/" className="sidebar-brand" onClick={onClose} aria-label={t("adminVisitsPageHome")}>
             <span className="footer-brand-text">
               <span className="footer-brand-main">{t("brandNameMain")}</span>
               <span className="footer-brand-sub">{t("brandNameSub")}</span>
@@ -131,7 +135,7 @@ export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose:
                 editable={false}
               />
             </span>
-          </Link>
+          </SiteLink>
           <button
             ref={closeButtonRef}
             type="button"
@@ -159,7 +163,7 @@ export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose:
                 type="button"
                 className="sidebar-link sidebar-link-logout"
                 onClick={() => {
-                  clearAdminToken();
+                  logoutAdmin();
                   onClose();
                 }}
               >
@@ -167,7 +171,7 @@ export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose:
                 <span>{t("logout")}</span>
               </button>
             ) : (
-              <Link
+              <SiteLink
                 href="/login"
                 className="sidebar-link"
                 aria-current={pathname === "/login" ? "page" : undefined}
@@ -175,12 +179,12 @@ export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose:
               >
                 <PersonIcon size={21} />
                 <span>{t("login")}</span>
-              </Link>
+              </SiteLink>
             )}
             <ul className="sidebar-legal">
               {LEGAL_ITEMS.map(({ href, key, shortKey }) => (
                 <li key={href}>
-                  <Link
+                  <SiteLink
                     href={href}
                     className="sidebar-legal-link"
                     aria-label={t(key)}
@@ -188,7 +192,7 @@ export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose:
                     onClick={onClose}
                   >
                     {t(shortKey)}
-                  </Link>
+                  </SiteLink>
                 </li>
               ))}
             </ul>

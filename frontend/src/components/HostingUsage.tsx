@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
 import type { TranslationKey } from "@/translations/he";
-import { getAdminToken, isAdminLoggedIn } from "@/lib/adminAuth";
+import { clearAdminToken, getAdminToken, isAdminLoggedIn } from "@/lib/adminAuth";
 import { UnauthorizedError } from "@/lib/api";
 import {
   fetchHostingUsage,
@@ -189,8 +189,10 @@ export default function HostingUsagePanel() {
         .then(setUsage)
         .catch((error) => {
           if (controller.signal.aborted) return;
-          if (error instanceof UnauthorizedError) router.replace("/login");
-          else setErrorKey(error instanceof LiveOnlyError ? "adminHostingLiveOnly" : "adminHostingError");
+          if (error instanceof UnauthorizedError) {
+            clearAdminToken();
+            router.replace("/login");
+          } else setErrorKey(error instanceof LiveOnlyError ? "adminHostingLiveOnly" : "adminHostingError");
         });
     }, 0);
     return () => {

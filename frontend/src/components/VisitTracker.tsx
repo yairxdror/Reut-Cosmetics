@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/components/SiteLink";
 import { isAdminLoggedIn } from "@/lib/adminAuth";
 import { isBrowserExcludedFromVisitCount, recordVisit } from "@/lib/visits";
 
@@ -52,7 +52,8 @@ function sendNow(pending: RefObject<PendingReport | null>) {
 // Reports each page the visitor opens, including ones reached through the
 // site's own links, to the anonymous visit counter, once per page view.
 export default function VisitTracker() {
-  const pathname = usePathname();
+  // the same page in English counts as that page
+  const { path: pathname } = useSitePath();
   const pending = useRef<PendingReport | null>(null);
 
   useEffect(() => {

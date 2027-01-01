@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import SiteLink from "@/components/SiteLink";
 import serviceCard1 from "@/assets/images/service-card-1.webp";
 import { useLanguage } from "@/context/LanguageContext";
 import { WHATSAPP_URL } from "@/lib/contact";
+import ClinicLine from "@/components/ClinicLine";
 import Editable from "@/components/Editable";
 import EditableImage from "@/components/EditableImage";
 import TieredTitle from "@/components/TieredTitle";
@@ -13,6 +14,19 @@ const STEPS = [
   { titleKey: "pmStep1Title", textKey: "pmStep1Text" },
   { titleKey: "pmStep2Title", textKey: "pmStep2Text" },
   { titleKey: "pmStep3Title", textKey: "pmStep3Text" },
+] as const;
+
+const FACTS = [
+  { titleKey: "pmFact1Title", textKey: "pmFact1Text" },
+  { titleKey: "pmFact2Title", textKey: "pmFact2Text" },
+  { titleKey: "pmFact3Title", textKey: "pmFact3Text" },
+  { titleKey: "pmFact4Title", textKey: "pmFact4Text" },
+] as const;
+
+const METHODS = [
+  { titleKey: "pmMethod1Title", textKey: "pmMethod1Text" },
+  { titleKey: "pmMethod2Title", textKey: "pmMethod2Text" },
+  { titleKey: "pmMethod3Title", textKey: "pmMethod3Text" },
 ] as const;
 
 const READ_MORE = [
@@ -39,7 +53,7 @@ export default function PermanentMakeup() {
             <EditableImage
               imageKey="pmPageImage"
               fallbackSrc={serviceCard1}
-              alt={t("pmPageTitle")}
+              alt={t("altPermanentMakeup")}
               sizes="(max-width: 860px) 270px, 420px"
               className="pm-photo-image"
               // The largest thing on screen when the page opens, so it
@@ -56,6 +70,7 @@ export default function PermanentMakeup() {
             <WhatsAppIcon size={18} />
             {t("whatsappCta")}
           </a>
+          <ClinicLine />
         </div>
       </section>
 
@@ -78,12 +93,48 @@ export default function PermanentMakeup() {
         </ol>
       </section>
 
+      <section className="pm-process">
+        <TieredTitle contentKey="pmMethodsTitle" className="pm-title pm-process-title" />
+        <ul className="pm-steps pm-steps-plain">
+          {METHODS.map(({ titleKey, textKey }) => (
+            <li className="pm-step" key={titleKey}>
+              <h3 className="pm-step-title">
+                <Editable contentKey={titleKey}>{t(titleKey)}</Editable>
+              </h3>
+              <p className="pm-step-text">
+                <Editable contentKey={textKey}>{t(textKey)}</Editable>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* The same facts as in the FAQ's answers: change both together. */}
+      <section className="pm-process">
+        <TieredTitle contentKey="pmFactsTitle" className="pm-title pm-process-title" />
+        <dl className="pm-facts">
+          {FACTS.map(({ titleKey, textKey }) => (
+            <div className="pm-fact" key={titleKey}>
+              <dt>
+                <Editable contentKey={titleKey}>{t(titleKey)}</Editable>
+              </dt>
+              <dd>
+                <Editable contentKey={textKey}>{t(textKey)}</Editable>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="pm-suitability">
+          <Editable contentKey="pmSuitability">{t("pmSuitability")}</Editable>
+        </p>
+      </section>
+
       <nav className="pm-more" aria-label={t("menuInfoTitle")}>
         {READ_MORE.map(({ href, key, icon: LinkIcon }) => (
-          <Link className="pm-more-link" href={href} key={href}>
+          <SiteLink className="pm-more-link" href={href} key={href}>
             <LinkIcon size={24} />
             {t(key)}
-          </Link>
+          </SiteLink>
         ))}
       </nav>
     </article>

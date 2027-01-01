@@ -9,7 +9,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import Link from "next/link";
+import SiteLink from "@/components/SiteLink";
 import {
   AccessibilityIcon,
   TextSizeIcon,
@@ -612,9 +612,9 @@ export default function AccessibilityWidget() {
             </button>
           </div>
 
-          <Link href="/accessibility" className="a11y-statement-link" onClick={() => setIsOpen(false)}>
+          <SiteLink href="/accessibility" className="a11y-statement-link" onClick={() => setIsOpen(false)}>
             {t("accessibility")}
-          </Link>
+          </SiteLink>
         </div>
       )}
     </>

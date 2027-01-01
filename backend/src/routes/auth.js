@@ -1,9 +1,9 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { limitEveryone, limitPerVisitor } from "../utils/clientAddress.js";
-import { rememberVisitOptOut } from "../utils/visitOptOut.js";
+import { bearerToken, createAdminToken, readAdminToken } from "../utils/adminSession.js";
+import { cookieAdminToken, forgetAdminLogin, rememberAdminLogin } from "../utils/browserCookie.js";
 
 const router = Router();
 
@@ -50,12 +50,31 @@ router.post("/login", loginLimiter, allFailedLoginsLimiter, asyncHandler(async (
     return res.status(401).json({ error: "Invalid email or password" });
   }
 
-  const token = jwt.sign({ role: "admin", email: adminEmail }, jwtSecret, { algorithm: "HS256", expiresIn: "8h" });
-
-  // The admin's own browsing is never counted as visits, from now on and
-  // after logging out too.
-  rememberVisitOptOut(res);
-  res.json({ token });
+  sendNewToken(res);
 }));
+
+// Starts the 90 days over. The cookie that keeps the login also leaves the
+// admin's own browsing out of the visit counter, after logging out too.
+function sendNewToken(res) {
+  const token = createAdminToken();
+  rememberAdminLogin(res, token);
+  res.set("Cache-Control", "no-store").json({ token });
+}
+
+// The site calls this when a logged-in admin comes back: swaps a login that is
+// still good for a fresh one. The page sends the token it kept or, when the
+// browser has erased it, nothing, and then the cookie's is used.
+router.post("/session", (req, res) => {
+  if (readAdminToken(bearerToken(req)) || readAdminToken(cookieAdminToken(req))) {
+    return sendNewToken(res);
+  }
+  forgetAdminLogin(req, res);
+  res.status(401).json({ error: "Not logged in" });
+});
+
+router.post("/logout", (req, res) => {
+  forgetAdminLogin(req, res);
+  res.status(204).end();
+});
 
 export default router;

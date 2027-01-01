@@ -3,7 +3,7 @@
      var(--color-…) for a solid colour and rgb(var(--rgb-…) / 0.35) for a
      see-through one; don't write other colours anywhere else. (Exception:
      black/#000 inside mask images, which is transparency, not a colour.)
-     layout.tsx (themeColor) and manifest.ts can't read CSS variables, so
+     siteViewport.ts (themeColor) and manifest.ts can't read CSS variables, so
      they repeat cream and black — keep them in step. */
 
   /* Backgrounds */
@@ -56,7 +56,7 @@
   --section-gap: 5.5rem;
   --section-title-gap: 2rem;
 
-  /* Real values only where viewport-fit=cover is set (see layout.tsx) and
+  /* Real values only where viewport-fit=cover is set (see siteViewport.ts) and
      the device has a notch/home-indicator to clear — 0px everywhere else.
      Exposed as a plain custom property so JS (the draggable accessibility
      button) can read it too, not just CSS. */
@@ -105,7 +105,7 @@ body {
 }
 
 /* Site-wide: no selecting/copying text or images, on desktop or mobile —
-   production only (see layout.tsx's `no-select` class), so a developer
+   production only (see RootDocument.tsx's `no-select` class), so a developer
    running the site locally can still select and copy text as normal.
    Form controls are explicitly exempted below — without that, typing and
    editing (including the admin edit popovers) would break. */
@@ -132,7 +132,7 @@ html.no-select svg {
   pointer-events: auto;
 }
 
-/* While the saved language is restored on load (see layout.tsx), keep the
+/* While the saved language is restored on load (see RootDocument.tsx), keep the
    prerendered page out of sight so its Hebrew text never flashes. The body
    and its cream background stay, so this reads as a blank page for a moment. */
 html.language-restoring body > * {
@@ -404,7 +404,7 @@ a.care-phone {
   /* End before the page's scrollbar (left in RTL, right in LTR) instead of
      covering its top, so on a desktop it runs the full height of the window
      as on any other site. The width is measured: set from the head script
-     in layout.tsx before the first paint, then kept exact by SiteChrome;
+     in RootDocument.tsx before the first paint, then kept exact by SiteChrome;
      0 on phones' overlay scrollbars. Declared after left/right so it
      overrides the matching one. */
   inset-inline-end: var(--page-scrollbar-width, 0px);
@@ -412,7 +412,7 @@ a.care-phone {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* viewport-fit=cover (see layout.tsx) lets content draw under the status
+  /* viewport-fit=cover (see siteViewport.ts) lets content draw under the status
      bar/notch/Dynamic Island — on iPhones (most visibly as a Home Screen
      web app) the bar's top edge sits right under the clock and battery.
      The bar grows by that inset so the part below it keeps the full
@@ -779,6 +779,17 @@ html[dir="ltr"] .nav-bar-admin-badge {
   text-align: center;
   text-wrap: balance;
   color: var(--color-brown);
+}
+
+/* What and where, in small letters over the title's large ones. */
+.hero-eyebrow {
+  display: block;
+  margin-bottom: 0.9rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+  color: var(--color-gold-dark);
 }
 
 /* The gold words move to the next line together, never one of them alone. */
@@ -1823,6 +1834,17 @@ html.a11y-grayscale {
   }
 }
 
+/* Low phone screens: everything in the menu still fits without scrolling. */
+@media (max-width: 760px) and (max-height: 720px) {
+  .sidebar-nav {
+    gap: 0.9rem;
+  }
+
+  .sidebar-link {
+    min-height: 2.75rem;
+  }
+}
+
 /* ---------- Health declaration form ---------- */
 
 .health-form {
@@ -2378,7 +2400,7 @@ html.hd-success .nav-bar-side .home-button {
   }
 
   .service-bridal-brush {
-    inset-inline-end: 1.75rem;
+    inset-inline-start: 1.75rem;
     top: 50%;
     z-index: 1;
     display: block;
@@ -2819,7 +2841,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
 
   /* Soft golden light behind the glass cards: glass over a plain background
      would look like an ordinary pale card. One glow by each card's text and
-     one in each gap; the percentages follow the four equal rows. */
+     one in each gap; the percentages follow the five equal rows. */
   .services-grid::before {
     content: "";
     position: absolute;
@@ -2827,13 +2849,15 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
     inset: -3rem -1.5rem;
     pointer-events: none;
     background:
-      radial-gradient(30% 15rem at 24% 12%, rgb(var(--rgb-gold-bright) / 0.36), transparent 72%),
-      radial-gradient(26% 11rem at 44% 26%, rgb(var(--rgb-gold-light) / 0.6), transparent 72%),
-      radial-gradient(30% 15rem at 76% 36%, rgb(var(--rgb-gold-bright) / 0.34), transparent 72%),
-      radial-gradient(26% 11rem at 56% 50%, rgb(var(--rgb-gold-light) / 0.6), transparent 72%),
-      radial-gradient(30% 15rem at 24% 62%, rgb(var(--rgb-gold-bright) / 0.36), transparent 72%),
-      radial-gradient(26% 11rem at 44% 74%, rgb(var(--rgb-gold-light) / 0.6), transparent 72%),
-      radial-gradient(30% 15rem at 76% 87%, rgb(var(--rgb-gold-bright) / 0.34), transparent 72%);
+      radial-gradient(30% 15rem at 24% 9%, rgb(var(--rgb-gold-bright) / 0.36), transparent 72%),
+      radial-gradient(26% 11rem at 44% 20%, rgb(var(--rgb-gold-light) / 0.6), transparent 72%),
+      radial-gradient(30% 15rem at 76% 29%, rgb(var(--rgb-gold-bright) / 0.34), transparent 72%),
+      radial-gradient(26% 11rem at 56% 40%, rgb(var(--rgb-gold-light) / 0.6), transparent 72%),
+      radial-gradient(30% 15rem at 24% 50%, rgb(var(--rgb-gold-bright) / 0.36), transparent 72%),
+      radial-gradient(26% 11rem at 44% 60%, rgb(var(--rgb-gold-light) / 0.6), transparent 72%),
+      radial-gradient(30% 15rem at 76% 71%, rgb(var(--rgb-gold-bright) / 0.34), transparent 72%),
+      radial-gradient(26% 11rem at 56% 80%, rgb(var(--rgb-gold-light) / 0.6), transparent 72%),
+      radial-gradient(30% 15rem at 24% 91%, rgb(var(--rgb-gold-bright) / 0.36), transparent 72%);
   }
 
   html[dir="ltr"] .services-grid::before {
@@ -2987,7 +3011,7 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   }
 
   .service-golden-face {
-    inset-inline-start: 1.5rem;
+    inset-inline: auto 1.5rem;
     top: 50%;
     width: clamp(110px, 15vw, 195px);
     transform: translateY(-50%);
@@ -3442,6 +3466,80 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   color: rgb(var(--rgb-black) / 0.8);
 }
 
+/* Steps without numbers. */
+.pm-steps-plain .pm-step-title {
+  margin-top: 0;
+}
+
+.pm-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 2.75rem 0 0;
+}
+
+.pm-fact {
+  padding: 0.25rem 1.25rem;
+  text-align: center;
+}
+
+.pm-fact + .pm-fact {
+  border-inline-start: 1px solid rgb(var(--rgb-gold) / 0.35);
+}
+
+.pm-fact dt {
+  font-size: 0.95rem;
+  color: var(--color-gold-dark);
+}
+
+.pm-fact dd {
+  margin: 0.4rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.pm-suitability {
+  max-width: 42rem;
+  margin: 2.5rem auto 0;
+  line-height: 1.7;
+  text-align: center;
+  text-wrap: pretty;
+  color: rgb(var(--rgb-black) / 0.8);
+}
+
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 5rem 0;
+  text-align: center;
+}
+
+/* The clinic's address under a service page's button. */
+p.clinic-line {
+  margin: 1.1rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.clinic-line a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-brown);
+  text-decoration: none;
+}
+
+.clinic-line a:hover {
+  text-decoration: underline;
+}
+
+.clinic-line svg {
+  flex-shrink: 0;
+}
+
 .pm-more {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3563,6 +3661,25 @@ html.a11y-reduce-motion .service-magic-trail-mobile {
   .pm-step + .pm-step {
     border-inline-start: none;
     border-top: 1px solid rgb(var(--rgb-gold) / 0.35);
+  }
+
+  .pm-steps-plain .pm-step {
+    display: block;
+    text-align: center;
+  }
+
+  .pm-facts {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 1.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .pm-fact {
+    padding-inline: 0.75rem;
+  }
+
+  .pm-fact:nth-child(3) {
+    border-inline-start: none;
   }
 
   .pm-step-number {
@@ -3985,6 +4102,10 @@ html[dir="ltr"] .fw-face-drawing {
   text-wrap: balance;
 }
 
+.fw-care-text > p:first-child {
+  margin: 0;
+}
+
 @media (max-width: 1080px) {
   .fw-map-inner {
     --face-width: 52vw;
@@ -4332,6 +4453,10 @@ html[dir="ltr"] .fw-face-drawing {
   justify-content: center;
   gap: 0.85rem;
   margin-top: 1.25rem;
+}
+
+.before-after-more {
+  margin-top: 2rem;
 }
 
 .before-after-thumbnail-btn {
@@ -5248,8 +5373,8 @@ html[dir="rtl"] .reviews-grid-scroll {
 
 .footer-credit {
   display: block;
-  margin-top: 0.25rem;
-  font-size: 0.7rem;
+  margin-top: 0.6rem;
+  font-size: 0.75rem;
 }
 
 /* Phones: one centred column that closes the page. The name first, then where
@@ -5397,8 +5522,310 @@ html[dir="rtl"] .reviews-grid-scroll {
 
   /* Side padding: clear of the accessibility button in the corner. */
   .footer-copyright {
-    padding: 0.5rem 3.4rem 0;
+    padding: 1.5rem 3.4rem 0;
     text-wrap: balance;
+  }
+}
+
+/* ---------- Works page ---------- */
+
+.works-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.5rem 0 3rem;
+}
+
+.works-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.works-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  color: var(--color-brown);
+  line-height: 1;
+}
+
+.works-lead {
+  margin: 1.25rem 0 0;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: var(--color-gold-dark);
+}
+
+.works-add {
+  margin-top: 1.5rem;
+}
+
+.works-filter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.5rem;
+  margin-top: 2.25rem;
+}
+
+.works-filter-option {
+  min-height: 2.75rem;
+  padding: 0.25rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-black);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.works-filter-option:hover {
+  color: var(--color-gold-dark);
+}
+
+.works-filter-option[aria-pressed="true"] {
+  border-bottom-color: var(--color-gold);
+  color: var(--color-gold-dark);
+  font-weight: 600;
+}
+
+.works-filter-option:focus-visible,
+.works-photo:focus-visible,
+.works-delete:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+.works-spinner {
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 4rem auto;
+}
+
+.works-status {
+  margin: 4rem 0;
+  text-align: center;
+}
+
+.works-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.works-item {
+  position: relative;
+}
+
+.works-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 1rem;
+  background: var(--color-gold-light);
+  cursor: zoom-in;
+}
+
+.works-image {
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+@media (hover: hover) {
+  .works-photo:hover .works-image {
+    transform: scale(1.04);
+  }
+}
+
+.works-service {
+  margin: 0.7rem 0 0;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--color-brown);
+}
+
+.works-delete {
+  position: absolute;
+  top: 0.5rem;
+  inset-inline-end: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(var(--rgb-red) / 0.5);
+  border-radius: 50%;
+  background: rgb(var(--rgb-white) / 0.92);
+  color: var(--color-red);
+  cursor: pointer;
+}
+
+.works-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 4rem;
+}
+
+.works-contact .clinic-line {
+  margin: 0;
+}
+
+.works-upload-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.works-upload-previews img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+.works-upload-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* One photo over the whole screen. */
+.works-viewer {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(0.75rem, var(--safe-area-inset-top)) max(0.75rem, var(--safe-area-inset-right))
+    max(0.75rem, var(--safe-area-inset-bottom)) max(0.75rem, var(--safe-area-inset-left));
+  border: none;
+  background: var(--color-black);
+  color: var(--color-cream);
+}
+
+.works-viewer[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.works-viewer::backdrop {
+  background: none;
+}
+
+.works-viewer-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.works-viewer-image {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 0.5rem;
+}
+
+.works-viewer-spinner {
+  position: absolute;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.works-viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.works-viewer-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 10rem;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.works-viewer-count {
+  font-size: 0.85rem;
+  color: var(--color-gold-light);
+}
+
+.works-viewer-button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 1px solid rgb(var(--rgb-gold-light) / 0.5);
+  border-radius: 50%;
+  background: none;
+  color: var(--color-gold-light);
+  cursor: pointer;
+}
+
+.works-viewer-button:hover {
+  background: rgb(var(--rgb-gold-light) / 0.15);
+}
+
+.works-viewer-button:focus-visible {
+  outline: 2px solid var(--color-gold-bright);
+  outline-offset: 2px;
+}
+
+.works-viewer-button[aria-disabled="true"] {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.works-viewer-close {
+  align-self: flex-end;
+}
+
+html[dir="rtl"] .works-viewer-next svg,
+html[dir="ltr"] .works-viewer-previous svg {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 700px) {
+  .works-page {
+    padding-top: 1rem;
+  }
+
+  .works-filter {
+    gap: 0.1rem 1.1rem;
+    margin-top: 1.5rem;
+  }
+
+  .works-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .works-service {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
   }
 }
 

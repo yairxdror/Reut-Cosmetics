@@ -6,6 +6,9 @@ const isStaticExport = isGithubPagesBuild || isFirebaseHostingBuild;
 const basePath = isGithubPagesBuild ? "/Reut-Cosmetics" : "";
 
 const nextConfig: NextConfig = {
+  // The site has a root layout per language, so the page for a wrong address
+  // can't belong to either (see app/global-not-found.tsx).
+  experimental: { globalNotFound: true },
   ...(isStaticExport && {
     output: "export",
   }),

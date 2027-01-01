@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import Link from "next/link";
+import SiteLink from "@/components/SiteLink";
 import { submitHealthDeclaration } from "@/lib/api";
 import { isValidIsraeliId, isValidIsraeliPhone } from "@/lib/israeliValidation";
 import { useLanguage } from "@/context/LanguageContext";
@@ -396,7 +396,7 @@ export default function HealthDeclarationForm() {
             </li>
           ))}
         </ul>
-        <Link href="/privacy-policy" className="form-policy-link">{t("privacyPolicyLinkLabel")}</Link>
+        <SiteLink href="/privacy-policy" className="form-policy-link">{t("privacyPolicyLinkLabel")}</SiteLink>
 
         <label className="form-checkbox-row">
           <input

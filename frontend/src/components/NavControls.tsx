@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useSitePath } from "@/components/SiteLink";
 import { loadLanguage, useLanguage, type Language } from "@/context/LanguageContext";
 
 function GlobeIcon() {
@@ -112,10 +112,10 @@ export function LanguageButton() {
 }
 
 export function HomeButton() {
-  const router = useRouter();
+  const { goTo } = useSitePath();
   const { t } = useLanguage();
   return (
-    <button className="btn-glass-thin btn-icon-only home-button" onClick={() => router.push("/")} aria-label={t("ariaGoHome")}>
+    <button className="btn-glass-thin btn-icon-only home-button" onClick={() => goTo("/")} aria-label={t("ariaGoHome")}>
       <HomeIcon />
     </button>
   );

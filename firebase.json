@@ -50,7 +50,7 @@
       ],
       "rewrites": [
         {
-          "source": "/api/@(auth|content|faq|health|health-declarations|hosting-usage|reviews|visits){,/**}",
+          "source": "/api/@(auth|content|faq|health|health-declarations|hosting-usage|reviews|visits|works){,/**}",
           "run": {
             "serviceId": "reut-cosmetics-api",
             "region": "me-west1",

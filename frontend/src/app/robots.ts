@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 // Required for static export builds (GitHub Pages / Firebase Hosting).
 export const dynamic = "force-static";
@@ -12,6 +13,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin", "/login"],
       },
     ],
-    sitemap: "https://reutycosmetics.top/sitemap.xml",
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

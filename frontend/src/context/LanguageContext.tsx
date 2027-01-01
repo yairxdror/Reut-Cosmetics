@@ -13,7 +13,6 @@ import {
 import {
   LANGUAGE_COOKIE_NAME,
   LANGUAGE_RESTORING_CLASS,
-  PRERENDERED_LANGUAGE,
   readSavedLanguage,
   type Language,
 } from "@/lib/language";
@@ -28,8 +27,8 @@ type Strings = Record<TranslationKey, string>;
 type TextOverrides = Partial<Record<TranslationKey, { he: string; en: string }>>;
 type ImageOverrides = Partial<Record<EditableImageKey, string>>;
 
-// Pages are prerendered in Hebrew, so only the Hebrew text ships with the
-// app. Every other language is its own chunk, downloaded the first time it
+// Hebrew ships with every page. The pages under /en bring the English text with
+// them (see EnglishLanguageProvider); anywhere else it is its own chunk, downloaded the first time it
 // is needed and then kept by the browser like any /_next/static file (cached
 // for a year, see firebase.json), so a Hebrew visitor never downloads English.
 const dictionaries: Partial<Record<Language, Strings>> = { he };
@@ -38,6 +37,11 @@ const dictionaryLoaders: Record<Language, () => Promise<Strings>> = {
   en: async () => (await import("@/translations/en")).en,
 };
 const dictionaryRequests: Partial<Record<Language, Promise<Strings>>> = {};
+
+// For text that came with the page itself.
+export function registerDictionary(language: Language, strings: Strings) {
+  dictionaries[language] = strings;
+}
 
 // Downloads a language's text once (concurrent calls share the request). A
 // failed download is forgotten so the next call tries again.
@@ -93,31 +97,32 @@ function notifyLanguageListeners() {
   languageListeners.forEach((listener) => listener());
 }
 
-// The chosen language, once its text has arrived; until then the page stays
-// in the language it was prerendered in.
-function getLanguage(): Language {
-  const wanted = chosenLanguage ?? readSavedLanguage() ?? PRERENDERED_LANGUAGE;
-  return dictionaries[wanted] ? wanted : PRERENDERED_LANGUAGE;
-}
-
-function getRenderedLanguage(): Language {
-  return PRERENDERED_LANGUAGE;
+// The chosen language, once its text has arrived; until then, or when none was
+// chosen, the one the page was built in.
+function getLanguage(pageLanguage: Language): Language {
+  const wanted = chosenLanguage ?? readSavedLanguage() ?? pageLanguage;
+  return dictionaries[wanted] ? wanted : pageLanguage;
 }
 
 // A visitor who chose English before gets its text requested as soon as this
 // module runs, before hydration, so the page (hidden meanwhile by the inline
-// script in layout.tsx) turns English as early as possible.
+// script in RootDocument) turns English as early as possible.
 if (typeof document !== "undefined") {
   const savedLanguage = readSavedLanguage();
   if (savedLanguage) loadLanguage(savedLanguage).catch(() => {});
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  // Hydration renders the prerendered language (Hebrew) to match the HTML,
+// pageLanguage: the one the page was built in.
+export function LanguageProvider({ pageLanguage, children }: { pageLanguage: Language; children: ReactNode }) {
+  // Hydration renders the language the page was built in to match the HTML,
   // and React then re-renders with the saved choice once its text is here.
-  // This is how an English choice survives a reload; the inline script in
-  // layout.tsx hides the page until then, so the Hebrew never flashes.
-  const language = useSyncExternalStore(subscribeToLanguage, getLanguage, getRenderedLanguage);
+  // This is how a choice survives a reload; the inline script in RootDocument
+  // hides the page until then, so the other language never flashes.
+  const language = useSyncExternalStore(
+    subscribeToLanguage,
+    () => getLanguage(pageLanguage),
+    () => pageLanguage
+  );
   const [textOverrides, setTextOverrides] = useState<TextOverrides>({});
   const [imageOverrides, setImageOverrides] = useState<ImageOverrides>({});
   const [pageLastUpdated, setPageLastUpdated] = useState<Partial<Record<LegalPage, string>>>({});

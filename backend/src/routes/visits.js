@@ -4,7 +4,7 @@ import { listVisitDays, purgeVisitorCodes, recordVisit } from "../repositories/v
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { clientAddress, limitPerVisitor } from "../utils/clientAddress.js";
-import { forgetVisitOptOut, hasVisitOptOut, rememberVisitOptOut } from "../utils/visitOptOut.js";
+import { forgetVisitOptOut, hasVisitOptOut, rememberVisitOptOut } from "../utils/browserCookie.js";
 
 const router = Router();
 
@@ -27,8 +27,10 @@ const PAGE_KEYS = new Map([
   ["/care-instructions", "careInstructions"],
   ["/courses", "courses"],
   ["/permanent-makeup", "permanentMakeup"],
+  ["/eyebrow-design", "eyebrowDesign"],
   ["/bridal-makeup", "bridalMakeup"],
   ["/facial-waxing", "facialWaxing"],
+  ["/works", "works"],
   ["/privacy-policy", "privacyPolicy"],
   ["/terms", "terms"],
   ["/accessibility", "accessibility"],
@@ -87,10 +89,10 @@ const recordVisitLimiter = limitPerVisitor({
 
 // Always answers 204 with no body, counted or not: nothing to read back.
 router.post("/", recordVisitLimiter, asyncHandler(async (req, res) => {
-  // A browser left out of the count (see visitOptOut.js): renewed with each
+  // A browser left out of the count (see browserCookie.js): renewed with each
   // visit, so it never runs out while the browser keeps coming back.
   if (hasVisitOptOut(req)) {
-    rememberVisitOptOut(res);
+    rememberVisitOptOut(req, res);
     return res.status(204).end();
   }
   const userAgent = req.headers["user-agent"] || "";
@@ -109,7 +111,7 @@ function answerOptOut(res, optedOut) {
 }
 router.get("/opt-out", (req, res) => answerOptOut(res, hasVisitOptOut(req)));
 router.post("/opt-out", (req, res) => {
-  rememberVisitOptOut(res);
+  rememberVisitOptOut(req, res);
   answerOptOut(res, true);
 });
 router.delete("/opt-out", (req, res) => {

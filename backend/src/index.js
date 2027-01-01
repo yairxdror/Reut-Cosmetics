@@ -8,6 +8,7 @@ import authRouter from "./routes/auth.js";
 import reviewsRouter from "./routes/reviews.js";
 import contentRouter from "./routes/content.js";
 import faqRouter from "./routes/faq.js";
+import worksRouter from "./routes/works.js";
 import { guardInput } from "./middleware/guardInput.js";
 import { securityHeaders } from "./middleware/securityHeaders.js";
 import { limitPerVisitor } from "./utils/clientAddress.js";
@@ -32,9 +33,9 @@ app.use(cors({
     callback(null, !origin || CLIENT_ORIGINS.includes(origin));
   },
   // Lets the site, when served from another address than the API (local
-  // development), send and receive the visit counter's opt-out cookie
-  // (utils/visitOptOut.js). Nothing here signs in with cookies: the admin
-  // uses a bearer token.
+  // development), send and receive the owners' cookie (utils/browserCookie.js).
+  // No admin route accepts it: they need a bearer token, which the cookie can
+  // only be exchanged for at /api/auth/session.
   credentials: true,
 }));
 // Far above what browsing the site takes, even for several people behind one
@@ -57,6 +58,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/reviews", reviewsRouter);
 app.use("/api/content", contentRouter);
 app.use("/api/faq", faqRouter);
+app.use("/api/works", worksRouter);
 app.use("/api/visits", visitsRouter);
 app.use("/api/hosting-usage", hostingUsageRouter);
 

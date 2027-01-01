@@ -8,7 +8,7 @@ import { API_BASE_URL, UnauthorizedError } from "@/lib/api";
 // Set on a browser the admin has logged in from (see setAdminToken), and
 // kept after logging out or the login expiring. It only saves those page
 // views the request: the lasting marker is the cookie the server sets at
-// login and on the /no-count page (backend/src/utils/visitOptOut.js), which
+// login and on the /no-count page (backend/src/utils/browserCookie.js), which
 // an iPhone doesn't erase after a week without a visit the way it erases
 // this.
 const OPT_OUT_KEY = "excludeFromVisitCount";
@@ -60,7 +60,7 @@ export function recordVisit(path: string) {
 
 // The private /no-count page: leaves this browser out of the count for good
 // (true) or counts it again (false). The server remembers it in a cookie that
-// every visit renews, see backend/src/utils/visitOptOut.js. Resolves to the
+// every visit renews, see backend/src/utils/browserCookie.js. Resolves to the
 // state the server confirmed.
 export async function setVisitCountOptOut(optedOut: boolean): Promise<boolean> {
   const res = await fetch(`${API_BASE_URL}/api/visits/opt-out`, {

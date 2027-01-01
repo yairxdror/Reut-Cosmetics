@@ -3,6 +3,7 @@
 import serviceCard4 from "@/assets/images/service-card-4.webp";
 import { useLanguage } from "@/context/LanguageContext";
 import { WHATSAPP_URL } from "@/lib/contact";
+import ClinicLine from "@/components/ClinicLine";
 import Editable from "@/components/Editable";
 import EditableImage from "@/components/EditableImage";
 import { WhatsAppIcon } from "@/components/icons";
@@ -67,14 +68,17 @@ export default function FacialWaxing() {
           <EditableImage
             imageKey="fwPageImage"
             fallbackSrc={serviceCard4}
-            alt={t("fwPageTitle")}
+            alt={t("altFacialWaxing")}
             sizes="(max-width: 760px) 100vw, 50vw"
             className="fw-photo-image"
           />
         </div>
-        <p className="fw-care-text">
-          <Editable contentKey="fwCare">{t("fwCare")}</Editable>
-        </p>
+        <div className="fw-care-text">
+          <p>
+            <Editable contentKey="fwCare">{t("fwCare")}</Editable>
+          </p>
+          <ClinicLine />
+        </div>
       </section>
     </article>
   );

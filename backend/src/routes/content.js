@@ -1,18 +1,14 @@
 import { Router } from "express";
-import multer from "multer";
-import sharp from "sharp";
+import { receiveImage } from "../middleware/receiveImage.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { getContent, saveContent } from "../repositories/contentRepository.js";
 import { deleteImage, saveImage } from "../services/imageStorage.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { isAllowedImage } from "../utils/imageType.js";
+import { optimizeImage } from "../utils/optimizeImage.js";
 
 const router = Router();
 
 const MAX_TEXT_LENGTH = 2000;
-const MAX_UPLOAD_SIZE_BYTES = 15 * 1024 * 1024;
-const MAX_IMAGE_DIMENSION = 1920;
-const TARGET_IMAGE_SIZE_BYTES = 850 * 1024;
 
 // The three legal pages whose "last updated" date is server-computed rather
 // than admin-typed (see PUT /text/:key below) — every one of their editable
@@ -36,6 +32,7 @@ function getLegalPageForKey(key) {
 // rather than at compile time, since there's no package shared between the
 // two runtimes to enforce it automatically.
 const ALLOWED_TEXT_KEYS = [
+  "heroEyebrow",
   "heroTitleMain",
   "heroTitleLine2Prefix",
   "heroTitleHighlight",
@@ -57,6 +54,8 @@ const ALLOWED_TEXT_KEYS = [
   "service3Desc",
   "service4Title",
   "service4Desc",
+  "service5Title",
+  "service5Desc",
   "privateCoursesIntro",
   "pcCourse1Title",
   "pcCourse1Desc",
@@ -133,7 +132,6 @@ const ALLOWED_TEXT_KEYS = [
   "ppDataItem2",
   "ppDataItem3",
   "ppDataItem4",
-  "ppDataItem5",
   "ppDataItem6",
   "ppSensitiveTitle",
   "ppSensitiveIntro",
@@ -292,6 +290,23 @@ const ALLOWED_TEXT_KEYS = [
   "pmStep2Text",
   "pmStep3Title",
   "pmStep3Text",
+  "pmFactsTitle",
+  "pmFact1Title",
+  "pmFact1Text",
+  "pmFact2Title",
+  "pmFact2Text",
+  "pmFact3Title",
+  "pmFact3Text",
+  "pmFact4Title",
+  "pmFact4Text",
+  "pmMethodsTitle",
+  "pmMethod1Title",
+  "pmMethod1Text",
+  "pmMethod2Title",
+  "pmMethod2Text",
+  "pmMethod3Title",
+  "pmMethod3Text",
+  "pmSuitability",
   "bmPageTitle",
   "bmPageLead",
   "service2Detail",
@@ -308,6 +323,19 @@ const ALLOWED_TEXT_KEYS = [
   "fwAreaChin",
   "fwAreaCheeks",
   "fwCare",
+  "ebPageTitle",
+  "ebPageLead",
+  "ebDetail",
+  "ebOptionsTitle",
+  "ebOption1Title",
+  "ebOption1Text",
+  "ebOption2Title",
+  "ebOption2Text",
+  "ebOption3Title",
+  "ebOption3Text",
+  "worksTitle",
+  "worksLead",
+  "worksMoreLink",
   "beforeAfterTitle",
   "beforeAfterBeforeLabel",
   "beforeAfterAfterLabel",
@@ -322,9 +350,11 @@ const ALLOWED_IMAGE_KEYS = [
   "service2Image",
   "service3Image",
   "service4Image",
+  "service5Image",
   "pmPageImage",
   "bmPageImage",
   "fwPageImage",
+  "ebPageImage",
   "pcCourse1Image",
   "pcCourse2Image",
   "careTimelineImage",
@@ -337,54 +367,6 @@ const ALLOWED_IMAGE_KEYS = [
   "beforeAfterImageBefore4",
   "beforeAfterImageAfter4",
 ];
-
-const MIME_TO_EXT = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
-
-async function optimizeImage(buffer) {
-  const sizes = [MAX_IMAGE_DIMENSION, 1600, 1400];
-  const qualities = [84, 78, 72];
-  let optimized;
-
-  for (const size of sizes) {
-    for (const quality of qualities) {
-      optimized = await sharp(buffer, {
-        failOn: "error",
-        limitInputPixels: 40_000_000,
-      })
-        .rotate()
-        .resize({
-          width: size,
-          height: size,
-          fit: "inside",
-          withoutEnlargement: true,
-        })
-        .webp({ quality, effort: 4, smartSubsample: true })
-        .toBuffer();
-
-      if (optimized.length <= TARGET_IMAGE_SIZE_BYTES) {
-        return optimized;
-      }
-    }
-  }
-
-  return optimized;
-}
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  fileFilter: (req, file, cb) => {
-    if (!MIME_TO_EXT[file.mimetype]) {
-      cb(new Error("INVALID_FILE_TYPE"));
-      return;
-    }
-    cb(null, true);
-  },
-  limits: { fileSize: MAX_UPLOAD_SIZE_BYTES, files: 1, fields: 5 },
-});
 
 router.get("/", asyncHandler(async (req, res) => {
   res.json(await getContent());
@@ -437,30 +419,8 @@ router.put(
     }
     next();
   },
-  (req, res, next) => {
-    // Wrapping multer's callback form (rather than relying on a downstream
-    // 4-arg error handler) keeps its error handling scoped to just this
-    // route, instead of a global middleware that every other route's
-    // errors would also flow through.
-    upload.single("image")(req, res, (err) => {
-      if (!err) return next();
-      const message =
-        err.message === "INVALID_FILE_TYPE"
-          ? "Only JPEG, PNG or WebP images are allowed"
-          : err.code === "LIMIT_FILE_SIZE"
-            ? "Image must be under 15MB"
-            : "Upload failed";
-      res.status(400).json({ error: message });
-    });
-  },
+  receiveImage,
   asyncHandler(async (req, res) => {
-    if (!req.file) {
-      return res.status(400).json({ error: "No image file provided" });
-    }
-    if (!isAllowedImage(req.file.buffer)) {
-      return res.status(400).json({ error: "Only JPEG, PNG or WebP images are allowed" });
-    }
-
     const { key } = req.params;
     let optimized;
 

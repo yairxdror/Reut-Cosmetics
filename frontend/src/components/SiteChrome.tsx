@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { HomeButton, LanguageButton } from "./NavControls";
 import HamburgerButton from "./HamburgerButton";
 import Sidebar from "./Sidebar";
 import AccessibilityWidget from "./AccessibilityWidget";
+import { useSitePath } from "./SiteLink";
 import ServiceWorkerRegistration from "./ServiceWorkerRegistration";
 import VisitTracker from "./VisitTracker";
 import EditableImage from "@/components/EditableImage";
@@ -26,7 +27,7 @@ function getLink(target: EventTarget | null): Element | null {
 }
 
 export default function SiteChrome({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const { path: pathname, goTo } = useSitePath();
   const router = useRouter();
   const { t } = useLanguage();
   const isHome = pathname === "/";
@@ -47,14 +48,17 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
     setIsMenuOpen(false);
   }
 
-  // Start each newly opened page at the top. Not on the first load: the page
+  // Start each newly opened page at the top, or at the part of it the link
+  // names (/#location). Not on the first load: the page
   // already starts there, and a visitor who began scrolling before the app
   // finished loading (common on a slow connection) must not be sent back up.
   const scrolledPathnameRef = useRef(pathname);
   useEffect(() => {
     if (scrolledPathnameRef.current === pathname) return;
     scrolledPathnameRef.current = pathname;
-    scrollContainerRef.current?.scrollTo(0, 0);
+    const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView({ behavior: "instant" });
+    else scrollContainerRef.current?.scrollTo(0, 0);
   }, [pathname]);
 
   // Keep --page-scrollbar-width (which ends the nav bar before the page's
@@ -120,7 +124,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
           <button
             type="button"
             className="nav-bar-logo-link"
-            onClick={() => (isHome ? window.location.reload() : router.push("/"))}
+            onClick={() => (isHome ? window.location.reload() : goTo("/"))}
             aria-label={t("ariaGoHome")}
           >
             <span className="nav-bar-brand">

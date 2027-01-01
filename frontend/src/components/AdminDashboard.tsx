@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useAdmin } from "@/context/AdminContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { isAdminLoggedIn, getAdminToken } from "@/lib/adminAuth";
+import { clearAdminToken, isAdminLoggedIn, getAdminToken, refreshAdminSession } from "@/lib/adminAuth";
 import { fetchHealthDeclarations, UnauthorizedError, type HealthDeclarationSubmission } from "@/lib/api";
 import { QUESTIONS } from "@/components/HealthDeclarationForm";
 import Spinner from "@/components/Spinner";
@@ -72,6 +73,7 @@ export default function AdminDashboard() {
   const { t, language } = useLanguage();
   const locale = language === "he" ? "he-IL" : "en-US";
   const router = useRouter();
+  const { isAdmin } = useAdmin();
   const [submissions, setSubmissions] = useState<HealthDeclarationSubmission[]>([]);
   const [loadState, setLoadState] = useState<LoadState>("checking");
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
@@ -155,6 +157,7 @@ export default function AdminDashboard() {
         .catch((err) => {
           if (controller.signal.aborted) return;
           if (err instanceof UnauthorizedError) {
+            clearAdminToken();
             router.replace("/login");
           } else {
             setLoadState("error");
@@ -180,13 +183,18 @@ export default function AdminDashboard() {
   // that React's development-only mount → unmount → mount check cancels the
   // first attempt before it's ever sent (not just after), leaving exactly one
   // request; the cleanup also cancels an in-flight load on a real unmount.
+  // A login the browser has erased is first brought back from the server.
   useEffect(() => {
     let controller: AbortController | null = null;
-    const handle = setTimeout(() => {
+    let cancelled = false;
+    const handle = setTimeout(async () => {
+      if (!isAdminLoggedIn()) await refreshAdminSession();
+      if (cancelled) return;
       const token = getTokenOrRedirect();
       if (token) controller = fetchPage(token, "", 0, false);
     }, 0);
     return () => {
+      cancelled = true;
       clearTimeout(handle);
       controller?.abort();
     };
@@ -209,11 +217,18 @@ export default function AdminDashboard() {
     loadPage(committedSearch, submissions.length, true);
   }
 
+  // Logged out while the dashboard is open, here or in another tab: customers'
+  // details must not stay on the screen.
+  const loggedOut = hasLoadedOnce && !isAdmin;
+  useEffect(() => {
+    if (loggedOut) router.replace("/login");
+  }, [loggedOut, router]);
+
   // Only replace the whole page with a bare status message before anything
   // has ever loaded. Once the search box has mounted once, it needs to stay
   // mounted across later searches — otherwise every debounced re-fetch
   // unmounts and remounts the <input>, dropping focus after every keystroke.
-  if (!hasLoadedOnce && (loadState === "checking" || loadState === "loading")) {
+  if (loggedOut || (!hasLoadedOnce && (loadState === "checking" || loadState === "loading"))) {
     return (
       <div className="admin-status">
         <Spinner />

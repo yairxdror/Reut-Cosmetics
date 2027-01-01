@@ -281,6 +281,66 @@ export async function deleteFaq(token: string, id: number): Promise<void> {
   }
 }
 
+// A photo on the works page. The addresses are turned into full ones by
+// workImageUrl.
+export interface Work {
+  id: number;
+  service: string;
+  image: string;
+  smallImage: string;
+}
+
+// An uploaded photo has a full address on the live site and one on the server
+// ("/uploads/...") in local development; the photos the site started with are
+// its own files ("/works/...", see frontend/public).
+export function workImageUrl(address: string): string {
+  if (address.startsWith("/uploads/")) return `${API_BASE_URL}${address}`;
+  if (address.startsWith("/")) return `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${address}`;
+  return address;
+}
+
+export async function fetchWorks(): Promise<Work[]> {
+  const res = await fetch(`${API_BASE_URL}/api/works`);
+  if (!res.ok) {
+    throw new Error(`Failed to load works: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function createWork(token: string, service: string, file: File): Promise<Work> {
+  const formData = new FormData();
+  formData.append("service", service);
+  formData.append("image", file);
+
+  // No Content-Type header, as in uploadContentImage.
+  const res = await fetch(`${API_BASE_URL}/api/works`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: formData,
+  });
+  if (res.status === 401 || res.status === 403) {
+    throw new UnauthorizedError("Not authorized");
+  }
+  if (!res.ok) {
+    throw new Error(`Failed to add work: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function deleteWork(token: string, id: number): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/api/works/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 401 || res.status === 403) {
+    throw new UnauthorizedError("Not authorized");
+  }
+  // 404: already deleted, from another tab say.
+  if (!res.ok && res.status !== 404) {
+    throw new Error(`Failed to delete work: ${res.status}`);
+  }
+}
+
 export class InvalidCredentialsError extends Error {}
 
 export async function loginAdmin(email: string, password: string): Promise<{ token: string }> {
@@ -288,7 +348,7 @@ export async function loginAdmin(email: string, password: string): Promise<{ tok
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
-    // keeps the cookie the login sets so this browser's visits aren't counted
+    // keeps the cookies the login sets, see lib/adminAuth.ts
     credentials: "include",
   });
   if (res.status === 401) {

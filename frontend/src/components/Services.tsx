@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import SiteLink from "@/components/SiteLink";
 import serviceCard1 from "@/assets/images/service-card-1.webp";
 import serviceCard2 from "@/assets/images/service-card-2.webp";
 import serviceCard3 from "@/assets/images/service-card-3.webp";
 import serviceCard4 from "@/assets/images/service-card-4.webp";
+import eyebrowShaping from "@/assets/images/Eyebrow-shaping.webp";
 import goldenFaceLineArt from "@/assets/images/golden-face-line-art.webp";
 import luxuryMakeupBrush from "@/assets/images/luxury-makeup-brush.webp";
 import magicPathImage from "@/assets/images/magic-path.webp";
 import { useLanguage } from "@/context/LanguageContext";
-import { BrowPenIcon, GraduationCapIcon, LeafIcon, LipstickIcon } from "@/components/icons";
+import { BrowPenIcon, EyebrowIcon, GraduationCapIcon, LeafIcon, LipstickIcon } from "@/components/icons";
 import Editable from "@/components/Editable";
 import EditableImage from "@/components/EditableImage";
 import QueuedImage from "@/components/QueuedImage";
@@ -77,13 +78,14 @@ function GoldenFaceOutline() {
 // swapping it in once /api/content loads. A newer admin upload still takes
 // over via imageKey.
 const SERVICES = [
-  { badgeIcon: GraduationCapIcon, titleKey: "service3Title" as const, descKey: "service3Desc" as const, imageKey: "service3Image" as const, image: serviceCard3, href: "/courses" },
-  { badgeIcon: BrowPenIcon, titleKey: "service1Title" as const, descKey: "service1Desc" as const, imageKey: "service1Image" as const, image: serviceCard1, href: "/permanent-makeup" },
-  { badgeIcon: LipstickIcon, titleKey: "service2Title" as const, descKey: "service2Desc" as const, imageKey: "service2Image" as const, image: serviceCard2, href: "/bridal-makeup" },
-  { badgeIcon: LeafIcon, titleKey: "service4Title" as const, descKey: "service4Desc" as const, imageKey: "service4Image" as const, image: serviceCard4, href: "/facial-waxing" },
+  { badgeIcon: GraduationCapIcon, titleKey: "service3Title" as const, altKey: "altCourses" as const, descKey: "service3Desc" as const, imageKey: "service3Image" as const, image: serviceCard3, href: "/courses" },
+  { badgeIcon: BrowPenIcon, titleKey: "service1Title" as const, altKey: "altPermanentMakeup" as const, descKey: "service1Desc" as const, imageKey: "service1Image" as const, image: serviceCard1, href: "/permanent-makeup" },
+  { badgeIcon: EyebrowIcon, titleKey: "service5Title" as const, altKey: "altEyebrowCard" as const, descKey: "service5Desc" as const, imageKey: "service5Image" as const, image: eyebrowShaping, href: "/eyebrow-design" },
+  { badgeIcon: LipstickIcon, titleKey: "service2Title" as const, altKey: "altBridalMakeup" as const, descKey: "service2Desc" as const, imageKey: "service2Image" as const, image: serviceCard2, href: "/bridal-makeup" },
+  { badgeIcon: LeafIcon, titleKey: "service4Title" as const, altKey: "altFacialWaxing" as const, descKey: "service4Desc" as const, imageKey: "service4Image" as const, image: serviceCard4, href: "/facial-waxing" },
 ];
 
-// All four badge icons look the same size. The leaf fills less of its own
+// All the badge icons look the same size. The leaf fills less of its own
 // frame than the others, so its frame is larger, with a finer line to match.
 const BADGE_ICON = { size: 27 };
 const LEAF_BADGE_ICON = { size: 34, strokeWidth: 1.35 };
@@ -242,7 +244,7 @@ export default function Services() {
         </span>
       </h2>
       <div className="services-grid">
-        {SERVICES.map(({ badgeIcon: BadgeIcon, titleKey, descKey, imageKey, image, href }) => {
+        {SERVICES.map(({ badgeIcon: BadgeIcon, titleKey, altKey, descKey, imageKey, image, href }) => {
           const isPermanentMakeup = titleKey === "service1Title";
           const isBridalMakeup = titleKey === "service2Title";
           const isCourses = titleKey === "service3Title";
@@ -287,7 +289,7 @@ export default function Services() {
                 <EditableImage
                   imageKey={imageKey}
                   fallbackSrc={image}
-                  alt={t(titleKey)}
+                  alt={t(altKey)}
                   sizes="(max-width: 860px) 85vw, 540px"
                   className="service-image-photo"
                 />
@@ -302,11 +304,11 @@ export default function Services() {
                 <p className="service-card-desc">
                   <Editable contentKey={descKey}>{t(descKey)}</Editable>
                 </p>
-                <Link className="service-card-link" href={href}>
+                <SiteLink className="service-card-link" href={href}>
                   <Editable contentKey="detailsLink" interceptAncestorClick={false}>
                     {t("detailsLink")}
                   </Editable>
-                </Link>
+                </SiteLink>
               </div>
             </div>
           );

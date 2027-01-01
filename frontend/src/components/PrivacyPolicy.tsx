@@ -14,7 +14,6 @@ const DATA_ITEM_KEYS: EditableTextKey[] = [
   "ppDataItem2",
   "ppDataItem3",
   "ppDataItem4",
-  "ppDataItem5",
   "ppDataItem6",
 ];
 const SENSITIVE_ITEM_KEYS: EditableTextKey[] = [

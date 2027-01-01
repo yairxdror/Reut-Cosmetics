@@ -17,7 +17,7 @@ const TEXT: Record<Exclude<Status, "saving">, { title: TranslationKey; body: Tra
 // The private /no-count page. Opening it once leaves this browser out of the
 // visit counter for good, so the owners' own phones and computers aren't
 // counted without logging in on them: the server remembers it in a cookie
-// that every visit renews (backend/src/utils/visitOptOut.js). This page's
+// that every visit renews (backend/src/utils/browserCookie.js). This page's
 // own view isn't counted either, since it isn't one of the counted pages. A
 // button counts the browser again and back; a logged-in admin's browser is
 // never counted anyway, so it gets none.

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import SiteLink from "@/components/SiteLink";
 import { whatsappUrl } from "@/lib/contact";
 import { useLanguage } from "@/context/LanguageContext";
 import Editable from "@/components/Editable";
@@ -122,7 +122,7 @@ export default function TermsOfUse() {
         </h2>
         <p><Editable contentKey="touPayment8">{t("touPayment8")}</Editable></p>
         <p><Editable contentKey="touCoursesDetails">{t("touCoursesDetails")}</Editable></p>
-        <p><Link href="/courses"><Editable contentKey="touCoursesLink">{t("touCoursesLink")}</Editable></Link></p>
+        <p><SiteLink href="/courses"><Editable contentKey="touCoursesLink">{t("touCoursesLink")}</Editable></SiteLink></p>
       </section>
 
       <section className="form-section">
@@ -140,7 +140,7 @@ export default function TermsOfUse() {
         </h2>
         <p>
           <Editable contentKey="touPrivacyText">{t("touPrivacyText")}</Editable>{" "}
-          <Link href="/privacy-policy">{t("privacyPolicyLinkLabel")}</Link>
+          <SiteLink href="/privacy-policy">{t("privacyPolicyLinkLabel")}</SiteLink>
         </p>
       </section>
 

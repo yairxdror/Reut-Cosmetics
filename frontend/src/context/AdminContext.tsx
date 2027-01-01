@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { isAdminLoggedIn, ADMIN_AUTH_EVENT } from "@/lib/adminAuth";
+import { isAdminLoggedIn, refreshAdminSession, ADMIN_AUTH_EVENT } from "@/lib/adminAuth";
 
 interface AdminContextValue {
   isAdmin: boolean;
@@ -24,10 +24,22 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       // edit-mode UI active for what is now a plain visitor.
       if (!loggedIn) setIsEditMode(false);
     }
+    // Opening the site, or coming back to a tab left open, counts as a visit
+    // and starts the login's 90 days over.
+    function onVisible() {
+      if (document.visibilityState !== "visible") return;
+      checkAdmin();
+      void refreshAdminSession();
+    }
     checkAdmin();
+    onVisible();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", onVisible);
     window.addEventListener(ADMIN_AUTH_EVENT, checkAdmin);
     window.addEventListener("storage", checkAdmin);
     return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", onVisible);
       window.removeEventListener(ADMIN_AUTH_EVENT, checkAdmin);
       window.removeEventListener("storage", checkAdmin);
     };
