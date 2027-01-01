@@ -98,7 +98,7 @@ export default function LoginForm() {
               type="button"
               className="password-toggle"
               onClick={() => setIsPasswordVisible((prev) => !prev)}
-              aria-label={isPasswordVisible ? "Hide password" : "Show password"}
+              aria-label={t(isPasswordVisible ? "ariaHidePassword" : "ariaShowPassword")}
             >
               {isPasswordVisible ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
             </button>

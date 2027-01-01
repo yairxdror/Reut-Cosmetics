@@ -38,7 +38,14 @@ export default function Footer() {
           </Link>
         </div>
 
-        <a className="footer-col footer-location-link" href="#location">
+        {/* A Link, not a plain <a>: otherwise going to another page and back
+            leaves the wrong page on screen. A repeated tap doesn't scroll
+            by itself (the address is already #location), hence onClick. */}
+        <Link
+          className="footer-col footer-location-link"
+          href="#location"
+          onClick={() => document.getElementById("location")?.scrollIntoView()}
+        >
           <h3 className="footer-col-title">
             <Editable contentKey="locationTitle">{t("locationTitle")}</Editable>
             <LocationPinIcon size={16} />
@@ -46,7 +53,7 @@ export default function Footer() {
           <p className="footer-hours-line">
             <Editable contentKey="locationAddress">{t("locationAddress")}</Editable>
           </p>
-        </a>
+        </Link>
 
         <div className="footer-col footer-socials">
           <a className="footer-social-item" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
@@ -73,7 +80,7 @@ export default function Footer() {
               <Editable contentKey="whatsappDisplayNumber">{t("whatsappDisplayNumber")}</Editable>
             </span>
           </a>
-          <a className="footer-social-item" href={PHONE_TEL_URL} aria-label="Phone">
+          <a className="footer-social-item" href={PHONE_TEL_URL} aria-label={t("ariaPhone")}>
             <span className="footer-social-btn">
               <PhoneIcon size={16} />
             </span>

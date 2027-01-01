@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAdmin } from "@/context/AdminContext";
 import {
@@ -29,6 +37,27 @@ const MAX_TEXT_LENGTH = 500;
 const VISIBLE_REVIEW_ROWS_LIMIT = 6;
 const EDIT_WINDOW_MS = 15 * 60 * 1000;
 
+// Visitors see the section only once it has this many reviews: an empty or
+// nearly empty one works against the business. The admin always sees it, and
+// so does anyone who opens the home page with #reviews, the link the owner
+// sends customers for writing the first ones.
+const MIN_REVIEWS_TO_SHOW = 3;
+const REVIEWS_HASH = "#reviews";
+
+// Stays true for the rest of the visit, so moving on to another #link on the
+// page doesn't take the section away.
+let openedByLink = false;
+
+function getOpenedByLink() {
+  if (window.location.hash === REVIEWS_HASH) openedByLink = true;
+  return openedByLink;
+}
+
+function subscribeToHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
 function StarRating({ value, size = 16 }: { value: number; size?: number }) {
   return (
     <div className="review-stars" aria-hidden="true">
@@ -39,11 +68,19 @@ function StarRating({ value, size = 16 }: { value: number; size?: number }) {
   );
 }
 
-function StarRatingInput({ value, onChange }: { value: number; onChange: (rating: number) => void }) {
+function StarRatingInput({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (rating: number) => void;
+}) {
   const [hovered, setHovered] = useState(0);
 
   return (
-    <div className="review-stars-input" role="radiogroup" aria-label="Rating">
+    <div className="review-stars-input" role="radiogroup" aria-label={label}>
       {[1, 2, 3, 4, 5].map((star) => (
         <button
           key={star}
@@ -92,6 +129,13 @@ export default function Reviews() {
   // Fetched only as the visitor scrolls near the section, so a visit that
   // stays near the top never calls the server for them.
   const isNear = useIsNear(sectionRef);
+  const isOpenedByLink = useSyncExternalStore(subscribeToHash, getOpenedByLink, () => false);
+  const isShown = isAdmin || isOpenedByLink || reviews.length >= MIN_REVIEWS_TO_SHOW;
+
+  // The browser looked for #reviews before the section was on the page.
+  useEffect(() => {
+    if (isOpenedByLink && window.location.hash === REVIEWS_HASH) sectionRef.current?.scrollIntoView();
+  }, [isOpenedByLink]);
 
   useEffect(() => {
     const interval = setInterval(() => setNow(Date.now()), 15000);
@@ -303,8 +347,12 @@ export default function Reviews() {
     }
   }
 
+  // Nothing to see, but still in its place on the page: scrolling near it is
+  // what loads the reviews, and so finds out whether there are enough.
+  if (!isShown) return <section className="reviews-section reviews-section-hidden" ref={sectionRef} />;
+
   return (
-    <section className="reviews-section" ref={sectionRef}>
+    <section className="reviews-section" id="reviews" ref={sectionRef}>
       <div className="reviews-header-row">
         <TieredTitle contentKey="reviewsTitle" className="reviews-title" />
         <button type="button" className="btn btn-black" onClick={openCreateModal}>
@@ -312,6 +360,12 @@ export default function Reviews() {
         </button>
       </div>
 
+      {isAdmin && loadState === "loaded" && reviews.length < MIN_REVIEWS_TO_SHOW && (
+        <p className="reviews-admin-note">
+          {t("reviewsHiddenNote")}{" "}
+          <bdi>{`${window.location.origin}${window.location.pathname}${REVIEWS_HASH}`}</bdi>
+        </p>
+      )}
       {loadState === "loading" && <p className="reviews-status">…</p>}
       {loadState === "error" && <p className="reviews-status">{t("reviewsLoadError")}</p>}
       {moderationError && <p className="form-error reviews-status">{moderationError}</p>}
@@ -339,7 +393,7 @@ export default function Reviews() {
                       type="button"
                       className="review-edit-btn"
                       onClick={() => openEditModal(review)}
-                      aria-label="Edit review"
+                      aria-label={t("reviewEditFormTitle")}
                     >
                       <PencilIcon size={14} />
                     </button>
@@ -375,7 +429,7 @@ export default function Reviews() {
               <h2 className="text-gold" style={{ margin: 0 }}>
                 {editingReview ? t("reviewEditFormTitle") : t("reviewFormTitle")}
               </h2>
-              <button className="btn-glass-thin" onClick={() => setIsModalOpen(false)} aria-label="Close">
+              <button className="btn-glass-thin" onClick={() => setIsModalOpen(false)} aria-label={t("ariaClose")}>
                 ✕
               </button>
             </div>
@@ -406,7 +460,7 @@ export default function Reviews() {
                 <span className="form-label">
                   {t("reviewRatingLabel")} <span className="form-required">*</span>
                 </span>
-                <StarRatingInput value={rating} onChange={setRating} />
+                <StarRatingInput label={t("reviewRatingLabel")} value={rating} onChange={setRating} />
                 {errors.rating && <span className="form-error">{errors.rating}</span>}
               </div>
 
@@ -431,10 +485,11 @@ export default function Reviews() {
                   <div className="form-checkbox-row">
                     <input
                       type="checkbox"
+                      aria-labelledby="review-consent-text"
                       checked={publicationConsent}
                       onChange={(event) => setPublicationConsent(event.target.checked)}
                     />
-                    <span>
+                    <span id="review-consent-text">
                       <Editable contentKey="reviewPublishConsentText">{t("reviewPublishConsentText")}</Editable>{" "}
                       <span className="form-required">*</span>
                     </span>

@@ -62,6 +62,8 @@ interface LanguageContextValue {
   language: Language;
   setLanguage: (language: Language) => void;
   t: (key: TranslationKey) => string;
+  // The Hebrew text, whatever language the visitor reads.
+  getHebrewText: (key: TranslationKey) => string;
   // Both languages of an editable text, for the admin editor. Downloads the
   // English text first if this visitor hasn't needed it yet.
   loadTextPair: (key: EditableTextKey) => Promise<{ he: string; en: string }>;
@@ -177,6 +179,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       language,
       setLanguage,
       t: (key) => textOverrides[key]?.[language] ?? (dictionaries[language] ?? he)[key],
+      getHebrewText: (key) => textOverrides[key]?.he ?? he[key],
       loadTextPair: async (key) => textOverrides[key] ?? { he: he[key], en: (await loadLanguage("en"))[key] },
       getImageUrl: (key) => {
         const path = imageOverrides[key];

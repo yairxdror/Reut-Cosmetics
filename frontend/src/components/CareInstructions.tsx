@@ -84,9 +84,6 @@ export default function CareInstructions() {
           <Editable contentKey="careHealingTitle">{t("careHealingTitle")}</Editable>
         </h2>
         <p>
-          <Editable contentKey="careHealing1">{t("careHealing1")}</Editable>
-        </p>
-        <p>
           <Editable contentKey="careHealing2">{t("careHealing2")}</Editable>
         </p>
         <p>

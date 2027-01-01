@@ -22,7 +22,10 @@ export const metadata: Metadata = {
   // English name still leads, matching the logo/wordmark. This tag isn't
   // part of the page's visible design (browser tab + search results only),
   // so it doesn't need to visually match the logo.
-  title: "רעות קוסמטיקה | Reut Cosmetics",
+  // Every other page puts its own name first, in both languages for the same
+  // reason (and because the title is fixed at build time, before the visitor's
+  // language is known).
+  title: { default: "רעות קוסמטיקה | Reut Cosmetics", template: "%s | Reut Cosmetics" },
   description: "רעות קוסמטיקה (קוסמטיקס) - איפור קבוע, עיצוב גבות ואיפור כלות | Reut Cosmetics - permanent makeup, eyebrow design & bridal makeup",
   appleWebApp: {
     capable: true,
@@ -69,6 +72,29 @@ const restoreLanguageScript = `(function(){try{var m=document.cookie.match(/(?:^
 // (including 0 on a page too short to scroll). Overlay scrollbars measure 0.
 const scrollbarWidthScript = `(function(){try{var r=document.documentElement,d=document.createElement("div");d.style.cssText="position:absolute;top:-200px;width:100px;height:100px;overflow:scroll;visibility:hidden";r.appendChild(d);var w=d.offsetWidth-d.clientWidth;r.removeChild(d);if(w>0)r.style.setProperty("--page-scrollbar-width",w+"px")}catch(e){}})();`;
 
+// The browser inside Android apps (a link opened from Instagram, say)
+// multiplies every text by the phone's own text-size setting, and unlike in
+// Chrome no CSS can turn that off (see text-size-adjust in globals.css). So
+// measure it, and when there is any, divide every font size in the stylesheet
+// by it. The root's size is left alone (its rules are in %): rem also sets
+// the spacing, which the phone doesn't touch. Runs once the stylesheet is in,
+// before the first paint, and again after loading for any that came later.
+const fixedTextSizeScript = `(function(){try{
+var r=document.documentElement,d=document.createElement("div");
+d.style.cssText="position:absolute;visibility:hidden;font-size:100px";
+r.appendChild(d);var k=parseFloat(getComputedStyle(d).fontSize)/100;r.removeChild(d);
+if(!(k>0)||Math.abs(k-1)<0.01)return;
+var done=[];
+function fix(rules){for(var i=0;i<rules.length;i++){var x=rules[i],v=x.style&&x.style.fontSize;
+if(v&&/rem|px|vw/.test(v))x.style.setProperty("font-size","calc(("+v+") / "+k+")",x.style.getPropertyPriority("font-size"));
+if(x.cssRules)fix(x.cssRules)}}
+function run(){for(var i=0;i<document.styleSheets.length;i++){var s=document.styleSheets[i];if(done.indexOf(s)>=0)continue;
+try{fix(s.cssRules);done.push(s);
+if(done.length===1){s.insertRule("body{font-size:calc(1rem / "+k+")}",0);s.insertRule(":where(button,input,select,textarea){font-size:calc(13.333px / "+k+")}",0)}
+}catch(e){}}}
+run();document.addEventListener("DOMContentLoaded",run);window.addEventListener("load",run);
+}catch(e){}})();`;
+
 // Text/image selection and copying is blocked site-wide (see globals.css'
 // .no-select rules), but only on real production builds — a developer
 // running the site locally still needs to select and copy text.
@@ -87,6 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: restoreLanguageScript }} />
         <script dangerouslySetInnerHTML={{ __html: scrollbarWidthScript }} />
+        <script dangerouslySetInnerHTML={{ __html: fixedTextSizeScript }} />
       </head>
       <body className={gabriela.variable}>
         <LanguageProvider>

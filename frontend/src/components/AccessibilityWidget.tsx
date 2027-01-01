@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import Link from "next/link";
@@ -51,6 +52,9 @@ interface Layout {
   buttonHeight: number;
   viewportWidth: number;
   viewportHeight: number;
+  // How far below the bottom of the area fixed elements are placed in the
+  // screen really ends: 0, except in an iOS Home Screen web app.
+  bottomOverhang: number;
   // The highest the panel may reach when it doesn't fit below the nav bar:
   // just under the status bar/notch, covering the nav.
   screenTop: number;
@@ -61,14 +65,15 @@ interface PanelSize {
   height: number;
 }
 
-// Direction-independent: which of the three rail segments the button sits
-// on, and how far along it (0 to 1). Storing it this way — rather than raw
-// pixels — means it stays sensible when RTL/LTR swap which side has the
-// page's scrollbar, when the screen resizes or rotates, etc.
-interface RailPosition {
-  rail: "bottom" | "left" | "right";
-  fraction: number;
-}
+// Which of the three rail segments the button sits on, and where along it.
+// On the bottom: a fraction (0 to 1) of the width, so it stays sensible when
+// RTL/LTR swap the side of the page's scrollbar or the screen rotates. On a
+// side: the distance in pixels from the nearer end of that side, so a phone
+// browser's toolbars hiding or returning (which changes the height) doesn't
+// shift it.
+type RailPosition =
+  | { rail: "bottom"; fraction: number }
+  | { rail: "left" | "right"; from: "top" | "bottom"; offset: number };
 
 const DEFAULT_PREFS: A11yPrefs = {
   fontScale: "normal",
@@ -162,6 +167,9 @@ function measureLayout(button: HTMLElement | null): Layout {
     buttonHeight,
     viewportWidth: window.innerWidth,
     viewportHeight,
+    bottomOverhang: window.matchMedia("(display-mode: standalone)").matches
+      ? Math.max(0, viewportHeight - window.innerHeight)
+      : 0,
     screenTop: EDGE_MARGIN + getSafeAreaInset("top"),
   };
 }
@@ -171,17 +179,22 @@ function railToPixel(rail: RailPosition, bounds: Bounds): Position {
   if (rail.rail === "bottom") {
     return { x: minX + rail.fraction * (maxX - minX), y: maxY };
   }
-  const y = maxY - rail.fraction * (maxY - minY);
+  const y = Math.min(Math.max(rail.from === "top" ? minY + rail.offset : maxY - rail.offset, minY), maxY);
   return { x: rail.rail === "left" ? minX : maxX, y };
 }
 
 // Given a free (unclamped) candidate point, snap it to whichever of the
 // three rail segments (bottom edge, or straight up the left/right edge from
-// there) is closest, expressed as a direction-independent fraction.
+// there) is closest.
 function pixelToRail(x: number, y: number, bounds: Bounds): RailPosition {
   const { minX, maxX, minY, maxY } = bounds;
   const bottomX = Math.min(Math.max(x, minX), maxX);
   const sideY = Math.min(Math.max(y, minY), maxY);
+
+  const side = (rail: "left" | "right"): RailPosition =>
+    sideY - minY < maxY - sideY
+      ? { rail, from: "top", offset: sideY - minY }
+      : { rail, from: "bottom", offset: maxY - sideY };
 
   const options: { rail: RailPosition; point: Position }[] = [
     {
@@ -189,17 +202,37 @@ function pixelToRail(x: number, y: number, bounds: Bounds): RailPosition {
       point: { x: bottomX, y: maxY },
     },
     {
-      rail: { rail: "left", fraction: maxY > minY ? (maxY - sideY) / (maxY - minY) : 0 },
+      rail: side("left"),
       point: { x: minX, y: sideY },
     },
     {
-      rail: { rail: "right", fraction: maxY > minY ? (maxY - sideY) / (maxY - minY) : 0 },
+      rail: side("right"),
       point: { x: maxX, y: sideY },
     },
   ];
 
   const dist = (p: Position) => Math.hypot(x - p.x, y - p.y);
   return options.reduce((closest, opt) => (dist(opt.point) < dist(closest.point) ? opt : closest)).rail;
+}
+
+// Vertical placement for a fixed element whose top is `top`. Anything on the
+// lower part of the screen is tied to the bottom edge: while a phone
+// browser's toolbars slide in or out during a scroll, the browser itself
+// keeps bottom-anchored elements in place, whereas a `top` value would only be
+// corrected by a new measurement after the toolbars come to rest.
+function anchorVertically(
+  top: number,
+  height: number,
+  anchor: "top" | "bottom",
+  layout: Layout
+): CSSProperties {
+  return anchor === "top"
+    ? { top, bottom: "auto" }
+    : { top: "auto", bottom: layout.viewportHeight - top - height - layout.bottomOverhang };
+}
+
+function getAnchor(rail: RailPosition): "top" | "bottom" {
+  return rail.rail === "bottom" ? "bottom" : rail.from;
 }
 
 interface PanelOption {
@@ -214,7 +247,12 @@ interface PanelOption {
 // keeping clear of the nav bar, then (on short screens such as a phone in
 // landscape) letting it cover the nav. If no placement fits it whole, it
 // takes the one with the most room and scrolls inside.
-function placePanel(position: Position, layout: Layout, panel: PanelSize): CSSProperties {
+function placePanel(
+  position: Position,
+  layout: Layout,
+  panel: PanelSize,
+  anchor: "top" | "bottom"
+): CSSProperties {
   const { minX, minY, maxY, rightMargin } = layout.bounds;
   const { buttonWidth, buttonHeight, viewportWidth, screenTop } = layout;
   const buttonTop = position.y;
@@ -262,8 +300,9 @@ function placePanel(position: Position, layout: Layout, panel: PanelSize): CSSPr
     options.find((option) => option.room >= panel.height) ??
     options.reduce((best, option) => (option.room > best.room ? option : best));
   const room = Math.max(0, chosen.room);
-  const { left, top } = chosen.place(Math.min(panel.height, room));
-  return { left, top, right: "auto", bottom: "auto", maxHeight: room };
+  const height = Math.min(panel.height, room);
+  const { left, top } = chosen.place(height);
+  return { left, right: "auto", ...anchorVertically(top, height, anchor, layout), maxHeight: room };
 }
 
 export default function AccessibilityWidget() {
@@ -285,6 +324,9 @@ export default function AccessibilityWidget() {
   const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(
     null
   );
+  // Whether the last press dragged the button: the click the browser sends
+  // after a drag must not open the panel.
+  const wasDraggedRef = useRef(false);
 
   // Recomputed on every render from `rail` + the last measured layout, which
   // is re-measured after a resize, a direction change or a font-size change —
@@ -364,7 +406,10 @@ export default function AccessibilityWidget() {
       setIsOpen(false);
     }
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key !== "Escape") return;
+      // Keyboard users go back to the button instead of losing their place.
+      if (panelRef.current?.contains(document.activeElement)) buttonRef.current?.focus({ preventScroll: true });
+      setIsOpen(false);
     }
 
     document.addEventListener("mousedown", handleClickOutside);
@@ -417,11 +462,12 @@ export default function AccessibilityWidget() {
     prefs.underlineLinks === DEFAULT_PREFS.underlineLinks &&
     prefs.readableFont === DEFAULT_PREFS.readableFont &&
     prefs.grayscale === DEFAULT_PREFS.grayscale;
-  const isDefaultPosition = rail.rail === DEFAULT_RAIL.rail && rail.fraction === DEFAULT_RAIL.fraction;
+  const isDefaultPosition = rail.rail === "bottom" && rail.fraction === 1;
 
   function handlePointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
     const el = buttonRef.current;
     if (!el) return;
+    wasDraggedRef.current = false;
     const rect = el.getBoundingClientRect();
     dragRef.current = {
       startX: event.clientX,
@@ -441,6 +487,7 @@ export default function AccessibilityWidget() {
     if (!drag.moved && Math.abs(dx) < DRAG_THRESHOLD && Math.abs(dy) < DRAG_THRESHOLD) return;
     if (!drag.moved) setIsOpen(false);
     drag.moved = true;
+    wasDraggedRef.current = true;
 
     const fresh = measureLayout(buttonRef.current);
     setLayout(fresh);
@@ -448,27 +495,33 @@ export default function AccessibilityWidget() {
   }
 
   function handlePointerUp(event: ReactPointerEvent<HTMLButtonElement>) {
-    const drag = dragRef.current;
     const el = buttonRef.current;
     if (el?.hasPointerCapture(event.pointerId)) el.releasePointerCapture(event.pointerId);
-
-    if (!drag?.moved) {
-      setIsOpen((prev) => !prev);
-    }
     dragRef.current = null;
+  }
+
+  // A click, not pointerup, so Enter, Space and screen readers open it too.
+  // Those send a click with no press before it (detail 0).
+  function handleClick(event: ReactMouseEvent<HTMLButtonElement>) {
+    if (wasDraggedRef.current && event.detail !== 0) return;
+    setIsOpen((prev) => !prev);
   }
 
   // Clears the CSS fallback's right/bottom with their physical names, never
   // a logical one like inset-inline-start: in LTR that is the same property
   // as left, and whichever of the two was written last would win.
   function getButtonStyle(): CSSProperties | undefined {
-    if (!position) return undefined;
-    return { left: position.x, top: position.y, right: "auto", bottom: "auto" };
+    if (!position || !layout) return undefined;
+    return {
+      left: position.x,
+      right: "auto",
+      ...anchorVertically(position.y, layout.buttonHeight, getAnchor(rail), layout),
+    };
   }
 
   function getPanelStyle(): CSSProperties | undefined {
     if (!position || !layout) return undefined;
-    return placePanel(position, layout, panelSize ?? UNMEASURED_PANEL);
+    return placePanel(position, layout, panelSize ?? UNMEASURED_PANEL, getAnchor(rail));
   }
 
   return (
@@ -481,6 +534,7 @@ export default function AccessibilityWidget() {
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onClick={handleClick}
         aria-label={t("a11yToggleLabel")}
         aria-expanded={isOpen}
       >

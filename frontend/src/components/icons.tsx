@@ -131,12 +131,17 @@ export function ImageIcon(props: IconProps) {
   );
 }
 
-export function FeatherIcon(props: IconProps) {
+// A permanent makeup pen drawing an eyebrow.
+export function BrowPenIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M20.5 3.5c-5 0-13 4-16 12-1 2.5.5 6.5 3 5.5C15 17 19 9 20.5 3.5z" />
-      <path d="M15 8 6 17" />
-      <path d="M11 12 7.5 15.5" />
+      <path
+        d="M1.8 20.2C4.5 14.6 11.5 12.4 20.5 16.2 13.5 15.9 8.2 17.2 4 21.2c-1.1 1-2.8.2-2.2-1Z"
+        fill="currentColor"
+        strokeWidth="0.8"
+      />
+      <path d="m10.2 11.8 1.2-4.1 7.3-5.9a1.8 1.8 0 0 1 2.5.3 1.8 1.8 0 0 1-.3 2.5l-7.2 5.9Z" />
+      <path d="m16.2 3.9 2.2 2.7" />
     </Icon>
   );
 }

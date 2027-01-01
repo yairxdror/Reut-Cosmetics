@@ -1,16 +1,34 @@
 import { API_BASE_URL, UnauthorizedError } from "@/lib/api";
 
 // See backend/src/services/hostingUsage.js.
+export type HostingUnit = "count" | "seconds" | "milliseconds" | "bytes" | "gibSeconds" | "share";
+
 export interface HostingUsageItem {
   id: string;
-  unit: "count" | "seconds" | "bytes";
-  // Over the last 30 days, or what is stored right now.
-  used: number;
-  free: number;
+  unit: HostingUnit;
+  // Over the last 30 days, or what is stored right now. Null when the server
+  // couldn't read it.
+  used: number | null;
+  // Null where Google gives nothing for free.
+  free: number | null;
   // What the free quota renews with; null for a stored size.
   per: "month" | "day" | null;
   // With a daily quota: the most used on a single day.
   busiestDay?: number;
+}
+
+export interface HostingPerformanceItem {
+  id: string;
+  unit: HostingUnit;
+  // Null when nothing was measured.
+  value: number | null;
+}
+
+export interface HostingHealthItem {
+  id: string;
+  // An ISO date. Null when it couldn't be read, or, if late, when there is none.
+  at: string | null;
+  late: boolean;
 }
 
 export interface HostingMonthCost {
@@ -20,7 +38,11 @@ export interface HostingMonthCost {
 }
 
 export interface HostingUsage {
-  items: HostingUsageItem[];
+  // When the numbers were read, as an ISO date.
+  updatedAt: string;
+  health: HostingHealthItem[];
+  groups: { id: string; items: HostingUsageItem[] }[];
+  performance: HostingPerformanceItem[];
   currency: string;
   costs: { current: HostingMonthCost; previous: HostingMonthCost };
 }

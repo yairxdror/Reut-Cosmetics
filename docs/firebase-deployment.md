@@ -92,9 +92,15 @@ Set a Cloud Run maximum instance limit and Firebase/Google Cloud budget controls
 - Deploy the server before the site when both change: a new page may send fields only the new server knows.
 - Every async route handler goes through `asyncHandler`, and request fields are checked for type and length before use.
 
-## Server and storage window (admin)
+## Server and storage tab (admin)
 
-The admin dashboard's "שרת ואחסון" button shows the last 30 days of Google Cloud usage beside the free quotas, and a calculated cost for this month and the previous one (`GET /api/hosting-usage`, `backend/src/services/hostingUsage.js`). The Cloud Run service account needs `monitoring.timeSeries.list` and `artifactregistry.repositories.get`; its Editor role includes both. The quotas, prices and the service's size (1 CPU, 512 MiB) are constants in that file: update them if Google's price list or the service changes. It is not an invoice. Billed amounts would need a Cloud Billing export to BigQuery, which only the billing account's owner can turn on. Locally the endpoint answers 503.
+The admin dashboard's "שרת ואחסון" tab (`/admin?tab=hosting`) shows the last 30 days of Google Cloud usage beside the free quotas (server, database, site and files), the server's performance, and a calculated total cost for this month and the previous one (`GET /api/hosting-usage`, `backend/src/services/hostingUsage.js`). Nothing is cached: every opening of the tab reads the numbers from Google again. Months and days are in Pacific time, as Google bills them.
+
+The tab also shows each row's share of its free quota (red from 80%), the last database backup (red after two days without one; needs `roles/datastore.backupsViewer`, otherwise "לא זמין") and when the newest server image was uploaded.
+
+The Cloud Run service account (`reut-api-server`) needs `roles/monitoring.viewer`, `artifactregistry.repositories.get` and access to the app Storage bucket. Two rows need a read-only role each and say "לא זמין" without it: builds (`roles/cloudbuild.builds.viewer`) and secrets in use (`roles/run.viewer`; only their number is read).
+
+The quotas, prices and the service's size (1 CPU, 512 MiB) are constants in that file: update them if Google's price list or the service changes. It is not an invoice, and server image storage is priced by today's size, because Google keeps no usable history of it. Billed amounts would need a Cloud Billing export to BigQuery, which only the billing account's owner can turn on. Locally the endpoint answers 503.
 
 ## Automatic cleanup of old deploys
 

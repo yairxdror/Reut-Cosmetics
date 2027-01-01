@@ -40,6 +40,9 @@ const PHONE_INVALID_CHARS = /[^\d\s-]/g;
 interface Question {
   id: string;
   textKey: EditableTextKey;
+  // Added after declarations were already collected: one without an answer to
+  // it was filled in before the question existed.
+  addedLater?: boolean;
 }
 
 export const QUESTIONS: Question[] = [
@@ -47,6 +50,7 @@ export const QUESTIONS: Question[] = [
   { id: "skinConditionAtSite", textKey: "hdQ2" },
   { id: "slowHealing", textKey: "hdQ3" },
   { id: "pregnant", textKey: "hdQ4" },
+  { id: "breastfeeding", textKey: "hdQBreastfeeding", addedLater: true },
   { id: "regularMedication", textKey: "hdQ5" },
   { id: "underInfluence", textKey: "hdQ6" },
   { id: "g6pdDeficiency", textKey: "hdQ7" },
@@ -153,9 +157,10 @@ export default function HealthDeclarationForm() {
         const firstInvalid = formElement.querySelector<HTMLElement>('[aria-invalid="true"]');
         if (!firstInvalid) return;
         firstInvalid.focus({ preventScroll: true });
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-          document.documentElement.classList.contains("a11y-reduce-motion");
-        firstInvalid.scrollIntoView({ block: "center", behavior: reduceMotion ? "instant" : "smooth" });
+        // Not smooth: on a phone the keyboard opens for the focused field and
+        // cancels a smooth scroll, leaving the visitor at the submit button
+        // with no error in sight.
+        firstInvalid.scrollIntoView({ block: "center", behavior: "instant" });
       });
       return;
     }
@@ -284,7 +289,8 @@ export default function HealthDeclarationForm() {
         {QUESTIONS.map((q, index) => (
           <div className="form-question" key={q.id}>
             <p id={`question-${q.id}`} className="form-question-text">
-              {index + 1}. <Editable contentKey={q.textKey}>{t(q.textKey)}</Editable>{" "}
+              {index + 1}. <Editable contentKey={q.textKey}>{t(q.textKey)}</Editable>
+              {"\u00a0"}
               <span className="form-required">*</span>
             </p>
             <div
@@ -390,7 +396,7 @@ export default function HealthDeclarationForm() {
             </li>
           ))}
         </ul>
-        <Link href="/privacy-policy">{t("privacyPolicyLinkLabel")}</Link>
+        <Link href="/privacy-policy" className="form-policy-link">{t("privacyPolicyLinkLabel")}</Link>
 
         <label className="form-checkbox-row">
           <input

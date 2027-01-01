@@ -4,17 +4,10 @@ import { whatsappUrl } from "@/lib/contact";
 import { useLanguage } from "@/context/LanguageContext";
 import Editable from "@/components/Editable";
 import type { EditableTextKey } from "@/lib/editableContent";
-import { formatLegalDate } from "@/lib/legalDate";
+import { formatLegalDate, newerDate } from "@/lib/legalDate";
 
-// When the policy's default text in the code last changed. The page shows
-// whichever is newer: this, or the date the server records when an admin
-// edits the policy (see backend/src/routes/content.js's pageLastUpdated
-// logic) — a change in the code is an update to the policy too.
-const CODE_LAST_UPDATED = "2026-12-10T00:00:00.000Z";
-
-function newerDate(serverDate: string | undefined, codeDate: string) {
-  return serverDate && new Date(serverDate) > new Date(codeDate) ? serverDate : codeDate;
-}
+// When this page's default text in the code last changed (see newerDate).
+const CODE_LAST_UPDATED = "2027-01-01T00:00:00.000Z";
 
 const DATA_ITEM_KEYS: EditableTextKey[] = [
   "ppDataItem1",

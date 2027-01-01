@@ -5,6 +5,7 @@ import VisitCountOptOut from "@/components/VisitCountOptOut";
 // VisitCountOptOut): not linked from the site, not in the sitemap, and kept
 // out of search results.
 export const metadata: Metadata = {
+  title: "מונה הכניסות · Visit Counter",
   robots: { index: false, follow: false },
 };
 

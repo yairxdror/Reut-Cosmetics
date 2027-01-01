@@ -60,6 +60,9 @@ const YES_NO_QUESTION_IDS = [
   "roaccutane",
   "hormoneTherapy",
 ];
+// Asked by the current form, but a page opened before the question was added
+// doesn't send it: that declaration is still accepted, without an answer.
+const LATER_QUESTION_IDS = ["breastfeeding"];
 
 function encryptPayload(payload) {
   const iv = crypto.randomBytes(12);
@@ -192,7 +195,12 @@ router.post("/", submitLimiter, allSubmissionsLimiter, asyncHandler(async (req, 
     return res.status(400).json({ error: "All health questions must be answered" });
   }
 
-  const missingDetails = YES_NO_QUESTION_IDS.filter((id) =>
+  if (LATER_QUESTION_IDS.some((id) => ![undefined, "yes", "no"].includes(answers[id]))) {
+    return res.status(400).json({ error: "Invalid answer" });
+  }
+  const questionIds = [...YES_NO_QUESTION_IDS, ...LATER_QUESTION_IDS.filter((id) => answers[id] !== undefined)];
+
+  const missingDetails = questionIds.filter((id) =>
     answers[id] === "yes" && (typeof details?.[id] !== "string" || !details[id].trim())
   );
   if (missingDetails.length > 0) {
@@ -200,9 +208,9 @@ router.post("/", submitLimiter, allSubmissionsLimiter, asyncHandler(async (req, 
   }
 
   // Only the form's own questions are kept, whatever else the request holds.
-  const knownAnswers = Object.fromEntries(YES_NO_QUESTION_IDS.map((id) => [id, answers[id]]));
+  const knownAnswers = Object.fromEntries(questionIds.map((id) => [id, answers[id]]));
   const knownDetails = Object.fromEntries(
-    YES_NO_QUESTION_IDS.filter((id) => typeof details?.[id] === "string").map((id) => [id, details[id]])
+    questionIds.filter((id) => typeof details?.[id] === "string").map((id) => [id, details[id]])
   );
   if (Object.values(knownDetails).some((detail) => detail.length > MAX_DETAIL_LENGTH)) {
     return res.status(400).json({ error: `Details must be under ${MAX_DETAIL_LENGTH} characters` });
@@ -236,7 +244,7 @@ router.post("/", submitLimiter, allSubmissionsLimiter, asyncHandler(async (req, 
     agreementAccepted,
     privacyConsentAccepted,
     privacyConsentAt: submittedAt,
-    privacyNoticeVersion: "2026-09-02",
+    privacyNoticeVersion: "2027-01-01",
   });
 
   const record = {

@@ -41,8 +41,10 @@ const FEATURES = [
 ];
 
 export default function Home() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { isAdmin } = useAdmin();
+  const ctaCore = t("whatsappCtaCore");
+  const ctaSuffix = t("whatsappCtaSuffix");
   const ctaRef = useRef<HTMLAnchorElement>(null);
   const heroBadgeGlintRef = useRef<HTMLSpanElement>(null);
 
@@ -64,6 +66,7 @@ export default function Home() {
     const cta = ctaEl;
 
     const SHRINK_START = 0.65;
+    const DOCK_GAP = 12;
     let dockScrollTop = 1;
 
     function update() {
@@ -71,17 +74,31 @@ export default function Home() {
       if (!effectEnabled) {
         cta.classList.remove("is-docked");
         cta.style.setProperty("--wa-shrink", "0");
+        cta.style.setProperty("--wa-approach", "0");
         return;
       }
 
       const progress = Math.min(Math.max(scrollContainer.scrollTop / dockScrollTop, 0), 1);
-      const mobileShrink =
-        window.innerWidth <= 560
-          ? Math.min(Math.max((progress - SHRINK_START) / (1 - SHRINK_START), 0), 1)
-          : 0;
+      const approach = Math.min(Math.max((progress - SHRINK_START) / (1 - SHRINK_START), 0), 1);
+      const mobileShrink = window.innerWidth <= 560 ? approach : 0;
 
       cta.classList.toggle("is-docked", scrollContainer.scrollTop >= dockScrollTop);
       cta.style.setProperty("--wa-shrink", String(mobileShrink));
+      cta.style.setProperty("--wa-approach", String(approach));
+    }
+
+    // How far the button must move sideways, on its way up, to dock between
+    // the logo and the nav buttons: in a narrow desktop window its own column
+    // reaches the logo. Phones fit by shrinking the button instead.
+    function getDockShift(center: number) {
+      const logoRect = navBar.querySelector<HTMLElement>(".nav-bar-logo-link")?.getBoundingClientRect();
+      const sideRect = navBar.querySelector<HTMLElement>(".nav-bar-side")?.getBoundingClientRect();
+      if (window.innerWidth <= 860 || !logoRect || !sideRect) return 0;
+      const [first, second] = logoRect.left < sideRect.left ? [logoRect, sideRect] : [sideRect, logoRect];
+      const halfWidth = cta.offsetWidth / 2;
+      const min = first.right + DOCK_GAP + halfWidth;
+      const max = second.left - DOCK_GAP - halfWidth;
+      return (min > max ? (min + max) / 2 : Math.min(Math.max(center, min), max)) - center;
     }
 
     function measure() {
@@ -98,7 +115,9 @@ export default function Home() {
       dockScrollTop = Math.max(anchorDocumentCenter - dockTop, 1);
 
       cta.style.setProperty("--wa-dock-top", `${dockTop}px`);
-      cta.style.setProperty("--wa-dock-left", `${anchorRect.left + anchorRect.width / 2}px`);
+      const dockLeft = anchorRect.left + anchorRect.width / 2;
+      cta.style.setProperty("--wa-dock-left", `${dockLeft}px`);
+      cta.style.setProperty("--wa-dock-shift", `${getDockShift(dockLeft)}px`);
 
       const suffixEl = cta.querySelector<HTMLElement>(".hero-whatsapp-cta-label-suffix");
       if (suffixEl) cta.style.setProperty("--wa-suffix-width", `${suffixEl.scrollWidth}px`);
@@ -126,6 +145,9 @@ export default function Home() {
     });
     resizeObserver.observe(navBar);
     resizeObserver.observe(anchor);
+    // The hero's own size changes when anything above the button does (a text
+    // that wraps differently, the photo), which moves the point it docks at.
+    resizeObserver.observe(anchor.closest<HTMLElement>(".hero-banner") ?? anchor);
 
     return () => {
       scrollContainer.removeEventListener("scroll", update);
@@ -134,8 +156,34 @@ export default function Home() {
       cancelAnimationFrame(resizeFrame);
       cta.classList.remove("is-docked");
       cta.style.removeProperty("--wa-shrink");
+      cta.style.removeProperty("--wa-approach");
     };
-  }, [isAdmin]);
+    // The label's texts and the language change the button's width and place,
+    // so they need a new measurement.
+  }, [isAdmin, language, ctaCore, ctaSuffix]);
+
+  // iPhones let the page be pulled past its ends, uncovering the plain page
+  // background. While an end is on screen, <html> says so, and the background
+  // takes that end's colour (see globals.css).
+  useEffect(() => {
+    const root = document.documentElement;
+    const ends = [
+      { element: document.querySelector(".hero-wave-top"), className: "home-at-top" },
+      { element: document.querySelector(".footer-copyright"), className: "home-at-bottom" },
+    ];
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const end = ends.find(({ element }) => element === entry.target);
+        if (end) root.classList.toggle(end.className, entry.isIntersecting);
+      }
+    });
+    for (const { element } of ends) if (element) observer.observe(element);
+
+    return () => {
+      observer.disconnect();
+      for (const { className } of ends) root.classList.remove(className);
+    };
+  }, []);
 
   useEffect(() => {
     const glint = heroBadgeGlintRef.current!;
@@ -196,10 +244,10 @@ export default function Home() {
       <WhatsAppIcon size={18} />
       <span className="hero-whatsapp-cta-label">
         <span className="hero-whatsapp-cta-label-core">
-          <Editable contentKey="whatsappCtaCore">{t("whatsappCtaCore")}</Editable>
+          <Editable contentKey="whatsappCtaCore">{ctaCore}</Editable>
         </span>{" "}
         <span className="hero-whatsapp-cta-label-suffix">
-          <Editable contentKey="whatsappCtaSuffix">{t("whatsappCtaSuffix")}</Editable>
+          <Editable contentKey="whatsappCtaSuffix">{ctaSuffix}</Editable>
         </span>
       </span>
     </a>
@@ -208,8 +256,6 @@ export default function Home() {
   return (
     <>
       <section className="hero-banner">
-        <div className="hero-wave-top" aria-hidden="true" />
-
         <div className="hero-image-col">
           <div className="hero-image-placeholder-full">
             <EditableImage
@@ -238,6 +284,9 @@ export default function Home() {
           </div>
         </div>
 
+        {/* After the photo, so it lies over it without a z-index (see globals.css). */}
+        <div className="hero-wave-top" aria-hidden="true" />
+
         <div className="hero-content">
           <h1>
             <Editable contentKey="heroTitleMain">{t("heroTitleMain")}</Editable>
@@ -260,26 +309,28 @@ export default function Home() {
 
           <div className="hero-cta-row">{whatsappCta}</div>
 
-          <div className="hero-features">
-            {FEATURES.map(({ icon: FeatureIcon, key }) => (
-              <div className="hero-feature" key={key}>
-                <FeatureIcon size={26} />
-                <span>
-                  <Editable contentKey={key}>{t(key)}</Editable>
-                </span>
-              </div>
-            ))}
+          <div className="hero-features-wrap">
+            <div className="hero-features">
+              {FEATURES.map(({ icon: FeatureIcon, key }) => (
+                <div className="hero-feature" key={key}>
+                  <FeatureIcon size={26} />
+                  <span>
+                    <Editable contentKey={key}>{t(key)}</Editable>
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
         <div className="hero-wave" aria-hidden="true" />
       </section>
 
-      <Services />
       <BeforeAfter />
-      <Location />
+      <Services />
       <Reviews />
       <Contact />
+      <Location />
       <Footer />
     </>
   );

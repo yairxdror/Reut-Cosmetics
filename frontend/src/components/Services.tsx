@@ -10,7 +10,7 @@ import goldenFaceLineArt from "@/assets/images/golden-face-line-art.webp";
 import luxuryMakeupBrush from "@/assets/images/luxury-makeup-brush.webp";
 import magicPathImage from "@/assets/images/magic-path.webp";
 import { useLanguage } from "@/context/LanguageContext";
-import { FeatherIcon, GraduationCapIcon, LeafIcon, LipstickIcon } from "@/components/icons";
+import { BrowPenIcon, GraduationCapIcon, LeafIcon, LipstickIcon } from "@/components/icons";
 import Editable from "@/components/Editable";
 import EditableImage from "@/components/EditableImage";
 import QueuedImage from "@/components/QueuedImage";
@@ -31,6 +31,21 @@ function PermanentMakeupMagicTrail() {
         alt=""
         fill
         sizes="(max-width: 860px) 500px, 0px"
+      />
+    </div>
+  );
+}
+
+// Desktop only: the trail's tail, which passes under the card's glass.
+function PermanentMakeupMagicTrailUnder() {
+  return (
+    <div className="service-magic-trail service-magic-trail-under" aria-hidden="true">
+      <QueuedImage
+        className="service-magic-trail-desktop"
+        src={magicPathImage}
+        alt=""
+        fill
+        sizes="(max-width: 860px) 0px, 1100px"
       />
     </div>
   );
@@ -63,10 +78,22 @@ function GoldenFaceOutline() {
 // over via imageKey.
 const SERVICES = [
   { badgeIcon: GraduationCapIcon, titleKey: "service3Title" as const, descKey: "service3Desc" as const, imageKey: "service3Image" as const, image: serviceCard3, href: "/courses" },
-  { badgeIcon: FeatherIcon, titleKey: "service1Title" as const, descKey: "service1Desc" as const, imageKey: "service1Image" as const, image: serviceCard1, href: "/permanent-makeup" },
+  { badgeIcon: BrowPenIcon, titleKey: "service1Title" as const, descKey: "service1Desc" as const, imageKey: "service1Image" as const, image: serviceCard1, href: "/permanent-makeup" },
   { badgeIcon: LipstickIcon, titleKey: "service2Title" as const, descKey: "service2Desc" as const, imageKey: "service2Image" as const, image: serviceCard2, href: "/bridal-makeup" },
   { badgeIcon: LeafIcon, titleKey: "service4Title" as const, descKey: "service4Desc" as const, imageKey: "service4Image" as const, image: serviceCard4, href: "/facial-waxing" },
 ];
+
+// All four badge icons look the same size. The leaf fills less of its own
+// frame than the others, so its frame is larger, with a finer line to match.
+const BADGE_ICON = { size: 27 };
+const LEAF_BADGE_ICON = { size: 34, strokeWidth: 1.35 };
+
+// How far the bridal card's brush turns for each pixel scrolled, its angle
+// when the card is in the middle of the screen (upright), and how far it may
+// lean from there: lying any flatter, it would reach the text.
+const BRUSH_DEGREES_PER_PIXEL = 0.07;
+const BRUSH_MIDDLE_ANGLE = 25;
+const BRUSH_MAX_TURN = 30;
 
 export default function Services() {
   const { t } = useLanguage();
@@ -90,7 +117,13 @@ export default function Services() {
       const reduceMotion =
         reducedMotionQuery.matches || document.documentElement.classList.contains("a11y-reduce-motion");
       const scrollTop = reduceMotion ? 0 : scrollElement!.scrollTop;
-      bridalCard!.style.setProperty("--bridal-brush-angle", `${scrollTop * 0.02}deg`);
+      // The brush turns with the card's own way across the screen, so it always
+      // has the same, upright pose when the card is in the middle.
+      const cardBounds = bridalCard!.getBoundingClientRect();
+      const pastMiddle = window.innerHeight / 2 - (cardBounds.top + cardBounds.height / 2);
+      const brushTurn = Math.max(-BRUSH_MAX_TURN, Math.min(BRUSH_MAX_TURN, pastMiddle * BRUSH_DEGREES_PER_PIXEL));
+      const brushAngle = reduceMotion ? 0 : BRUSH_MIDDLE_ANGLE + brushTurn;
+      bridalCard!.style.setProperty("--bridal-brush-angle", `${brushAngle}deg`);
       const faceShinePosition = reduceMotion ? 50 : 66 - ((scrollTop * 0.0066) % 33);
       facialWaxCard!.style.setProperty("--face-shine-position", `${faceShinePosition}%`);
     }
@@ -238,7 +271,12 @@ export default function Services() {
               className={cardClassName}
               key={titleKey}
             >
-              {isPermanentMakeup && <PermanentMakeupMagicTrail />}
+              {isPermanentMakeup && (
+                <>
+                  <PermanentMakeupMagicTrailUnder />
+                  <PermanentMakeupMagicTrail />
+                </>
+              )}
               {isFacialWax && <GoldenFaceOutline />}
               {isBridalMakeup && (
                 <span className="service-bridal-brush" aria-hidden="true">
@@ -250,24 +288,26 @@ export default function Services() {
                   imageKey={imageKey}
                   fallbackSrc={image}
                   alt={t(titleKey)}
-                  sizes="(max-width: 860px) 85vw, 420px"
+                  sizes="(max-width: 860px) 85vw, 540px"
                   className="service-image-photo"
                 />
                 <div className="service-badge">
-                  <BadgeIcon size={isBridalMakeup ? 21 : 18} />
+                  <BadgeIcon {...(isFacialWax ? LEAF_BADGE_ICON : BADGE_ICON)} />
                 </div>
               </div>
-              <h3 className="service-card-title">
-                <Editable contentKey={titleKey}>{t(titleKey)}</Editable>
-              </h3>
-              <p className="service-card-desc">
-                <Editable contentKey={descKey}>{t(descKey)}</Editable>
-              </p>
-              <Link className="service-card-link" href={href}>
-                <Editable contentKey="detailsLink" interceptAncestorClick={false}>
-                  {t("detailsLink")}
-                </Editable>
-              </Link>
+              <div className="service-card-body">
+                <h3 className="service-card-title">
+                  <Editable contentKey={titleKey}>{t(titleKey)}</Editable>
+                </h3>
+                <p className="service-card-desc">
+                  <Editable contentKey={descKey}>{t(descKey)}</Editable>
+                </p>
+                <Link className="service-card-link" href={href}>
+                  <Editable contentKey="detailsLink" interceptAncestorClick={false}>
+                    {t("detailsLink")}
+                  </Editable>
+                </Link>
+              </div>
             </div>
           );
         })}

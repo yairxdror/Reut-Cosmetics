@@ -4,17 +4,16 @@ import { useLanguage } from "@/context/LanguageContext";
 import Editable from "@/components/Editable";
 import type { EditableTextKey } from "@/lib/editableContent";
 import { whatsappUrl } from "@/lib/contact";
-import { formatLegalDate } from "@/lib/legalDate";
+import { formatLegalDate, newerDate } from "@/lib/legalDate";
 
 const MEASURE_KEYS: EditableTextKey[] = ["asMeasure1", "asMeasure2", "asMeasure3", "asMeasure4", "asMeasure5"];
 
-// Shown until the first admin edit ever sets a server-computed date (see
-// backend/src/routes/content.js's pageLastUpdated logic).
-const FALLBACK_LAST_UPDATED = "2026-09-16T00:00:00.000Z";
+// When this page's default text in the code last changed (see newerDate).
+const CODE_LAST_UPDATED = "2027-01-01T00:00:00.000Z";
 
 export default function AccessibilityStatement() {
   const { t, getPageLastUpdated } = useLanguage();
-  const lastUpdated = getPageLastUpdated("accessibility") ?? FALLBACK_LAST_UPDATED;
+  const lastUpdated = newerDate(getPageLastUpdated("accessibility"), CODE_LAST_UPDATED);
 
   return (
     <div className="care-instructions">

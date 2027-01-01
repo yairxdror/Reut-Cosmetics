@@ -12,7 +12,7 @@ import {
   BookOpenIcon,
   ClipboardIcon,
   CloseIcon,
-  FeatherIcon,
+  BrowPenIcon,
   GraduationCapIcon,
   LeafIcon,
   LipstickIcon,
@@ -26,7 +26,7 @@ type NavItem = { href: string; key: TranslationKey; icon: ComponentType<{ size?:
 // Same order and icons as the service cards on the home page.
 const SERVICE_ITEMS: NavItem[] = [
   { href: "/courses", key: "privateCourses", icon: GraduationCapIcon },
-  { href: "/permanent-makeup", key: "service1Title", icon: FeatherIcon },
+  { href: "/permanent-makeup", key: "service1Title", icon: BrowPenIcon },
   { href: "/bridal-makeup", key: "service2Title", icon: LipstickIcon },
   { href: "/facial-waxing", key: "service4Title", icon: LeafIcon },
 ];
@@ -137,7 +137,7 @@ export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose:
             type="button"
             className="btn-glass-thin btn-icon-only"
             onClick={onClose}
-            aria-label="Close menu"
+            aria-label={t("ariaCloseMenu")}
           >
             <CloseIcon size={18} />
           </button>

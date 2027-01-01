@@ -8,8 +8,11 @@ import TieredTitle from "@/components/TieredTitle";
 import { useIsNear } from "@/lib/nearViewport";
 
 export default function Location() {
-  const { t } = useLanguage();
+  const { t, getHebrewText } = useLanguage();
   const address = t("locationAddress");
+  // What the map and Waze look up. Always the Hebrew address: Google places
+  // the English spelling of the street in another neighbourhood.
+  const mapAddress = getHebrewText("locationAddress");
   const sectionRef = useRef<HTMLElement>(null);
   // The map (a heavy Google embed) loads only as the visitor scrolls near it.
   const loadMap = useIsNear(sectionRef);
@@ -19,12 +22,12 @@ export default function Location() {
   // updates these links too instead of leaving them pointed at whatever
   // address was hardcoded at build time.
   const mapsEmbedSrc = useMemo(
-    () => `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`,
-    [address]
+    () => `https://www.google.com/maps?q=${encodeURIComponent(mapAddress)}&output=embed`,
+    [mapAddress]
   );
   const wazeUrl = useMemo(
-    () => `https://waze.com/ul?q=${encodeURIComponent(address)}&navigate=yes`,
-    [address]
+    () => `https://waze.com/ul?q=${encodeURIComponent(mapAddress)}&navigate=yes`,
+    [mapAddress]
   );
 
   return (

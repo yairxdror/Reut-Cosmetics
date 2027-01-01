@@ -15,7 +15,7 @@ const MAX_NAME_LENGTH = 60;
 const MIN_TEXT_LENGTH = 3;
 const MAX_TEXT_LENGTH = 500;
 const EDIT_WINDOW_MS = 15 * 60 * 1000;
-const PRIVACY_NOTICE_VERSION = "2026-09-02";
+const PRIVACY_NOTICE_VERSION = "2027-01-01";
 
 function toPublicReview(review) {
   const { editToken, publicationConsentAt, privacyNoticeVersion, ...publicFields } = review;

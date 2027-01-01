@@ -49,7 +49,7 @@ const LANGUAGE_OPTIONS: { code: Language; label: string }[] = [
 ];
 
 export function LanguageButton() {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -84,7 +84,7 @@ export function LanguageButton() {
           if (!isOpen) LANGUAGE_OPTIONS.forEach((option) => loadLanguage(option.code).catch(() => {}));
           setIsOpen((prev) => !prev);
         }}
-        aria-label="Choose language"
+        aria-label={t("ariaChooseLanguage")}
         aria-expanded={isOpen}
       >
         <GlobeIcon />
@@ -113,8 +113,9 @@ export function LanguageButton() {
 
 export function HomeButton() {
   const router = useRouter();
+  const { t } = useLanguage();
   return (
-    <button className="btn-glass-thin btn-icon-only home-button" onClick={() => router.push("/")} aria-label="Go home">
+    <button className="btn-glass-thin btn-icon-only home-button" onClick={() => router.push("/")} aria-label={t("ariaGoHome")}>
       <HomeIcon />
     </button>
   );

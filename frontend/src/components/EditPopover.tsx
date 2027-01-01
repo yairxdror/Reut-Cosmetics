@@ -2,6 +2,7 @@
 
 import { useEffect, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useLanguage } from "@/context/LanguageContext";
 
 // Popovers can nest — opening one from inside an already-open popover
 // opens a second instance while the first is still mounted. All instances
@@ -20,6 +21,8 @@ export default function EditPopover({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
+
   useEffect(() => {
     openStack.push(onClose);
 
@@ -64,7 +67,7 @@ export default function EditPopover({
           <h2 className="text-gold" style={{ margin: 0 }}>
             {title}
           </h2>
-          <button type="button" className="btn-glass-thin" onClick={onClose} aria-label="Close">
+          <button type="button" className="btn-glass-thin" onClick={onClose} aria-label={t("ariaClose")}>
             ✕
           </button>
         </div>

@@ -5,11 +5,10 @@ import { whatsappUrl } from "@/lib/contact";
 import { useLanguage } from "@/context/LanguageContext";
 import Editable from "@/components/Editable";
 import type { EditableTextKey } from "@/lib/editableContent";
-import { formatLegalDate } from "@/lib/legalDate";
+import { formatLegalDate, newerDate } from "@/lib/legalDate";
 
-// Shown until the first admin edit ever sets a server-computed date (see
-// backend/src/routes/content.js's pageLastUpdated logic).
-const FALLBACK_LAST_UPDATED = "2026-09-17T17:46:17.482Z";
+// When this page's default text in the code last changed (see newerDate).
+const CODE_LAST_UPDATED = "2027-01-01T00:00:00.000Z";
 
 const PAYMENT_TERM_KEYS: EditableTextKey[] = [
   "touPayment1",
@@ -20,7 +19,7 @@ const PAYMENT_TERM_KEYS: EditableTextKey[] = [
 
 export default function TermsOfUse() {
   const { t, getPageLastUpdated } = useLanguage();
-  const lastUpdated = getPageLastUpdated("terms") ?? FALLBACK_LAST_UPDATED;
+  const lastUpdated = newerDate(getPageLastUpdated("terms"), CODE_LAST_UPDATED);
 
   return (
     <div className="care-instructions">

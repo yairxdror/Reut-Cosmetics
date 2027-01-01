@@ -20,9 +20,8 @@ const READ_MORE = [
   { href: "/care-instructions", key: "careInstructions", icon: BookOpenIcon },
 ] as const;
 
-// The permanent makeup page. The title, short text and photo are the same
-// ones the home page's service card uses (see Services), so an admin edit in
-// either place shows in both.
+// The permanent makeup page. Its title, short text and photo start out the same
+// as the home page's service card (see Services), but each is edited on its own.
 export default function PermanentMakeup() {
   const { t } = useLanguage();
 
@@ -30,17 +29,17 @@ export default function PermanentMakeup() {
     <article className="pm-page">
       <section className="pm-hero">
         <div className="pm-hero-head">
-          <TieredTitle as="h1" contentKey="service1Title" className="pm-title" />
+          <TieredTitle as="h1" contentKey="pmPageTitle" className="pm-title" />
           <p className="pm-lead">
-            <Editable contentKey="service1Desc">{t("service1Desc")}</Editable>
+            <Editable contentKey="pmPageLead">{t("pmPageLead")}</Editable>
           </p>
         </div>
         <div className="pm-photo-frame">
           <div className="pm-photo">
             <EditableImage
-              imageKey="service1Image"
+              imageKey="pmPageImage"
               fallbackSrc={serviceCard1}
-              alt={t("service1Title")}
+              alt={t("pmPageTitle")}
               sizes="(max-width: 860px) 270px, 420px"
               className="pm-photo-image"
               // The largest thing on screen when the page opens, so it

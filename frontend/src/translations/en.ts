@@ -48,6 +48,16 @@ export const en: Record<TranslationKey, string> = {
   pcCourse2Desc:
     "Providing professional tools for designing and sculpting natural, customized eyebrows, from theory to practical practice.",
 
+  // Names of buttons that show only an icon, for screen readers.
+  ariaOpenMenu: "Open menu",
+  ariaCloseMenu: "Close menu",
+  ariaClose: "Close",
+  ariaGoHome: "Go to home page",
+  ariaChooseLanguage: "Choose language",
+  ariaPhone: "Phone",
+  ariaShowPassword: "Show password",
+  ariaHidePassword: "Hide password",
+
   menu: "Menu",
   menuInfoTitle: "Useful Information",
   menuPrivacy: "Privacy\nPolicy",
@@ -100,6 +110,7 @@ export const en: Record<TranslationKey, string> = {
   adminAnswerYes: "Yes",
   adminAnswerNo: "No",
   adminAnswerMissing: "⚠ Not answered",
+  adminAnswerNotAsked: "Not asked",
   adminDetailLabel: "Details",
   adminConsentsTitle: "Customer confirmations",
   adminConsentChecked: "✓ Checked",
@@ -161,7 +172,42 @@ export const en: Record<TranslationKey, string> = {
   adminHostingMegabytes: "MB",
   adminHostingHours: "hours",
   adminHostingMinutes: "min",
-  adminHostingCostTitle: "Calculated cost",
+  adminHostingGroupServer: "Server",
+  adminHostingGroupDatabase: "Database",
+  adminHostingGroupSite: "Site and files",
+  adminHostingServerMemory: "Server memory over time",
+  adminHostingServerTraffic: "Traffic from the server",
+  adminHostingBuilds: "Building server versions",
+  adminHostingLogs: "Server logs",
+  adminHostingSecrets: "Stored secrets in use",
+  adminHostingDatabaseWrites: "Database writes",
+  adminHostingDatabaseDeletes: "Database deletes",
+  adminHostingDatabaseStorage: "Data size",
+  adminHostingDatabaseBackups: "Backups",
+  adminHostingUploadedFiles: "Uploaded images and files",
+  adminHostingFileDownloads: "Downloads from file storage",
+  adminHostingPerformance: "Server performance",
+  adminHostingLast30: "In the last 30 days",
+  adminHostingTypicalResponse: "Typical response time",
+  adminHostingSlowResponse: "Response time, slowest 5%",
+  adminHostingStartup: "Start after a rest",
+  adminHostingPeakMemory: "Peak memory use",
+  adminHostingPeakCpu: "Peak processor use",
+  adminHostingFailedRequests: "Server errors",
+  adminHostingRejectedRequests: "Rejected requests",
+  adminHostingNoFree: "None",
+  adminHostingNotAvailable: "Not available",
+  adminHostingUpdatedAt: "Loaded:",
+  adminHostingSeconds: "seconds",
+  adminHostingGigabyteSeconds: "GB-seconds",
+  adminHostingHealth: "Site health",
+  adminHostingLastBackup: "Last database backup",
+  adminHostingServerUpdate: "Last server update",
+  adminHostingNoBackup: "No backup",
+  adminHostingBackupLate: "More than two days ago",
+  adminHostingLessThan: "Less than ",
+  adminHostingOfQuota: "of the quota",
+  adminHostingCostTitle: "Total cost: server, database and storage",
   adminHostingCurrentMonth: "This month so far",
   adminHostingPreviousMonth: "Last month",
   adminHostingCostNote: "Worked out from the usage and Google's price list, before VAT. The amount actually charged is on",
@@ -189,16 +235,12 @@ export const en: Record<TranslationKey, string> = {
   developedBy: "Developed by Codedly",
 
   consultationNamePlaceholder: "Full Name",
-  consultationPhonePlaceholder: "Phone",
   consultationServicePlaceholder: "Service Area",
   consultationSubmit: "Send Details",
   consultationNameRequired: "Name is required",
   consultationNameTooShort: "Name must be at least 2 letters",
-  consultationPhoneRequired: "Phone is required",
-  consultationPhoneInvalid: "Invalid phone number",
   consultationServiceRequired: "Please select a service area",
   consultationWhatsappMessage: "Hi, I'm",
-  consultationWhatsappPhoneLabel: "Phone",
   consultationWhatsappClosingWithService: "I'd love to get more details about",
 
   reviewsTitle: "Recommendations",
@@ -229,6 +271,7 @@ export const en: Record<TranslationKey, string> = {
   reviewDeleteError: "The review cannot be deleted right now.",
   reviewRateLimited: "Too many reviews submitted from this device. Please try again in a few minutes.",
   reviewsEmpty: "No reviews yet. Be the first to write one!",
+  reviewsHiddenNote: "Only you see this note: visitors see this section once it has at least 3 reviews. A link to send to customers who want to write one:",
   reviewsLoadError: "Unable to load reviews right now.",
 
   // ---------- Care instructions page ----------
@@ -264,7 +307,6 @@ export const en: Record<TranslationKey, string> = {
   careRule8:
     "Avoid exposing the brow area to the sun to prevent the color from fading quickly. Sunscreen may be applied to the area only from the tenth day after treatment, to avoid applying it to skin that has not yet healed.",
   careHealingTitle: "The Healing Process",
-  careHealing1: "Important to know:",
   careHealing2: "On the day of treatment, the brows look defined and precise.",
   careHealing3:
     "Starting tomorrow, the brows may darken significantly. Do not be alarmed, this is a natural part of the healing and scab-forming process.",
@@ -281,21 +323,21 @@ export const en: Record<TranslationKey, string> = {
   // ---------- Privacy policy page ----------
   ppGeneralTitle: "General",
   ppGeneralText:
-    "Reut Cosmetics respects your privacy. This policy is a notice about the collection of personal information: it explains what is collected, whether providing it is mandatory, the purposes of use, potential recipients, retention periods, and your rights. Browsing the site alone is not consent to processing that is not necessary for its operation; where consent is required, it is requested expressly at the point of collection.",
+    "Reut Cosmetics respects your privacy. This policy is a notice about the collection of personal information: it explains what is collected, whether providing it is mandatory, the purposes of use, potential recipients, retention periods, and your rights. Browsing the site alone is not consent to processing that is not necessary for its operation. Where consent is required, it is requested expressly at the point of collection.",
   ppControllerTitle: "Data Controller and Contact Details",
   ppControllerText:
-    "The data controller is Reut Yaakobi, operator of Reut Cosmetics, with a business address in Jerusalem.\nFor privacy-related inquiries, you may contact:",
+    "The data controller is Reut Yakobi, operator of Reut Cosmetics, at 34 Moshe Rachmilevitz Street, Jerusalem.\nFor privacy-related inquiries, you may contact:",
   ppDataCollectedTitle: "Information We Collect",
   ppDataItem1:
-    "Reviews: name, rating, and review text. Providing them is optional; without them, a review cannot be published. After express approval, the details are displayed publicly on the site's reviews page.",
+    "Reviews: name, rating, review text, and publication date. Providing them is optional. Without them, a review cannot be published. After express approval, the details and publication date are visible to the public in the reviews section of the home page. The section is shown once it has at least three reviews, or when opened through a direct link to it.",
   ppDataItem2:
-    "Health declaration: full name, ID number, phone number, and health-questionnaire answers. Providing this information depends on your choice and consent; without it, we cannot assess treatment suitability and safety or provide a treatment that requires such an assessment.",
+    "Health declaration: full name, ID number, phone number, and health-questionnaire answers. Providing this information depends on your choice and consent. Without it, we cannot assess treatment suitability and safety or provide a treatment that requires such an assessment.",
   ppDataItem3:
-    'A "Contact Us" inquiry: name, phone number, and requested service area. Providing them is optional; without a name and phone number, a prepared WhatsApp message cannot be created. The information is not stored on the site servers and is sent to WhatsApp only after your action.',
+    'A "Contact Us" inquiry: name and requested service area. Providing them is optional. Without a name and service area, a prepared WhatsApp message cannot be created. The information is not stored on the site servers and is sent to WhatsApp only after your action. Sending the message also reveals to us the phone number it was sent from.',
   ppDataItem4:
-    "Information on your device: language preference is stored in a cookie for one year; accessibility preferences, a temporary review-edit token, and an administrator login token are stored in browser local storage as needed. A browser an administrator has signed in from, or one the site owners have marked, also stores a flag and a technical cookie that keep its visits out of the site statistics.",
+    "Information on your device: language preference is stored in a cookie for one year. Accessibility preferences, a temporary review-edit token, and an administrator login token are stored in browser local storage as needed. A browser an administrator has signed in from, or one the site owners have marked, also stores a flag and a technical cookie that keep its visits out of the site statistics.",
   ppDataItem5:
-    "Administrator login: an email address and password are sent to the server solely for authentication. The password is not stored in the database as plain text; a time-limited login token is stored in the browser.",
+    "Administrator login: an email address and password are sent to the server solely for authentication. The password is not stored in the database as plain text. A time-limited login token is stored in the browser.",
   ppDataItem6:
     "Technical and security data: hosting infrastructure may record IP address, request time, browser or device type, error data, and security events for operation, security, abuse prevention, and troubleshooting.",
   ppSensitiveTitle: "Specially Sensitive Information — Health Declaration",
@@ -309,28 +351,28 @@ export const en: Record<TranslationKey, string> = {
   ppSensitiveItem4: "Form submissions are rate-limited to prevent abuse of the system.",
   ppUsageTitle: "How We Use the Information",
   ppUsageText:
-    "We use the information solely for the purpose for which it was collected: assessing suitability and safety before treatment, responding to inquiries, coordinating service, and displaying customer reviews. We do not sell, rent, or share your personal information with third parties for marketing purposes.",
+    "We use the information solely for the purposes for which it was collected: assessing suitability and safety before treatment, documenting the consents you gave, responding to inquiries, coordinating service, displaying customer reviews, securing the site and preventing abuse, and general anonymous statistics about visits to the site. We do not sell, rent, or share your personal information with third parties for marketing purposes.",
   ppSharingTitle: "Sharing With Third Parties",
   ppSharingText:
-    "To operate and secure the site, we use Google/Firebase services, including Hosting, Cloud Run, Firestore, and Cloud Storage, which may process information for us as infrastructure providers. Contact inquiries are transferred to WhatsApp/Meta only after you choose to send them. An embedded Google Maps map loads on the home page, and a Waze link opens only when clicked. These providers may process information outside Israel according to their infrastructure and service settings. Information may also be disclosed to a competent authority where required by law. We do not sell personal information or disclose it to third parties for their advertising purposes.",
+    "To operate and secure the site, we use Google/Firebase services, including Hosting, Cloud Run, Firestore, and Cloud Storage, which may process information for us as infrastructure providers. Contact inquiries are transferred to WhatsApp/Meta only after you choose to send them. An embedded Google Maps map loads when you scroll near the location section of the home page. Links to Waze, Instagram, and Facebook open only when clicked, and use of those services is subject to their own privacy policies. These providers may process information outside Israel according to their infrastructure and service settings. Information may also be disclosed to a competent authority where required by law. We do not sell personal information or disclose it to third parties for their advertising purposes.",
   ppRetentionTitle: "Retention and Deletion",
   ppRetentionText:
-    "Health declarations are retained for up to seven years from submission. Reviews are retained while displayed or needed to manage the service, unless removal is requested and no legal duty requires retention. Contact details are not stored on the site server, but a sent message is retained by WhatsApp according to its policy and account settings. Browser preferences and tokens remain until expiry, user deletion, or clearing site data. The anonymous visit-counting code is deleted within two days, and daily visit totals, which contain no identifying information, are kept for statistics. Technical logs are retained according to infrastructure-provider settings and only as long as needed for operation, security, and legal compliance.",
+    "Health declarations are retained for up to seven years from submission. Reviews are retained while displayed or needed to manage the service, unless removal is requested and no legal duty requires retention. Contact details are not stored on the site server, but a sent message is retained by WhatsApp according to its policy and account settings. Browser preferences and tokens remain until expiry, user deletion, or clearing site data. The anonymous visit-counting code is deleted automatically, usually within two to three days, and daily visit totals, which contain no identifying information, are kept for statistics. Regular server logs are retained for 30 days. Other infrastructure-provider logs are retained according to the providers' settings and retention periods. The database is backed up daily and each backup is kept for 14 days, so deleted information, including a health declaration, a review, or a visit-counting code, may remain in a backup for up to 14 more days, after which the backup is deleted automatically. Health-declaration content is encrypted in backups too.",
   ppSecurityTitle: "Data Security",
   ppSecurityText:
     "We take reasonable technical and organizational security measures to protect the information provided to us, including encrypting sensitive information and rate-limiting form submissions. That said, absolute security of information transmitted or stored digitally can never be fully guaranteed.",
   ppCookiesTitle: "Cookies",
   ppCookiesText:
-    "The site stores a language cookie for one year, and in the browsers of the site owners and of a signed-in administrator a technical cookie that keeps their visits out of the statistics, and uses browser local storage for accessibility preferences, a temporary review-edit token, and an administrator token. The Google Maps embed may use Google cookies or storage when the map loads. The site itself does not run advertising cookies or a marketing analytics system. For general statistics, the site counts visits anonymously, without cookies and without storing anything on the device: each visit records only the date and the page viewed, and to count unique visitors the server derives a one-way code from the IP address and browser type that changes every day, cannot identify the visitor, and is deleted within two days. Cookies and local storage can be deleted or blocked through browser settings, but some preferences or features may no longer persist.",
+    "The site stores a language cookie for one year, and in the browsers of the site owners and of a signed-in administrator a technical cookie that keeps their visits out of the statistics, and uses browser local storage for accessibility preferences, a temporary review-edit token, and an administrator token. The Google Maps embed may use Google cookies or storage when the map loads. The site itself does not run advertising cookies or a marketing analytics system. For general statistics, the site counts visits anonymously, without cookies and without storing anything on the device: each visit records only the date and the page viewed, and to count unique visitors the server derives a one-way code from the IP address and browser type that changes every day, cannot identify the visitor, and is deleted as described in the retention section. Cookies and local storage can be deleted or blocked through browser settings, but some preferences or features may no longer persist.",
   ppRightsTitle: "Your Rights",
   ppRightsText:
-    "Subject to the Israeli Privacy Protection Law, you may inspect personal information held about you, personally or through a representative authorized in writing; if it is incorrect, incomplete, unclear, or outdated, you may request correction or deletion. You may also request removal of a review or information no longer needed. Deletion requests are assessed under applicable law, the collection purpose, and any retention duties, and are not an absolute right in every case. To protect your privacy, we may verify identity before disclosing or changing information.",
+    "Subject to the Israeli Privacy Protection Law, you may inspect personal information held about you, personally or through a representative authorized in writing. If it is incorrect, incomplete, unclear, or outdated, you may request correction or deletion. You may also request removal of a review or information no longer needed. Deletion requests are assessed under applicable law, the collection purpose, and any retention duties, and are not an absolute right in every case. To protect your privacy, we may verify identity before disclosing or changing information.",
   ppContactTitle: "Contact Us About Privacy",
   ppContactIntro:
     "For any question or request regarding this policy or your personal information, you can reach us at:",
   ppUpdatesTitle: "Policy Updates",
   ppUpdatesText:
-    "This policy may be updated from time to time, and the revision date will appear at the bottom of this page. If there is a material change in how information is used, a prominent notice will be posted and, where required by law, renewed consent will be requested; continued browsing alone will not replace express consent required by law.",
+    "This policy may be updated from time to time, and the revision date will appear at the bottom of this page. If there is a material change in how information is used, a prominent notice will be posted and, where required by law, renewed consent will be requested. Continued browsing alone will not replace express consent required by law.",
   // The date itself is server-computed (see PrivacyPolicy.tsx) — this is
   // only the fixed lead-in text, no longer admin-editable as free text.
   ppLastUpdatedPrefix: "This privacy policy was last updated on",
@@ -344,7 +386,7 @@ export const en: Record<TranslationKey, string> = {
   hdPrivacyNotice3:
     "Declaration content is encrypted and stored on Google/Firebase infrastructure for up to seven years, with access limited to authorized persons.",
   hdPrivacyNotice4:
-    "Use the phone or WhatsApp listed in the policy to request access, correction, or deletion, subject to law.",
+    "Use the WhatsApp link in the policy to request access, correction, or deletion, subject to law.",
   hdPrivacyConsentText:
     "I have read the privacy notice and consent to the collection, use, and storage of the information I provided, as detailed in it",
   hdPrivacyConsentRequired: "You must accept the privacy notice to continue",
@@ -355,13 +397,13 @@ export const en: Record<TranslationKey, string> = {
   // ---------- Terms of use page ----------
   touGeneralTitle: "General",
   touGeneralText:
-    "These terms govern use of the Reut Cosmetics website and the general terms for receiving the services it presents. The site lets you read information, contact us, post reviews, and complete a health declaration. Payments and bookings cannot currently be completed on the site itself. Use of the site is subject to these terms; if you do not agree, please refrain from using it. Feminine wording in the Hebrew version is used for convenience and refers to all users. These terms do not limit rights that cannot be waived under applicable law.",
+    "These terms govern use of the Reut Cosmetics website and the general terms for receiving the services it presents. The site lets you read information, contact us, post reviews, and complete a health declaration. Payments and bookings cannot currently be completed on the site itself. Use of the site is subject to these terms. If you do not agree, please refrain from using it. Feminine wording in the Hebrew version is used for convenience and refers to all users. These terms do not limit rights that cannot be waived under applicable law.",
   touOperatorTitle: "Website Operator and Business Details",
   touOperatorText:
-    "The website and services are operated by Reut Yaakobi (Reut Cosmetics), with the business address located in Jerusalem.\nYou may contact us at:",
+    "The website and services are operated by Reut Yakobi (Reut Cosmetics), at 34 Moshe Rachmilevitz Street, Jerusalem.\nYou may contact us at:",
   touServicesTitle: "Services Offered",
   touServicesText:
-    "Reut Cosmetics offers permanent makeup, including microblading, bridal and evening makeup, facial waxing, and professional training courses. Service descriptions on the site are general. Before a transaction is concluded, the service details will be disclosed and agreed: suitability for your needs, scope, total amount payable, what is included, session dates, and related terms. Any extra that is not included in the price requires prior agreement. If general site information conflicts with an agreed individual quote or agreement, the individual agreement applies, subject to applicable law and your rights.",
+    "Reut Cosmetics offers permanent makeup (including microblading), eyebrow shaping, bridal and evening makeup, facial waxing, and professional training courses. Service descriptions on the site are general. Before a transaction is concluded, the service details will be disclosed and agreed: suitability for your needs, scope, total amount payable, what is included, session dates, and related terms. Any extra that is not included in the price requires prior agreement. If general site information conflicts with an agreed individual quote or agreement, the individual agreement applies, subject to applicable law and your rights.",
   touBookingTitle: "Contact, Appointments, and Course Enrollment",
   touBookingText:
     "Submitting a form, opening a WhatsApp conversation, or requesting information does not by itself confirm an appointment, course enrollment, or purchase. An appointment or enrollment will be confirmed after you and Reut Cosmetics expressly agree on the service, price, payment terms, date, and cancellation terms. If a deposit is required, its amount and terms will be disclosed before payment. Availability may change until final confirmation. We recommend keeping your booking or enrollment confirmation and the terms provided to you.",
@@ -378,19 +420,19 @@ export const en: Record<TranslationKey, string> = {
   touPayment4:
     "Pigment retention and results vary according to skin type, individual response, lifestyle, and adherence to aftercare instructions. If an additional session is recommended after the two included sessions, its purpose, price, and date will be disclosed and approved in advance.",
   touPayment5:
-    "The second session should take place on the agreed date and generally within the professional timeframe communicated to the customer, which may be up to one and a half months after the first session. A delay beyond the recommended period may affect the result and require a new professional assessment.",
+    "The second session should take place on the agreed date and generally within the professional timeframe communicated to the customer, which may be up to two months after the first session. A delay beyond the recommended period may affect the result and require a new professional assessment.",
   touPayment6:
     "To reschedule or cancel an appointment, contact us via WhatsApp with your full name, treatment type, and appointment date and time. A request to postpone an appointment and continue a package is not a request to cancel the package purchase. A new date will be agreed and confirmed by both parties, subject to availability and the appropriate treatment timeframe.",
   touPayment7:
     "If a transaction is concluded remotely, including via WhatsApp following contact through the site, the customer will receive the transaction details and cancellation methods required by law. The option to contact us via WhatsApp does not limit the right to cancel by any other legally provided method. Cancellation and refund deadlines depend on the service, how the transaction was concluded, and applicable law.",
   touPayment8:
-    "Course enrollment is subject to the syllabus, dates, price, and terms provided in writing before enrollment. Course cancellation rights and refunds are determined by applicable law and the course start date; individual terms do not limit rights that cannot lawfully be waived.",
+    "Course enrollment is subject to the syllabus, dates, price, and terms provided in writing before enrollment. Course cancellation rights and refunds are determined by applicable law and the course start date. Individual terms do not limit rights that cannot lawfully be waived.",
   touSchedulingTitle: "Rescheduling, Late Arrival, and Missed Appointments",
   touSchedulingText:
-    "Terms for rescheduling, late arrival, and missed appointments will be disclosed and agreed when booking; there is no uniform notice period or fixed charge for all appointments. If you expect to be late or cannot attend, please let us know promptly. We will assess whether treatment can proceed or a new appointment is needed, based on the time remaining and professional considerations. A charge or deposit deduction applies only if disclosed and agreed in advance and permitted by law. Rescheduling does not limit your statutory right to cancel a transaction.",
+    "Terms for rescheduling, late arrival, and missed appointments will be disclosed and agreed when booking. There is no uniform notice period or fixed charge for all appointments. If you expect to be late or cannot attend, please let us know promptly. We will assess whether treatment can proceed or a new appointment is needed, based on the time remaining and professional considerations. A charge or deposit deduction applies only if disclosed and agreed in advance and permitted by law. Rescheduling does not limit your statutory right to cancel a transaction.",
   touCancellationTitle: "Transaction Cancellation and Refunds",
   touCancellationNotice:
-    "To cancel the purchase of a treatment, package, or course, clearly state that you wish to cancel the transaction and include your full name and the service purchased. Add the purchase or appointment date; an order or receipt number, if available, can help us locate the transaction. An ID number or further identifying detail should be provided where required by applicable law. You can send a cancellation notice here:",
+    "To cancel the purchase of a treatment, package, or course, clearly state that you wish to cancel the transaction and include your full name and the service purchased. Add the purchase or appointment date. An order or receipt number, if available, can help us locate the transaction. An ID number or further identifying detail should be provided where required by applicable law. You can send a cancellation notice here:",
   touCancellationReceipt:
     "After reviewing your message, we will reply on WhatsApp to acknowledge receipt and clarify whether the request concerns an appointment change or a transaction cancellation. Details of further handling and any refund due will follow. We recommend keeping your message and a record of sending it. If you receive no reply, you can follow up. A cancellation notice delivered in accordance with the law does not require the business's approval to be valid, and waiting for a reply does not extend statutory deadlines.",
   touBusinessCancellationTitle: "Business Cancellations, Postponements, and Treatment Suitability",
@@ -410,7 +452,7 @@ export const en: Record<TranslationKey, string> = {
   touCoursesLink: "View course details",
   touReviewsTitle: "Customer Reviews",
   touReviewsText:
-    "Reviews reflect their authors' opinions and personal experiences. By posting a review, you confirm that it describes your own genuine experience, that you are not impersonating anyone, and that the content does not violate the law or anyone else's rights. You retain the rights to your review and grant Reut Cosmetics non-exclusive permission, without payment, to display it on the site. A review can be edited for 15 minutes after publication using the browser in which it was posted, provided the stored editing data has not been deleted. Removal can be requested using the contact details. Reut Cosmetics may remove spam, impersonation, personal information about others shared without permission, threats, harassment, discriminatory, misleading, unlawful, or unrelated content, using reasonable judgment. A substantive review will not be removed merely because it is negative or expresses dissatisfaction.",
+    "Reviews reflect their authors' opinions and personal experiences. By posting a review, you confirm that it describes your own genuine experience, that you are not impersonating anyone, and that the content does not violate the law or anyone else's rights. You retain the rights to your review and grant Reut Cosmetics non-exclusive permission, without payment, to display it on the site. Reviews may not include links, email addresses, or inappropriate language, and the site blocks reviews that contain them. A review can be edited for 15 minutes after publication using the browser in which it was posted, provided the stored editing data has not been deleted. Removal can be requested using the contact details. Reut Cosmetics may remove spam, impersonation, personal information about others shared without permission, threats, harassment, discriminatory, misleading, unlawful, or unrelated content, using reasonable judgment. A substantive review will not be removed merely because it is negative or expresses dissatisfaction.",
   touPrivacyTitle: "Privacy and Personal Information",
   touPrivacyText:
     "The collection, use, and retention of personal information and the rights relating to it are detailed in the Privacy Policy, which forms part of these terms:",
@@ -419,7 +461,7 @@ export const en: Record<TranslationKey, string> = {
     "Rights in the site's original content, including design, text, images, and logo, belong to Reut Cosmetics or are used under license. Third-party marks, services, and content, including Google, WhatsApp, and Waze, belong to their respective owners. Reviews remain their authors' content, subject to the display license above. Site content may not be copied, distributed, modified, or commercially used without prior permission or an express legal right.",
   touLiabilityTitle: "Website Information and Responsibility",
   touLiabilityText:
-    "Information on the site is general and does not replace individual diagnosis or medical advice from a qualified professional. Treatment results vary; images and examples on the site do not guarantee the same result for you. Before purchasing, you may contact us for an explanation of the service and its suitability for your needs. Third-party links and services are subject to their own terms, and their content and availability are outside Reut Cosmetics' control. Technical faults or temporary interruptions may occur. Nothing in this section releases the business from its duty of care, professional responsibility, commitments to you, or liability that cannot lawfully be limited.",
+    "Information on the site is general and does not replace individual diagnosis or medical advice from a qualified professional. Treatment results vary. Images and examples on the site do not guarantee the same result for you. Before purchasing, you may contact us for an explanation of the service and its suitability for your needs. Third-party links and services are subject to their own terms, and their content and availability are outside Reut Cosmetics' control. Technical faults or temporary interruptions may occur. Nothing in this section releases the business from its duty of care, professional responsibility, commitments to you, or liability that cannot lawfully be limited.",
   touProhibitedTitle: "Prohibited Use",
   touProhibitedText:
     "Do not use the site for unlawful purposes, impersonate others, knowingly post false information, threaten, harass, or violate others' rights. Do not attempt unauthorized access to systems, accounts, or information, introduce malicious code, disrupt the site, or collect information automatically at a scale that harms the site or its users. These rules do not prevent lawful and reasonable use, use of accessibility tools, or substantive reviews that follow the rules above.",
@@ -446,10 +488,10 @@ export const en: Record<TranslationKey, string> = {
     "At Reut Cosmetics, we work to make information and services convenient, respectful, and equally accessible to all customers, including people with disabilities. This statement describes the site's accessibility features, known limitations, and ways to request assistance or report a difficulty. We work to improve accessibility in accordance with applicable legal requirements.",
   asMeasuresTitle: "Accessibility Measures on the Site",
   asMeasure1:
-    "Headings, a navigation region, and a main content region help users find their way around the site and read it with assistive technology.",
+    "A separate browser-tab name for each page, headings, a navigation region, and a main content region help users find their way around the site and read it with assistive technology.",
   asMeasure2: "Text descriptions for content images help convey information to people using screen readers.",
   asMeasure3:
-    "Tab and Shift+Tab move between links, buttons, and fields. Escape closes the side menu. A limitation affecting keyboard access to the accessibility menu is described below.",
+    "On a computer, Tab and Shift+Tab move between links, buttons, and fields, and Enter or Space activates buttons, including the accessibility-menu button. Escape closes the side menu and the accessibility menu.",
   asMeasure4: "Form-field labels and error messages help identify missing or incorrect information.",
   asMeasure5:
     "An accessibility menu offers larger text, contrast adjustments, stopped animations, underlined links, grayscale display, and a more readable font in place of the decorative brand-name font.",
@@ -458,7 +500,7 @@ export const en: Record<TranslationKey, string> = {
     "The site's accessibility target is Israeli Standard SI 5568 Part 1 at level AA, based on WCAG 2.0 and subject to the adaptations in the Israeli standard. This statement describes the features checked on the site and the limitations known as of the revision date. It is not certification of full compliance or a substitute for a comprehensive professional accessibility assessment.",
   asLimitationsTitle: "Known Limitations",
   asLimitationsText:
-    "Testing found that the accessibility-menu button responds to mouse clicks or touch but does not open the menu using Enter or Space. You can use browser zoom and contact us for assistance. External content and services, such as Google Maps, are not fully under our control and may present additional accessibility difficulties. This list is not the result of a comprehensive accessibility audit; if you encounter another difficulty, please report it so we can explore an alternative way to provide the information or service.",
+    "Your phone's text-size setting does not affect the site. Instead, you can enlarge the text through the accessibility menu or use browser zoom. External content and services, such as Google Maps, are not fully under our control and may present additional accessibility difficulties. This list is not the result of a comprehensive accessibility audit. If you encounter another difficulty, please report it so we can explore an alternative way to provide the information or service.",
   asContactTitle: "Accessibility Inquiries",
   asContactIntroBefore:
     "Having difficulty browsing, completing a form, or obtaining information? You can contact us to ask a question, request assistance, or suggest an improvement via ",
@@ -473,16 +515,16 @@ export const en: Record<TranslationKey, string> = {
   asLastUpdatedPrefix: "This accessibility statement was last updated on",
   asUsageTitle: "Using the Accessibility Options",
   asUsageText:
-    "Click or tap the accessibility-symbol button at the edge of the screen to open the menu. Repeatedly selecting the text-size option cycles through three sizes; other options can be turned on and off individually. The reset button restores the default settings. You can also enlarge the site through your browser's zoom menu without opening the accessibility menu.",
+    "Click or tap the accessibility-symbol button at the edge of the screen to open the menu. On a computer you can also use the keyboard: move to the button with Tab and press Enter or Space. Repeatedly selecting the text-size option cycles through three sizes. Other options can be turned on and off individually. The reset button restores the default settings. You can also enlarge the site through your browser's zoom menu without opening the accessibility menu.",
   asContactDetails:
     "To help us investigate, please include the page address, what you were trying to do, and the difficulty encountered. If known, you can also include your device, browser, any assistive technology used, and a convenient way to reply. You do not need a technical diagnosis to contact us, and there is no need to attach medical information.",
   asContactResponse:
     "We will review your inquiry and reply as soon as possible. If further investigation is needed, we will update you on the next steps and explore an alternative way to provide the information or service that meets the need you described.",
   asVisitTitle: "Accessibility Information Before Visiting the Clinic",
   asVisitTextBefore:
-    "For accessibility information about the clinic at 34 Moshe Rachmilevitz Street, Jerusalem, you can contact us via",
+    "For accessibility information about the clinic at 34 Moshe Rachmilevitz Street, Jerusalem, you can contact us via ",
   asVisitTextAfter:
-    " before visiting. Street parking is subject to Jerusalem Municipality parking regulations, and the entrance includes stairs with no elevator. You may ask about space to move around, toilets, and other details, and describe any adjustment you need for your visit. Additional physical accessibility arrangements are not detailed in this statement; the description of website accessibility does not establish the accessibility of the premises.",
+    " before visiting. Street parking is subject to Jerusalem Municipality parking regulations, and the entrance includes stairs with no elevator. You may ask about space to move around, toilets, and other details, and describe any adjustment you need for your visit. Additional physical accessibility arrangements are not detailed in this statement. The description of website accessibility does not establish the accessibility of the premises.",
   asComplaintsLink: "Complaint information and submission on the Commission's website",
 
   // ---------- Health declaration page (substantive content only — field
@@ -497,6 +539,7 @@ export const en: Record<TranslationKey, string> = {
   hdQ2: "Do you have a skin condition, irritation, or a wound in the area intended for treatment?",
   hdQ3: "Do you suffer from slow wound healing or scarring?",
   hdQ4: "Are you pregnant?",
+  hdQBreastfeeding: "Are you breastfeeding?",
   hdQ5: "Do you regularly take medication and/or blood-thinning pills?",
   hdQ6: "Are you currently under the influence of alcohol, drugs, or prescription medication?",
   hdQ7: "Do you have a G6PD enzyme deficiency?",
@@ -573,6 +616,8 @@ export const en: Record<TranslationKey, string> = {
   faqLoadError: "Unable to load questions right now.",
 
   // ---------- Service detail pages (permanent makeup, bridal/evening, facial waxing) ----------
+  pmPageTitle: "Permanent Makeup",
+  pmPageLead: "Eyebrows, eyeliner, and the lower lash line – for a natural and precise result.",
   service1Detail:
     "Permanent makeup (microblading) is an advanced cosmetic treatment that creates natural-looking, long-lasting brows, eyeliner, or the lower lash line.",
   pmStepsTitle: "Treatment Process",
@@ -582,6 +627,8 @@ export const en: Record<TranslationKey, string> = {
   pmStep2Text: "We build the exact shape and color for your face.",
   pmStep3Title: "Second session",
   pmStep3Text: "About a month later, we make gentle adjustments to complete the result.",
+  bmPageTitle: "Bridal & Evening Makeup",
+  bmPageLead: "Professional makeup for weddings and special events.",
   service2Detail:
     "Bridal and evening makeup is fully personalized for your event — a wedding, engagement, gala, or any special evening.",
   bmTailoredIntro: "The look is tailored to",
@@ -589,6 +636,8 @@ export const en: Record<TranslationKey, string> = {
   bmTailored2: "your outfit,",
   bmTailored3: "and the event's lighting,",
   bmTailoredResult: "so it lasts all night and photographs beautifully!",
+  fwPageTitle: "Facial Waxing",
+  fwPageLead: "Eyebrow shaping and cleaning in a clean, precise and professional manner",
   service4Detail:
     "Facial waxing is a gentle, precise method for removing unwanted hair from the face, leaving skin smooth and clear for longer than many other methods.",
   fwAreasLabel: "Areas of the face the treatment suits",

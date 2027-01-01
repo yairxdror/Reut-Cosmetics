@@ -4,7 +4,7 @@ import { useEffect, useState, type RefObject } from "react";
 // the first screen (images, the map, the reviews): early enough to be ready
 // by the time the visitor scrolls there, while a visitor who stays near the
 // top never downloads the bottom of the page. Kept below the smallest gap
-// between the first screen and the map section (about 2300px, on a 2560x1440
+// between the first screen and the map section (about 2400px, on a 2560x1440
 // monitor), so the map never loads without scrolling.
 export const LOOKAHEAD_PX = 1500;
 

@@ -9,7 +9,7 @@ export default function CoursesPage() {
 
   return (
     <section>
-      <h1 className="text-gold" style={{ textAlign: "center" }}>
+      <h1 className="private-courses-title">
         <Editable contentKey="privateCourses">{t("privateCourses")}</Editable>
       </h1>
       <PrivateCourses />

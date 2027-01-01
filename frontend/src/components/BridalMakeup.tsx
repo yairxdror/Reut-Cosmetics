@@ -12,9 +12,9 @@ import { HeartIcon, WhatsAppIcon } from "@/components/icons";
 const TAILORED_TO = ["bmTailored1", "bmTailored2", "bmTailored3"] as const;
 
 // The bridal and evening makeup page: a wide photo with an invitation-style
-// card over its edge, then a dark "evening" band. The title, short text and
-// photo are the same ones the home page's service card uses (see Services),
-// so an admin edit in either place shows in both.
+// card over its edge, then a dark "evening" band. Its title, short
+// text and photo start out the same as the home page's service card (see
+// Services), but each is edited on its own.
 export default function BridalMakeup() {
   const { t } = useLanguage();
 
@@ -22,9 +22,9 @@ export default function BridalMakeup() {
     <article>
       <div className="bm-photo">
         <EditableImage
-          imageKey="service2Image"
+          imageKey="bmPageImage"
           fallbackSrc={serviceCard2}
-          alt={t("service2Title")}
+          alt={t("bmPageTitle")}
           // Phones show a tall crop of the wide photo, so it is drawn about
           // twice as wide as the screen there.
           sizes="(max-width: 700px) 200vw, (max-width: 1128px) 100vw, 1080px"
@@ -37,10 +37,10 @@ export default function BridalMakeup() {
 
       <section className="bm-card">
         <h1 className="bm-title">
-          <Editable contentKey="service2Title">{t("service2Title")}</Editable>
+          <Editable contentKey="bmPageTitle">{t("bmPageTitle")}</Editable>
         </h1>
         <p className="bm-lead">
-          <Editable contentKey="service2Desc">{t("service2Desc")}</Editable>
+          <Editable contentKey="bmPageLead">{t("bmPageLead")}</Editable>
         </p>
         <div className="hero-divider" aria-hidden="true">
           <span className="hero-divider-line" />

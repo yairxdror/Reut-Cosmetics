@@ -17,9 +17,8 @@ const AREAS = [
 
 // The facial waxing page: a drawn face with a fine line to each area the
 // treatment suits, like an old anatomy plate, then the photo beside one large
-// sentence. The title, short text and photo are the same ones the home page's
-// service card uses (see Services), so an admin edit in either place shows in
-// both.
+// sentence. Its title, short text and photo start out the same as the home page's
+// service card (see Services), but each is edited on its own.
 export default function FacialWaxing() {
   const { t } = useLanguage();
 
@@ -29,24 +28,26 @@ export default function FacialWaxing() {
         <div className="fw-map-inner">
           <div className="fw-head">
             <h1 className="fw-title">
-              <Editable contentKey="service4Title">{t("service4Title")}</Editable>
+              <Editable contentKey="fwPageTitle">{t("fwPageTitle")}</Editable>
             </h1>
             <p className="fw-lead">
-              <Editable contentKey="service4Desc">{t("service4Desc")}</Editable>
+              <Editable contentKey="fwPageLead">{t("fwPageLead")}</Editable>
             </p>
           </div>
 
-          <div className="fw-face">
-            <span className="fw-face-drawing" aria-hidden="true" />
-            <ul aria-label={t("fwAreasLabel")}>
-              {AREAS.map(({ key, className }) => (
-                <li className={`fw-area ${className}`} key={key}>
-                  <span className="fw-area-name">
-                    <Editable contentKey={key}>{t(key)}</Editable>
-                  </span>
-                </li>
-              ))}
-            </ul>
+          <div className="fw-face-area">
+            <div className="fw-face">
+              <span className="fw-face-drawing" aria-hidden="true" />
+              <ul aria-label={t("fwAreasLabel")}>
+                {AREAS.map(({ key, className }) => (
+                  <li className={`fw-area ${className}`} key={key}>
+                    <span className="fw-area-name">
+                      <Editable contentKey={key}>{t(key)}</Editable>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           <div className="fw-body">
@@ -64,9 +65,9 @@ export default function FacialWaxing() {
       <section className="fw-care">
         <div className="fw-photo">
           <EditableImage
-            imageKey="service4Image"
+            imageKey="fwPageImage"
             fallbackSrc={serviceCard4}
-            alt={t("service4Title")}
+            alt={t("fwPageTitle")}
             sizes="(max-width: 760px) 100vw, 50vw"
             className="fw-photo-image"
           />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
 import { isAdminLoggedIn, getAdminToken } from "@/lib/adminAuth";
@@ -8,8 +8,8 @@ import { fetchHealthDeclarations, UnauthorizedError, type HealthDeclarationSubmi
 import { QUESTIONS } from "@/components/HealthDeclarationForm";
 import Spinner from "@/components/Spinner";
 import Editable from "@/components/Editable";
-import { BarChartIcon, ClipboardIcon, SearchIcon } from "@/components/icons";
-import HostingUsageButton from "@/components/HostingUsage";
+import { BarChartIcon, ClipboardIcon, SearchIcon, ServerIcon } from "@/components/icons";
+import HostingUsagePanel from "@/components/HostingUsage";
 import VisitStats from "@/components/VisitStats";
 
 const PAGE_SIZE = 20;
@@ -26,12 +26,13 @@ const CONSENTS = [
   { field: "privacyConsentAccepted", textKey: "hdPrivacyConsentText" },
 ] as const;
 
-// The page's two subjects. The open one is kept in the address
+// The page's subjects. The open one is kept in the address
 // (/admin?tab=declarations), so a refresh, a bookmark or the browser's Back
 // button returns to it.
 const TABS = [
   { id: "visits", labelKey: "adminVisitsTitle", icon: BarChartIcon },
   { id: "declarations", labelKey: "adminDeclarationsTab", icon: ClipboardIcon },
+  { id: "hosting", labelKey: "adminHostingTitle", icon: ServerIcon },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -47,9 +48,10 @@ function consentBadge(value: unknown) {
 
 // Anything other than an explicit "yes"/"no" is unanswered — it must never
 // fall through to "no", which would read as a real answer from the customer.
-function answerBadge(answer: unknown) {
+function answerBadge(answer: unknown, addedLater = false) {
   if (answer === "yes") return { className: "admin-answer-yes", labelKey: "adminAnswerYes" } as const;
   if (answer === "no") return { className: "admin-answer-no", labelKey: "adminAnswerNo" } as const;
+  if (answer === undefined && addedLater) return { className: "", labelKey: "adminAnswerNotAsked" } as const;
   return { className: "admin-answer-missing", labelKey: "adminAnswerMissing" } as const;
 }
 
@@ -62,7 +64,7 @@ function telHref(phone: string) {
 function hasDeclarationIssue(submission: HealthDeclarationSubmission) {
   return (
     CONSENTS.some(({ field }) => submission[field] !== true) ||
-    QUESTIONS.some(({ id }) => answerBadge(submission.answers?.[id]).labelKey === "adminAnswerMissing")
+    QUESTIONS.some(({ id, addedLater }) => answerBadge(submission.answers?.[id], addedLater).labelKey === "adminAnswerMissing")
   );
 }
 
@@ -82,7 +84,8 @@ export default function AdminDashboard() {
   // The open tab follows the address, however it changes (Back, a typed
   // address, the nav bar's admin button). A click also sets it directly:
   // useSearchParams catches up only a moment later, which would feel slow.
-  const addressTab: TabId = useSearchParams().get("tab") === "declarations" ? "declarations" : "visits";
+  const tabParam = useSearchParams().get("tab");
+  const addressTab: TabId = TABS.find(({ id }) => id === tabParam)?.id ?? "visits";
   const [tab, setTab] = useState<TabId>(addressTab);
   const [seenAddressTab, setSeenAddressTab] = useState<TabId>(addressTab);
   if (addressTab !== seenAddressTab) {
@@ -110,14 +113,16 @@ export default function AdminDashboard() {
     window.history.replaceState(null, "", id === "visits" ? window.location.pathname : `?tab=${id}`);
   }
 
-  // Arrow keys move between the tabs (the usual keyboard pattern); with only
-  // two of them, either arrow leads to the other one.
+  // Arrow keys move between the tabs (the usual keyboard pattern), in the
+  // direction they point on the screen, and around from one end to the other.
   function handleTabKeyDown(event: KeyboardEvent) {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    const other = TABS.find(({ id }) => id !== tab)!.id;
-    openTab(other);
-    document.getElementById(`admin-tab-${other}`)?.focus();
+    const forward = (event.key === "ArrowLeft") === (language === "he");
+    const index = TABS.findIndex(({ id }) => id === tab) + (forward ? 1 : -1);
+    const next = TABS[(index + TABS.length) % TABS.length].id;
+    openTab(next);
+    document.getElementById(`admin-tab-${next}`)?.focus();
   }
 
   // Returns the stored admin token, or sends the user to the login page and
@@ -229,7 +234,6 @@ export default function AdminDashboard() {
             {new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
           </p>
         </div>
-        <HostingUsageButton />
       </header>
 
       <div ref={tabsStartRef} />
@@ -238,6 +242,7 @@ export default function AdminDashboard() {
         role="tablist"
         aria-label={t("adminDashboardTitle")}
         ref={tabsRef}
+        style={{ "--tab-count": TABS.length, "--tab-index": TABS.findIndex(({ id }) => id === tab) } as CSSProperties}
         onKeyDown={handleTabKeyDown}
       >
         {TABS.map(({ id, labelKey, icon: TabIcon }) => (
@@ -259,10 +264,15 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      {/* Both stay mounted, so the search, the range and what was already
-          loaded are kept when switching. */}
+      {/* These two stay mounted, so the search, the range and what was already
+          loaded are kept when switching. The server's tab doesn't: opening it
+          loads its numbers anew. */}
       <div role="tabpanel" id="admin-panel-visits" aria-labelledby="admin-tab-visits" hidden={tab !== "visits"}>
         <VisitStats />
+      </div>
+
+      <div role="tabpanel" id="admin-panel-hosting" aria-labelledby="admin-tab-hosting" hidden={tab !== "hosting"}>
+        {tab === "hosting" && <HostingUsagePanel />}
       </div>
 
       <div
@@ -350,7 +360,7 @@ export default function AdminDashboard() {
                       {QUESTIONS.map((question) => {
                         const answer = submission.answers?.[question.id];
                         const detail = submission.details?.[question.id];
-                        const badge = answerBadge(answer);
+                        const badge = answerBadge(answer, question.addedLater);
                         return (
                           <li className="admin-answer-item" key={question.id}>
                             <span className="admin-answer-question">{t(question.textKey)}</span>

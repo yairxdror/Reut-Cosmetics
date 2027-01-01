@@ -15,6 +15,16 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useAdmin } from "@/context/AdminContext";
 import { AdminIcon, PencilIcon } from "@/components/icons";
 
+// Links that spell out an email address or a phone number. They keep the
+// browser's own menu, the only way to copy or save the address or number.
+const COPYABLE_LINK_SELECTOR = 'a[href^="mailto:"], a.care-phone';
+
+// The link around an event's target, which can be a text node when dragging.
+function getLink(target: EventTarget | null): Element | null {
+  const element = target instanceof Element ? target : target instanceof Node ? target.parentElement : null;
+  return element?.closest("a") ?? null;
+}
+
 export default function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -85,6 +95,24 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("contextmenu", blockImageContextMenu);
   }, []);
 
+  // Links can only be pressed: no dragging them out, and no right-click or
+  // long-press menu that shows or copies their address.
+  useEffect(() => {
+    function blockLinkMenu(event: MouseEvent) {
+      const link = getLink(event.target);
+      if (link && !link.matches(COPYABLE_LINK_SELECTOR)) event.preventDefault();
+    }
+    function blockLinkDrag(event: DragEvent) {
+      if (getLink(event.target)) event.preventDefault();
+    }
+    document.addEventListener("contextmenu", blockLinkMenu);
+    document.addEventListener("dragstart", blockLinkDrag);
+    return () => {
+      document.removeEventListener("contextmenu", blockLinkMenu);
+      document.removeEventListener("dragstart", blockLinkDrag);
+    };
+  }, []);
+
   return (
     <div>
       <header className={`nav-bar ${isHome ? "nav-bar-home" : ""}`}>
@@ -93,7 +121,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
             type="button"
             className="nav-bar-logo-link"
             onClick={() => (isHome ? window.location.reload() : router.push("/"))}
-            aria-label="Go to home page"
+            aria-label={t("ariaGoHome")}
           >
             <span className="nav-bar-brand">
               <span className="nav-bar-brand-main">
